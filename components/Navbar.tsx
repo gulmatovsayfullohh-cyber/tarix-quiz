@@ -60,7 +60,7 @@ export default function Navbar() {
           aria-label="Top History — bosh sahifa"
           className="flex min-h-11 items-center gap-2"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-(--bg-elevated) overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-white overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
             <Image
               src="/logo.png"
               alt="Top History logo"
