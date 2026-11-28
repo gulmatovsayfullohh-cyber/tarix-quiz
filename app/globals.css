@@ -1,45 +1,89 @@
 @import "tailwindcss";
 
+/* =====================================================
+   CSS CUSTOM PROPERTIES — LIGHT & DARK TOKENS
+   ===================================================== */
 :root {
-  --bg: #fff9ee;
+  /* Backgrounds */
+  --bg: #fdfaf5;
   --bg-elevated: #ffffff;
-  --bg-muted: #f5efe3;
-  --text: #111111;
-  --text-muted: #4b5563;
-  --border: #111111;
-  --shadow-color: #111111;
+  --bg-muted: #f3ede0;
+
+  /* Text */
+  --text: #1a1210;
+  --text-muted: #5c5248;
+
+  /* Borders & shadows */
+  --border: #1a1210;
+  --shadow-color: #1a1210;
+
+  /* Brand colours */
   --primary: #7c3aed;
   --primary-hover: #6930d0;
-  --accent-teal: #00c2a8;
-  --accent-pink: #ff3b6b;
-  --accent-yellow: #ffb800;
+  --primary-fg: #ffffff;       /* text ON primary buttons */
+
+  /* Accent colours */
+  --accent-teal: #00a896;
+  --accent-teal-fg: #111111;
+  --accent-pink: #f03060;
+  --accent-yellow: #f5a623;
+  --accent-yellow-fg: #111111;
+
+  /* Semantic */
   --danger: #b42318;
   --success: #087f5b;
+
+  /* Composite */
   --comic-shadow: 5px 5px 0 var(--shadow-color);
   --font-body: Nunito, system-ui, sans-serif;
   --font-display: "Russo One", Impact, system-ui, sans-serif;
+
+  /* Tailwind compat aliases */
+  --comic-purple: var(--primary);
+  --comic-teal: var(--accent-teal);
+  --comic-yellow: var(--accent-yellow);
+  --comic-cream: #fdfaf5;
+
   color-scheme: light;
 }
 
-:root[data-theme="dark"], html.dark {
+:root[data-theme="dark"],
+html.dark {
   --bg: #0f1020;
   --bg-elevated: #1a1b2e;
   --bg-muted: #252740;
-  --text: #f5f5ff;
-  --text-muted: #a8a9c4;
-  --border: #f5f5ff;
+
+  --text: #f0f0ff;
+  --text-muted: #9b9cbf;
+
+  --border: #c4c4e8;
   --shadow-color: #7c3aed;
+
   --primary: #9b7cff;
   --primary-hover: #7c5ce7;
+  --primary-fg: #ffffff;
+
   --accent-teal: #35dbc2;
-  --accent-pink: #ff668d;
+  --accent-teal-fg: #0f1020;
+  --accent-pink: #ff6b95;
   --accent-yellow: #ffd166;
+  --accent-yellow-fg: #0f1020;
+
   --danger: #ff8a94;
   --success: #63d8b5;
+
   --comic-shadow: 5px 5px 0 var(--shadow-color);
+  --comic-purple: var(--primary);
+  --comic-teal: var(--accent-teal);
+  --comic-yellow: var(--accent-yellow);
+  --comic-cream: #1a1b2e;
+
   color-scheme: dark;
 }
 
+/* =====================================================
+   BASE RESET
+   ===================================================== */
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
@@ -80,6 +124,9 @@ h2 { line-height: 1.2; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--text-muted); border: 2px solid var(--bg); border-radius: 999px; }
 
+/* =====================================================
+   LAYOUT UTILITIES
+   ===================================================== */
 .site-container {
   width: 100%;
   max-width: 1200px;
@@ -92,6 +139,9 @@ h2 { line-height: 1.2; }
 .section-space { padding-block: 40px; }
 @media (min-width: 768px) { .section-space { padding-block: 64px; } }
 
+/* =====================================================
+   PANELS / CARDS
+   ===================================================== */
 .comic-panel,
 .glass,
 .liquid-border {
@@ -106,6 +156,9 @@ h2 { line-height: 1.2; }
 .glass:hover,
 .liquid-border:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--shadow-color); }
 
+/* =====================================================
+   BUTTONS
+   ===================================================== */
 .comic-button,
 .btn-primary,
 .btn-gimkit {
@@ -113,7 +166,7 @@ h2 { line-height: 1.2; }
   border: 3px solid var(--border);
   border-radius: 14px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-fg);
   box-shadow: 4px 4px 0 var(--shadow-color);
   display: inline-flex;
   align-items: center;
@@ -131,6 +184,37 @@ h2 { line-height: 1.2; }
 .comic-button:active,
 .btn-primary:active,
 .btn-gimkit:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-color); }
+
+/* CTA button — dark text on yellow, always readable */
+.btn-cta {
+  min-height: 52px;
+  border: 3px solid #111111;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 5px 5px 0 #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 32px;
+  font-weight: 900;
+  white-space: nowrap;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.btn-cta:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 #111111; }
+.btn-cta:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #111111; }
+
+/* Dark mode: white bg becomes dark bg with light text */
+:root[data-theme="dark"] .btn-cta,
+html.dark .btn-cta {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 5px 5px 0 var(--shadow-color);
+}
+:root[data-theme="dark"] .btn-cta:hover,
+html.dark .btn-cta:hover { box-shadow: 3px 3px 0 var(--shadow-color); }
 
 .btn-ghost {
   min-height: 48px;
@@ -151,6 +235,9 @@ h2 { line-height: 1.2; }
 
 .btn-ghost:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow-color); }
 
+/* =====================================================
+   BADGES
+   ===================================================== */
 .comic-badge {
   display: inline-flex;
   align-items: center;
@@ -165,6 +252,9 @@ h2 { line-height: 1.2; }
   font-weight: 900;
 }
 
+/* =====================================================
+   HERO & CTA SECTIONS
+   ===================================================== */
 .comic-hero {
   background-color: var(--bg);
   background-image:
@@ -173,14 +263,26 @@ h2 { line-height: 1.2; }
   background-size: 18px 18px, 160px 160px;
 }
 
+/* Yellow CTA section — always #111 text regardless of dark mode */
 .comic-cta {
-  border-block: 3px solid var(--border);
+  border-block: 3px solid #111111;
   background-color: var(--accent-yellow);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--border) 14%, transparent) 1.2px, transparent 1.4px);
+  background-image: radial-gradient(circle, color-mix(in srgb, #111111 14%, transparent) 1.2px, transparent 1.4px);
   background-size: 16px 16px;
   color: #111111;
 }
 
+/* Dark mode CTA: keep same yellow+dark text — it's intentional contrast */
+:root[data-theme="dark"] .comic-cta,
+html.dark .comic-cta {
+  background-color: var(--accent-yellow);
+  color: #111111;
+  border-color: #111111;
+}
+
+/* =====================================================
+   INPUTS
+   ===================================================== */
 .modern-input {
   width: 100%;
   min-height: 48px;
@@ -204,6 +306,9 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* =====================================================
+   QUIZ OPTION BUTTONS
+   ===================================================== */
 .quiz-opt-btn {
   min-height: 64px;
   display: flex;
@@ -216,6 +321,8 @@ textarea:focus-visible {
   color: var(--text);
   box-shadow: 3px 3px 0 var(--shadow-color);
   text-align: left;
+  width: 100%;
+  cursor: pointer;
 }
 
 .quiz-letter {
@@ -233,6 +340,8 @@ textarea:focus-visible {
 }
 
 .answer-icon { width: 24px; height: 24px; }
+
+/* Correct answer */
 .answer-correct {
   background: #bbf7d0;
   border-color: #16a34a;
@@ -240,6 +349,9 @@ textarea:focus-visible {
   animation: answer-pop 250ms ease-out;
 }
 .answer-correct .answer-icon { color: #14532d; }
+.answer-correct .quiz-letter { background: #16a34a; color: #ffffff; border-color: #14532d; }
+
+/* Wrong answer */
 .answer-wrong {
   background: #fecaca;
   border-color: #dc2626;
@@ -247,8 +359,11 @@ textarea:focus-visible {
   animation: answer-shake 300ms ease-out;
 }
 .answer-wrong .answer-icon { color: #7f1d1d; }
+.answer-wrong .quiz-letter { background: #dc2626; color: #ffffff; border-color: #7f1d1d; }
+
 .answer-muted { opacity: .6; }
 
+/* Dark mode answer states */
 html[data-theme="dark"] .answer-correct,
 html.dark .answer-correct {
   background: #14532d;
@@ -257,6 +372,9 @@ html.dark .answer-correct {
 }
 html[data-theme="dark"] .answer-correct .answer-icon,
 html.dark .answer-correct .answer-icon { color: #dcfce7; }
+html[data-theme="dark"] .answer-correct .quiz-letter,
+html.dark .answer-correct .quiz-letter { background: #4ade80; color: #14532d; border-color: #4ade80; }
+
 html[data-theme="dark"] .answer-wrong,
 html.dark .answer-wrong {
   background: #7f1d1d;
@@ -265,6 +383,8 @@ html.dark .answer-wrong {
 }
 html[data-theme="dark"] .answer-wrong .answer-icon,
 html.dark .answer-wrong .answer-icon { color: #fee2e2; }
+html[data-theme="dark"] .answer-wrong .quiz-letter,
+html.dark .answer-wrong .quiz-letter { background: #f87171; color: #7f1d1d; border-color: #f87171; }
 
 @keyframes answer-pop {
   0% { transform: scale(1); }
@@ -278,6 +398,27 @@ html.dark .answer-wrong .answer-icon { color: #fee2e2; }
   80% { transform: translateX(-3px); }
 }
 
+/* =====================================================
+   PROGRESS BAR
+   ===================================================== */
+.progress-track {
+  height: 10px;
+  width: 100%;
+  background: var(--bg-muted);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  min-width: 4px;
+}
+
+/* =====================================================
+   NAV PILLS / ICONS
+   ===================================================== */
 .nav-pill,
 .nav-icon {
   min-height: 44px;
@@ -297,9 +438,11 @@ html.dark .answer-wrong .answer-icon { color: #fee2e2; }
 .nav-pill:hover,
 .nav-icon:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow-color); }
 
-/* Full-site token compatibility for legacy utility classes */
+/* =====================================================
+   TOKEN COMPAT (legacy Tailwind utility overrides)
+   ===================================================== */
 main, section, footer, header { background-color: var(--bg); color: var(--text); }
-.comic-hero, .comic-cta { background-color: var(--bg); }
+.comic-hero { background-color: var(--bg); }
 .comic-cta { background-color: var(--accent-yellow); color: #111111; }
 .glass, .liquid-border, .comic-panel { background: var(--bg-elevated); color: var(--text); border-color: var(--border); box-shadow: var(--comic-shadow); }
 .modern-input { background: var(--bg-elevated); color: var(--text); border-color: var(--border); }
@@ -307,16 +450,76 @@ main, section, footer, header { background-color: var(--bg); color: var(--text);
 .field-invalid { border-color: var(--danger) !important; }
 .field-error { margin-top: 6px; color: var(--danger); font-size: 13px; font-weight: 800; }
 .question-modal-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-.text-slate-900, .text-slate-800, .text-slate-700,
-.dark\:text-white, .dark\:text-slate-100, .dark\:text-slate-200,
-.dark\:text-slate-300, .dark\:text-slate-400 { color: var(--text) !important; }
-.text-slate-600, .text-slate-500, .text-slate-400 { color: var(--text-muted) !important; }
-.bg-slate-50, .bg-slate-100, .bg-slate-200,
-.dark\:bg-slate-900, .dark\:bg-slate-950,
-.dark\:bg-white\/5, .dark\:bg-white\/10 { background-color: var(--bg-muted) !important; }
-.bg-white, .dark\:bg-slate-900 { background-color: var(--bg-elevated) !important; }
-.border-slate-200, .border-slate-800, .dark\:border-white\/10 { border-color: var(--border) !important; }
 
+/* Force text colours via var so dark mode works */
+.text-slate-900, .text-slate-800, .text-slate-700 { color: var(--text) !important; }
+.text-slate-600, .text-slate-500, .text-slate-400 { color: var(--text-muted) !important; }
+.bg-slate-50, .bg-slate-100, .bg-slate-200 { background-color: var(--bg-muted) !important; }
+.bg-white { background-color: var(--bg-elevated) !important; }
+.border-slate-200, .border-slate-800 { border-color: var(--border) !important; }
+
+/* =====================================================
+   DARK MODE — EXPLICIT OVERRIDES for Tailwind dark: classes
+   ===================================================== */
+html[data-theme="dark"] .dark\:text-white,
+html.dark .dark\:text-white,
+html[data-theme="dark"] .dark\:text-slate-100,
+html.dark .dark\:text-slate-100,
+html[data-theme="dark"] .dark\:text-slate-200,
+html.dark .dark\:text-slate-200 { color: var(--text) !important; }
+
+html[data-theme="dark"] .dark\:text-slate-300,
+html.dark .dark\:text-slate-300,
+html[data-theme="dark"] .dark\:text-slate-400,
+html.dark .dark\:text-slate-400 { color: var(--text-muted) !important; }
+
+html[data-theme="dark"] .dark\:bg-slate-900,
+html.dark .dark\:bg-slate-900,
+html[data-theme="dark"] .dark\:bg-slate-950,
+html.dark .dark\:bg-slate-950 { background-color: var(--bg) !important; }
+
+html[data-theme="dark"] .dark\:bg-white\/5,
+html.dark .dark\:bg-white\/5,
+html[data-theme="dark"] .dark\:bg-white\/10,
+html.dark .dark\:bg-white\/10 { background-color: var(--bg-muted) !important; }
+
+html[data-theme="dark"] .dark\:border-white\/10,
+html.dark .dark\:border-white\/10 { border-color: var(--border) !important; }
+
+/* =====================================================
+   FEATURE ICON CIRCLES — always visible in both themes
+   ===================================================== */
+.feature-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  background: var(--accent-teal);
+  color: var(--accent-teal-fg);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  flex-shrink: 0;
+}
+
+.subject-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  background: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   REDUCED MOTION
+   ===================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

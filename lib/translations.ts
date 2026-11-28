@@ -12,7 +12,7 @@ export function uzPlural(count: number, word: string): string {
 
 export const t = {
   uz: {
-    brand: "Visola psi",
+    brand: "Top History",
     tagline: "8-sinf Tarix fanlari uchun interaktiv platforma",
     nav: {
       test: "Test",
@@ -23,7 +23,7 @@ export const t = {
     hero: {
       badge: "Yangi bosqich • Interaktiv tarix formatida",
       title: "Keyingi bosqich.",
-      greeting: "Salom, men Visolaman! Ushbu platformani tarix fanini qiziqarli, interaktiv va oson o'rganishingiz uchun yaratdim.",
+      greeting: "Salom! Ushbu platformani tarix fanini qiziqarli, interaktiv va oson o'rganishingiz uchun yaratdik.",
       desc: "O'yinlar va qiziqarli testlar orqali darslar zerikarli bo'lmaydi. Maktabda yoki uyda do'stlaringiz bilan birgalikda o'z bilimingizni sinab ko'ring!",
       cta: "Testni bepul boshlash",
       subCta: "Barcha mavzular 8-sinf darsligiga moslashtirilgan",
@@ -100,11 +100,11 @@ export const t = {
     },
     footer: {
       rights: "Barcha huquqlar himoyalangan.",
-      builtWith: "Visola psi — zamonaviy interaktiv ta'lim platformasi.",
+      builtWith: "Top History — zamonaviy interaktiv ta'lim platformasi.",
     },
   },
   ru: {
-    brand: "Visola psi",
+    brand: "Top History",
     tagline: "Интерактивная платформа по Истории для 8 класса",
     nav: {
       test: "Тест",
@@ -115,7 +115,7 @@ export const t = {
     hero: {
       badge: "Новый уровень • В интерактивном формате",
       title: "Новый уровень.",
-      greeting: "Привет, я Висола! Я создала эту платформу, чтобы сделать изучение истории увлекательным, интерактивным и простым.",
+      greeting: "Привет! Мы создали эту платформу, чтобы сделать изучение истории увлекательным, интерактивным и простым.",
       desc: "Благодаря играм и увлекательным тестам уроки никогда не будут скучными. Проверьте свои знания в школе или дома вместе с друзьями!",
       cta: "Начать тест бесплатно",
       subCta: "Все темы соответствуют учебной программе 8 класса",
@@ -179,7 +179,7 @@ export const t = {
       edit: "Редактировать",
       delete: "Удалить",
       emptyState: "Вопросы не найдены",
-      emptyStateDesc: "Если база пуста, нажмите 'Загрузить локальные вопросы' для импорта всех 34+ вопросов.",
+      emptyStateDesc: "Если база пуста, нажмите 'Загрузить локальные вопросы' для импорта всех вопросов.",
     },
     stats: {
       title: "Анализ результатов тестирования",
@@ -192,7 +192,7 @@ export const t = {
     },
     footer: {
       rights: "Все права защищены.",
-      builtWith: "Visola psi — современная интерактивная образовательная платформа.",
+      builtWith: "Top History — современная интерактивная образовательная платформа.",
     },
   },
 };

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -391,12 +391,12 @@ export default function AdminPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="liquid-border w-full max-w-md p-8 sm:p-10 bg-white dark:bg-slate-900 shadow-2xl relative z-10"
+            className="liquid-border w-full max-w-md p-8 sm:p-10 bg-white bg-(--bg-elevated) shadow-2xl relative z-10"
           >
             <div className="flex items-center justify-between mb-8">
               <Link
                 href="/"
-                className="text-xs font-semibold text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-white flex items-center gap-1.5 transition-colors"
+                className="text-xs font-semibold text-slate-500 hover:text-violet-600 text-(--text-muted) dark:hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <ArrowLeft size={14} />
                 {strings.quiz.home}
@@ -411,10 +411,10 @@ export default function AdminPage() {
               <div className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-violet-600 to-indigo-500 text-white shadow-lg shadow-violet-500/30 mb-4">
                 <KeyRound size={26} />
               </div>
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
-                Visola psi • {strings.admin.title}
+              <h1 className="text-2xl font-extrabold text-(--text) tracking-tight mb-2">
+                Top History • {strings.admin.title}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+              <p className="text-xs sm:text-sm text-(--text-muted) max-w-xs mx-auto">
                 {lang === "uz" ? "Boshqaruv paneliga kirish uchun token kiriting" : "Введите токен для входа в панель управления"}
               </p>
             </div>
@@ -428,7 +428,7 @@ export default function AdminPage() {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-2">
                   Admin Token
                 </label>
                 <div className="relative">
@@ -499,10 +499,10 @@ export default function AdminPage() {
                   <CloudUpload size={20} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h4 className="text-sm font-bold text-(--text)">
                     {lang === "uz" ? "Lokal savollar yuklangan (Supabase bo'sh)" : "Загружены локальные вопросы (Supabase пуст)"}
                   </h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-slate-600 text-(--text-muted)">
                     {lang === "uz"
                       ? `Barcha ${LOCAL_QUESTIONS.length} ta savolni Supabase doimiy bazasiga 1 bosishda saqlab qo'yishingiz mumkin.`
                       : `Вы можете сохранить все ${LOCAL_QUESTIONS.length} вопросов в постоянную базу Supabase в 1 клик.`}
@@ -532,18 +532,17 @@ export default function AdminPage() {
           {/* Top Header */}
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <div className="flex items-center gap-2 text-xs font-semibold text-(--text-muted) mb-1">
                 <Link href="/" className="hover:text-violet-600 dark:hover:text-white flex items-center gap-1">
                   <ArrowLeft size={13} /> {strings.quiz.home}
                 </Link>
                 <span>/</span>
                 <span className="text-violet-600 dark:text-violet-400">{strings.admin.title}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-(--text) tracking-tight flex items-center gap-2.5">
                 {strings.admin.title}
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 font-bold border border-violet-500/20">
-                  Visola psi
-                </span>
+                  Top History\r\n                </span>
               </h1>
             </div>
 
@@ -579,8 +578,8 @@ export default function AdminPage() {
                 <HelpCircle size={20} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{strings.admin.totalQuestions}</div>
-                <div className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">{questions.length} ta</div>
+                <div className="text-xs font-semibold text-(--text-muted)">{strings.admin.totalQuestions}</div>
+                <div className="text-xl font-extrabold text-(--text) tracking-tight">{questions.length} ta</div>
               </div>
             </div>
 
@@ -589,8 +588,8 @@ export default function AdminPage() {
                 <BookOpen size={20} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{strings.admin.totalTopics}</div>
-                <div className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">{uniqueMavzularCount} ta</div>
+                <div className="text-xs font-semibold text-(--text-muted)">{strings.admin.totalTopics}</div>
+                <div className="text-xl font-extrabold text-(--text) tracking-tight">{uniqueMavzularCount} ta</div>
               </div>
             </div>
 
@@ -599,8 +598,8 @@ export default function AdminPage() {
                 <Sparkles size={20} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{strings.admin.totalSubjects}</div>
-                <div className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">{uniqueFans.length || 2} ta</div>
+                <div className="text-xs font-semibold text-(--text-muted)">{strings.admin.totalSubjects}</div>
+                <div className="text-xl font-extrabold text-(--text) tracking-tight">{uniqueFans.length || 2} ta</div>
               </div>
             </div>
           </section>
@@ -632,7 +631,7 @@ export default function AdminPage() {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   selectedFanFilter === "ALL"
                     ? "bg-violet-600 text-white shadow-md shadow-violet-600/30"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/5"
+                    : "text-slate-600 text-(--text-muted) hover:bg-slate-200 dark:hover:bg-white/5"
                 }`}
               >
                 {lang === "uz" ? "Barchasi" : "Все"} ({questions.length})
@@ -644,7 +643,7 @@ export default function AdminPage() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                     selectedFanFilter === fan
                       ? "bg-violet-600 text-white shadow-md shadow-violet-600/30"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/5"
+                      : "text-slate-600 text-(--text-muted) hover:bg-slate-200 dark:hover:bg-white/5"
                   }`}
                 >
                   {fan.includes("O'zbekiston") ? <Landmark size={13} /> : <Globe2 size={13} />}
@@ -686,7 +685,7 @@ export default function AdminPage() {
           {loading ? (
             <div className="py-24 text-center">
               <RefreshCw size={28} className="animate-spin text-violet-600 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <p className="text-sm font-semibold text-(--text-muted)">
                 {lang === "uz" ? "Savollar yuklanmoqda..." : "Загрузка вопросов..."}
               </p>
             </div>
@@ -695,10 +694,10 @@ export default function AdminPage() {
               <div className="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 flex items-center justify-center mx-auto mb-3">
                 <Search size={26} />
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+              <h3 className="text-base font-bold text-(--text) mb-1">
                 {strings.admin.emptyState}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-5 max-w-sm mx-auto">
+              <p className="text-xs text-(--text-muted) mb-5 max-w-sm mx-auto">
                 {strings.admin.emptyStateDesc}
               </p>
               <div className="flex items-center justify-center gap-3 flex-wrap">
@@ -714,12 +713,12 @@ export default function AdminPage() {
             <div className="space-y-10">
               {grouped.map((group) => (
                 <div key={group.fan} className="space-y-6">
-                  <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200 dark:border-white/10">
+                  <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200 border-(--border)">
                     <div className="p-1.5 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
                       {group.fan.includes("O'zbekiston") ? <Landmark size={18} /> : <Globe2 size={18} />}
                     </div>
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{group.fan}</h2>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-bold">
+                    <h2 className="text-lg font-bold text-(--text) tracking-tight">{group.fan}</h2>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 bg-(--bg-muted) text-slate-700 text-(--text-muted) font-bold">
                       {lang === "uz"
                         ? uzPlural(group.mavzular.reduce((acc, m) => acc + m.items.length, 0), "savol")
                         : ruPlural(group.mavzular.reduce((acc, m) => acc + m.items.length, 0), "вопрос", "вопроса", "вопросов")}
@@ -729,7 +728,7 @@ export default function AdminPage() {
                   <div className="space-y-6">
                     {group.mavzular.map((m) => (
                       <div key={m.mavzu} className="space-y-3">
-                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pl-1 font-semibold">
+                        <div className="flex items-center justify-between text-xs text-(--text-muted) pl-1 font-semibold">
                           <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
                             <span className="w-2 h-2 rounded-full bg-violet-600" />
                             {m.mavzu}
@@ -747,7 +746,7 @@ export default function AdminPage() {
                                 <div className="flex items-start gap-3">
                                   <span className="text-xs font-mono font-bold text-slate-400 mt-0.5">#{idx + 1}</span>
                                   <div className="space-y-1">
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                                    <p className="text-sm font-semibold text-(--text) leading-snug">
                                       {q.savol}
                                     </p>
                                     <div className="flex items-center gap-2 flex-wrap text-xs">
@@ -756,7 +755,7 @@ export default function AdminPage() {
                                         {["A", "B", "C", "D"][q.javob]}: {q.variantlar[q.javob]}
                                       </span>
                                       {q.izoh && (
-                                        <span className="text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-sm">
+                                        <span className="text-(--text-muted) text-[11px] truncate max-w-sm">
                                           💡 {q.izoh}
                                         </span>
                                       )}
@@ -768,7 +767,7 @@ export default function AdminPage() {
                               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                                 <button
                                   onClick={() => openEdit(q)}
-                                  className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors"
+                                  className="p-2 rounded-xl bg-slate-100 bg-(--bg-muted) hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 text-(--text-muted) transition-colors"
                                   title="Tahrirlash"
                                 >
                                   <Pencil size={15} />
@@ -838,7 +837,7 @@ export default function AdminPage() {
                     )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                           Fan
                         </label>
                         <select
@@ -857,7 +856,7 @@ export default function AdminPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                           Sinf
                         </label>
                         <select
@@ -875,7 +874,7 @@ export default function AdminPage() {
 
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <label className="text-xs font-bold uppercase tracking-wider text-(--text-muted)">
                           Mavzu
                         </label>
                         <button
@@ -930,7 +929,7 @@ export default function AdminPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                         Savol matni
                       </label>
                       <textarea
@@ -947,7 +946,7 @@ export default function AdminPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                         Variantlar
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -973,7 +972,7 @@ export default function AdminPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                         Javob
                       </label>
                       <select
@@ -997,7 +996,7 @@ export default function AdminPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-(--text-muted) mb-1.5">
                         Izoh (optional)
                       </label>
                       <textarea

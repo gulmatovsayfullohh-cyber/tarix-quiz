@@ -60,10 +60,10 @@ export default function HomePage() {
 
   const featureItems = uz
     ? [
-        [BookOpen, "ABCD testlari", "Har bir savolda to‘rt aniq variant va tez javob."],
+        [BookOpen, "ABCD testlari", "Har bir savolda to'rt aniq variant va tez javob."],
         [Timer, "Jonli vaqt", "Test boshlanishidan tugashigacha avtomatik sekundamer."],
-        [Award, "Aniq natija", "To‘g‘ri javoblar, xatolar va umumiy foizni ko‘ring."],
-        [Globe2, "Ikki til", "Platformani o‘zbek yoki rus tilida ishlating."],
+        [Award, "Aniq natija", "To'g'ri javoblar, xatolar va umumiy foizni ko'ring."],
+        [Globe2, "Ikki til", "Platformani o'zbek yoki rus tilida ishlating."],
       ]
     : [
         [BookOpen, "Тесты ABCD", "Четыре чётких варианта и быстрый выбор ответа."],
@@ -87,12 +87,12 @@ export default function HomePage() {
 
               <h1 className="max-w-180 text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.1] tracking-[-0.02em] text-(--text)">
                 {uz ? "Tarixni " : "Изучайте "}
-                <span className="text-(--comic-purple)">{uz ? "qiziqarli o‘rganing" : "историю легко"}</span>
+                <span className="text-(--primary)">{uz ? "qiziqarli o'rganing" : "историю легко"}</span>
               </h1>
 
-              <p className="mt-6 max-w-[60ch] text-base leading-[1.6] text-[#334155] sm:text-lg dark:text-slate-200">
+              <p className="mt-6 max-w-[60ch] text-base leading-[1.6] text-(--text-muted) sm:text-lg">
                 {uz
-                  ? "Mavzular, testlar, vaqt va natijalarni bir joyda boshqaradigan zamonaviy o‘quv platformasi."
+                  ? "Mavzular, testlar, vaqt va natijalarni bir joyda boshqaradigan zamonaviy o'quv platformasi."
                   : "Современная учебная платформа для тем, тестов, времени и результатов в одном месте."}
               </p>
 
@@ -108,7 +108,7 @@ export default function HomePage() {
                 {[
                   [CheckCircle2, uz ? "ABCD variantlari" : "Варианты ABCD"],
                   [Timer, uz ? "Jonli timer" : "Живой таймер"],
-                  [Trophy, uz ? "To‘liq natija" : "Полный результат"],
+                  [Trophy, uz ? "To'liq natija" : "Полный результат"],
                 ].map(([Icon, label]) => {
                   const BadgeIcon = Icon as typeof CheckCircle2;
                   return <span key={String(label)} className="comic-badge"><BadgeIcon size={16} />{String(label)}</span>;
@@ -120,7 +120,7 @@ export default function HomePage() {
               <div className="comic-panel rotate-[0.4deg] bg-[#111827] p-6 text-white">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[.16em] text-(--comic-teal)">Visola psi</p>
+                    <p className="text-xs font-black uppercase tracking-[.16em] text-(--accent-teal)">Top History</p>
                     <p className="mt-1 text-sm font-black">{uz ? "Amir Temur davri" : "Эпоха Амира Темура"}</p>
                   </div>
                   <span className="flex shrink-0 items-center gap-2 rounded-full border-2 border-white bg-white/10 px-3 py-2 text-sm font-black"><Timer size={16} />00:42</span>
@@ -146,7 +146,7 @@ export default function HomePage() {
 
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-xs font-black">5 / 10</span>
-                  <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-white bg-white/20"><div className="h-full w-1/2 bg-(--comic-yellow)" /></div>
+                  <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-white bg-white/20"><div className="h-full w-1/2 bg-(--accent-yellow)" /></div>
                 </div>
               </div>
             </motion.div>
@@ -156,8 +156,8 @@ export default function HomePage() {
         <section className="section-space border-b-[3px] border-(--border) bg-(--bg-elevated)">
           <div className="site-container">
             <div className="mx-auto max-w-[60ch] text-center">
-              <h2 className="comic-title text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.2]">{uz ? "O‘quvni oddiy va natijali qiling" : "Сделайте обучение простым и эффективным"}</h2>
-              <p className="mt-3 text-base leading-[1.6] text-slate-600 dark:text-slate-300">{uz ? "To‘liq quiz tajribasi va tushunarli natijalar bir joyda." : "Полный опыт тестирования и понятные результаты в одном месте."}</p>
+              <h2 className="comic-title text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.2]">{uz ? "O'quvni oddiy va natijali qiling" : "Сделайте обучение простым и эффективным"}</h2>
+              <p className="mt-3 text-base leading-[1.6] text-(--text-muted)">{uz ? "To'liq quiz tajribasi va tushunarli natijalar bir joyda." : "Полный опыт тестирования и понятные результаты в одном месте."}</p>
             </div>
 
             <div className="mt-10 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -165,11 +165,11 @@ export default function HomePage() {
                 const FeatureIcon = Icon as typeof BookOpen;
                 return (
                   <motion.article key={String(title)} whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 10 }} viewport={{ once: true }} className="comic-panel flex min-h-55 flex-col p-6">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[#111] bg-(--comic-teal) text-[#111] shadow-[3px_3px_0_#111]">
+                    <div className="feature-icon-circle mb-4">
                       <FeatureIcon size={24} strokeWidth={2.5} />
                     </div>
                     <h3 className="text-lg font-normal">{String(title)}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{String(text)}</p>
+                    <p className="mt-2 text-sm leading-6 text-(--text-muted)">{String(text)}</p>
                   </motion.article>
                 );
               })}
@@ -180,23 +180,23 @@ export default function HomePage() {
         <section id="subjects" className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20">
           <div className="site-container">
             <div className="mx-auto max-w-[60ch] text-center">
-              <span className="comic-badge mb-4 bg-(--comic-yellow) text-[#111]">8-sinf</span>
+              <span className="comic-badge mb-4 bg-(--accent-yellow) text-[#111]" style={{ backgroundColor: "var(--accent-yellow)", color: "#111" }}>8-sinf</span>
               <h2 className="comic-title text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.2]">{uz ? "Fanni tanlang" : "Выберите предмет"}</h2>
-              <p className="mt-3 text-base leading-[1.6] text-slate-600 dark:text-slate-300">{uz ? "Tarix yo‘nalishini tanlab, mavzu bo‘yicha testni boshlang." : "Выберите направление истории и начните тест по теме."}</p>
+              <p className="mt-3 text-base leading-[1.6] text-(--text-muted)">{uz ? "Tarix yo'nalishini tanlab, mavzu bo'yicha testni boshlang." : "Выберите направление истории и начните тест по теме."}</p>
             </div>
 
             <div className="mx-auto mt-10 grid max-w-225 gap-6 md:grid-cols-2">
               {fanlar.map((fan) => (
                 <article key={fan} className="comic-panel relative flex min-h-70 flex-col p-6">
-                  <span className="absolute right-4 top-4 comic-badge bg-(--comic-yellow) text-[#111]">
+                  <span className="absolute right-4 top-4 comic-badge" style={{ backgroundColor: "var(--accent-yellow)", color: "#111", border: "2px solid #111" }}>
                     {topicCount(fan)} {uz ? "ta mavzu" : "тем"}
                   </span>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[#111] bg-(--comic-purple) text-white shadow-[3px_3px_0_#111]">
+                  <div className="subject-icon-circle">
                     {fan.includes("O'zbekiston") ? <BookOpen size={24} /> : <Globe2 size={24} />}
                   </div>
                   <h3 className="mt-4 text-2xl">{fan}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{subjectText(fan)}</p>
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-[#111] pt-4 dark:border-white">
+                  <p className="mt-2 flex-1 text-sm leading-6 text-(--text-muted)">{subjectText(fan)}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-(--border) pt-4">
                     <span className="text-sm font-black">{questionCount(fan)} {uz ? "ta savol" : "вопросов"}</span>
                     <Link href={`/${encodeURIComponent(fan)}`}><button className="comic-button flex h-13 items-center gap-2 px-5 text-sm" type="button">{uz ? "Boshlash" : "Начать"}<ArrowRight size={17} /></button></Link>
                   </div>
@@ -208,18 +208,36 @@ export default function HomePage() {
 
         <section className="comic-cta section-space text-center">
           <div className="site-container">
-            <h2 className="comic-title text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.2] text-[#111]">{uz ? "Bilimingizni sinab ko‘ring" : "Проверьте свои знания"}</h2>
-            <p className="mx-auto mt-3 max-w-[60ch] text-base leading-[1.6] text-[#111]">{uz ? "Testni boshlang, natijangizni o‘ling va xatolar ustida ishlang." : "Начните тест, получите результат и проанализируйте ошибки."}</p>
-            <Link href="#subjects"><button className="mt-8 h-14 rounded-[14px] border-[3px] border-[#111] bg-white px-9 text-base font-black text-[#111] shadow-[5px_5px_0_#111] transition-transform hover:translate-x-0.5 hover:translate-y-0.5" type="button"><Zap size={18} className="mr-2 inline" />{uz ? "Testni boshlash" : "Начать тест"}</button></Link>
+            <h2 className="comic-title text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.2]" style={{ color: "#111111" }}>{uz ? "Bilimingizni sinab ko'ring" : "Проверьте свои знания"}</h2>
+            <p className="mx-auto mt-3 max-w-[60ch] text-base leading-[1.6]" style={{ color: "#111111" }}>{uz ? "Testni boshlang, natijangizni o'ling va xatolar ustida ishlang." : "Начните тест, получите результат и проанализируйте ошибки."}</p>
+            <Link href="#subjects">
+              <button
+                className="mt-8 h-14 rounded-[14px] border-[3px] px-9 text-base font-black transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+                style={{
+                  borderColor: "#111111",
+                  backgroundColor: "#ffffff",
+                  color: "#111111",
+                  boxShadow: "5px 5px 0 #111111",
+                }}
+                type="button"
+              >
+                <Zap size={18} className="mr-2 inline" />{uz ? "Testni boshlash" : "Начать тест"}
+              </button>
+            </Link>
           </div>
         </section>
       </main>
 
-      <footer className="bg-(--comic-cream) px-4 py-10 text-center dark:bg-slate-950">
+      <footer className="border-t-[3px] border-(--border) bg-(--bg-muted) px-4 py-10 text-center">
         <div className="site-container flex flex-col items-center gap-4">
-          <div className="comic-title flex items-center gap-2 text-lg text-[#111] dark:text-white"><Sparkles size={18} />Visola psi</div>
-          <nav className="flex flex-wrap justify-center gap-6 text-sm font-black"><Link href="#subjects">{uz ? "Test" : "Тест"}</Link><Link href="/admin">{uz ? "Admin panel" : "Админ Панель"}</Link></nav>
-          <p className="text-xs text-slate-600 dark:text-slate-400">© 2026 Visola psi. {uz ? "Barcha huquqlar himoyalangan." : "Все права защищены."}</p>
+          <div className="comic-title flex items-center gap-2 text-lg text-(--text)">
+            <Sparkles size={18} />Top History
+          </div>
+          <nav className="flex flex-wrap justify-center gap-6 text-sm font-black">
+            <Link href="#subjects">{uz ? "Test" : "Тест"}</Link>
+            <Link href="/admin">{uz ? "Admin panel" : "Админ Панель"}</Link>
+          </nav>
+          <p className="text-xs text-(--text-muted)">© 2026 Top History. {uz ? "Barcha huquqlar himoyalangan." : "Все права защищены."}</p>
         </div>
       </footer>
     </div>

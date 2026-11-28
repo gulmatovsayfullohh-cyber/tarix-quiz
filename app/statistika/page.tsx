@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -156,12 +156,12 @@ export default function StatsPage() {
               <div className="flex items-center justify-between mb-8">
                 <Link
                   href="/"
-                  className="text-xs font-semibold text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-white flex items-center gap-1.5 transition-colors"
+                  className="text-xs font-semibold text-slate-500 hover:text-violet-600  dark:hover:text-white flex items-center gap-1.5 transition-colors"
                 >
                   <ArrowLeft size={14} />
                   {strings.quiz.home}
                 </Link>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600  border border-emerald-500/20">
                   <ShieldCheck size={12} />
                   {lang === "uz" ? "Natijalar" : "Результаты"}
                 </span>
@@ -171,10 +171,10 @@ export default function StatsPage() {
                 <div className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-500/30 mb-4">
                   <BarChart2 size={26} />
                 </div>
-                <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+                <h1 className="text-2xl font-extrabold text-(--text) tracking-tight mb-2">
                   {strings.stats.title}
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+                <p className="text-xs sm:text-sm text-(--text-muted) max-w-xs mx-auto">
                   {lang === "uz"
                     ? "O'quvchilar natijalarini ko'rish uchun token kiriting"
                     : "Введите токен для просмотра результатов тестирования"}
@@ -225,7 +225,7 @@ export default function StatsPage() {
         <div className="site-container">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <div className="flex items-center gap-2 text-xs font-semibold text-(--text-muted) mb-1">
                 <Link href="/" className="hover:text-violet-600 dark:hover:text-white flex items-center gap-1">
                   <ArrowLeft size={13} /> {strings.quiz.home}
                 </Link>
@@ -234,9 +234,9 @@ export default function StatsPage() {
                   Admin
                 </Link>
                 <span>/</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{strings.nav.stats}</span>
+                <span className="text-emerald-600 ">{strings.nav.stats}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-(--text) tracking-tight flex items-center gap-2.5">
                 {strings.stats.title}
               </h1>
             </div>
@@ -261,7 +261,7 @@ export default function StatsPage() {
           {loading ? (
             <div className="py-24 text-center">
               <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-(--text-muted)">
                 {lang === "uz" ? "Statistika hisoblanmoqda..." : "Расчет статистики..."}
               </p>
             </div>
@@ -305,7 +305,7 @@ export default function StatsPage() {
                     </div>
                     <div>
                       <div className={`text-xl font-extrabold tracking-tight ${c.color}`}>{c.value}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{c.label}</div>
+                      <div className="text-xs text-(--text-muted)">{c.label}</div>
                     </div>
                   </div>
                 ))}
@@ -314,8 +314,8 @@ export default function StatsPage() {
               {/* Mavzular kesimida */}
               {statCards.length > 0 && (
                 <div className="space-y-4 mb-10">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 border-(--border)">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-(--text-muted) flex items-center gap-2">
                       <BarChart2 size={16} className="text-violet-600" />
                       {strings.stats.byTopic}
                     </h2>
@@ -327,15 +327,15 @@ export default function StatsPage() {
                       <div key={i} className="glass p-4 rounded-2xl space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">{s.mavzu}</h4>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{s.fan} · {lang === "uz" ? uzPlural(s.count, "topshirilgan") : ruPlural(s.count, "прохождение", "прохождения", "прохождений")}</p>
+                            <h4 className="text-sm font-bold text-(--text) leading-snug">{s.mavzu}</h4>
+                            <p className="text-xs text-(--text-muted) mt-0.5">{s.fan} · {lang === "uz" ? uzPlural(s.count, "topshirilgan") : ruPlural(s.count, "прохождение", "прохождения", "прохождений")}</p>
                           </div>
-                          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-white/10" style={{ color: pctColor(s.avgPct) }}>
+                          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-100 bg-(--bg-muted)" style={{ color: pctColor(s.avgPct) }}>
                             {s.avgPct}%
                           </span>
                         </div>
 
-                        <div className="h-2 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-slate-200 bg-(--bg-muted) rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{
@@ -353,8 +353,8 @@ export default function StatsPage() {
               {/* So'nggi testlar va sarflangan vaqt */}
               {recent.length > 0 && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 border-(--border)">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-(--text-muted) flex items-center gap-2">
                       <Calendar size={16} className="text-sky-500" />
                       {strings.stats.recent}
                     </h2>
@@ -367,24 +367,24 @@ export default function StatsPage() {
                       return (
                         <div key={r.id} className="p-4 flex items-center justify-between gap-3 text-xs hover:bg-slate-100/50 dark:hover:bg-white/2 transition-colors">
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-12 font-black text-center py-1 rounded-lg bg-slate-100 dark:bg-white/10" style={{ color: pctColor(pct) }}>
+                            <span className="w-12 font-black text-center py-1 rounded-lg bg-slate-100 bg-(--bg-muted)" style={{ color: pctColor(pct) }}>
                               {pct}%
                             </span>
                             <div className="truncate">
-                              <div className="font-bold text-slate-900 dark:text-white truncate">{r.mavzu}</div>
+                              <div className="font-bold text-(--text) truncate">{r.mavzu}</div>
                               <div className="text-slate-500 text-[11px]">{r.fan}</div>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-4 text-right shrink-0">
                             {r.time_spent ? (
-                              <div className="flex items-center gap-1 font-mono font-bold text-violet-600 dark:text-violet-400">
+                              <div className="flex items-center gap-1 font-mono font-bold text-violet-600 ">
                                 <Timer size={13} />
                                 <span>{formatDuration(r.time_spent)}</span>
                               </div>
                             ) : null}
                             <div>
-                              <div className="text-slate-800 dark:text-slate-200 font-bold">{r.score}/{r.total} to&apos;g&apos;ri</div>
+                              <div className="text-slate-800  font-bold">{r.score}/{r.total} to&apos;g&apos;ri</div>
                               <div className="text-slate-400 text-[10px]">
                                 {date.toLocaleDateString("uz-UZ")} {date.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}
                               </div>

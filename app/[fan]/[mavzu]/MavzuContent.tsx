@@ -1,14 +1,13 @@
-"use client";
+﻿"use client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Layers, Gamepad2, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Gamepad2 } from "lucide-react";
 import { fetchQuestions, getSavollarSoni, getSavollar } from "@/lib/questions";
 import { useQuizStore } from "@/lib/quiz-store";
 import Navbar from "@/components/Navbar";
 import { useSettingsStore } from "@/lib/settings-store";
 import { useEffect, useState } from "react";
-import { ruPlural, uzPlural } from "@/lib/translations";
 
 const COUNT_OPTIONS = [5, 10, 15, 20, 30];
 
@@ -59,18 +58,24 @@ export default function MavzuContent({ fan, mavzu }: { fan: string; mavzu: strin
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="liquid-border p-6 sm:p-8 rounded-3xl text-center space-y-6"
           >
-            <div className="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center mx-auto">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto"
+              style={{ backgroundColor: "var(--primary)", color: "var(--primary-fg)" }}
+            >
               <Gamepad2 size={28} />
             </div>
 
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full">
+              <span
+                className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+                style={{ backgroundColor: "color-mix(in srgb, var(--primary) 15%, transparent)", color: "var(--primary)" }}
+              >
                 {fan}
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-3 mb-2">
+              <h1 className="text-xl sm:text-2xl font-black text-(--text) mt-3 mb-2">
                 {mavzu}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-(--text-muted)">
                 {lang === "uz"
                   ? `Ushbu mavzuda jami ${total} ta savol bor. Nechtasini yechmoqchisiz?`
                   : `В этой теме всего ${total} вопросов. Сколько вы хотите пройти?`}
@@ -85,14 +90,20 @@ export default function MavzuContent({ fan, mavzu }: { fan: string; mavzu: strin
                   <button
                     key={n}
                     onClick={() => handleStart(n)}
-                    className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-1 group hover:-translate-y-1 ${
-                      isAll
-                        ? "border-violet-600 bg-violet-600/10 text-violet-600 dark:text-violet-400 shadow-md"
-                        : "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-800 dark:text-slate-200 hover:border-violet-500"
-                    }`}
+                    className="p-4 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-1 group hover:-translate-y-1"
+                    style={isAll ? {
+                      borderColor: "var(--primary)",
+                      backgroundColor: "color-mix(in srgb, var(--primary) 12%, transparent)",
+                      color: "var(--primary)",
+                      boxShadow: "0 4px 12px color-mix(in srgb, var(--primary) 25%, transparent)",
+                    } : {
+                      borderColor: "var(--border)",
+                      backgroundColor: "var(--bg-muted)",
+                      color: "var(--text)",
+                    }}
                   >
                     <span className="text-2xl font-black">{n}</span>
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-semibold text-(--text-muted)">
                       {isAll ? (lang === "uz" ? "Hammasi" : "Все") : (lang === "uz" ? "ta savol" : "вопросов")}
                     </span>
                   </button>

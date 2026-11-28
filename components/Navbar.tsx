@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Gamepad2, Globe, Languages, Menu, Moon, Settings, Sparkles, Sun, X } from "lucide-react";
+import { Gamepad2, Globe, Languages, Menu, Moon, Settings, Sun, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { t } from "@/lib/translations";
 
@@ -56,15 +57,22 @@ export default function Navbar() {
       <div className="site-container h-full flex items-center justify-between gap-3">
         <Link
           href="/"
-          aria-label="Visola psi — bosh sahifa"
+          aria-label="Top History — bosh sahifa"
           className="flex min-h-11 items-center gap-2"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-(--accent-teal) text-[#111111] shadow-[3px_3px_0_var(--shadow-color)]">
-            <Sparkles size={20} strokeWidth={3} />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-(--bg-elevated) overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
+            <Image
+              src="/logo.png"
+              alt="Top History logo"
+              width={40}
+              height={40}
+              className="h-9 w-9 object-contain"
+              priority
+            />
           </span>
           <span className="comic-title hidden text-lg text-(--text) xs:block sm:text-xl">
-            Visola{" "}
-            <span className="text-(--primary)">psi</span>
+            Top{" "}
+            <span className="text-(--primary)">History</span>
           </span>
         </Link>
 
@@ -125,7 +133,7 @@ export default function Navbar() {
                   onClick={() => chooseLanguage("uz")}
                   className="mt-1 flex min-h-11 w-full items-center justify-between rounded-[10px] px-3 text-sm font-black text-(--text) hover:bg-(--bg-muted)"
                 >
-                  O'zbekcha{" "}
+                  O&apos;zbekcha{" "}
                   {lang === "uz" && <span aria-hidden="true">✓</span>}
                 </button>
               </div>

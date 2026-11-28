@@ -15,10 +15,21 @@ const russo = Russo_One({
 });
 
 export const metadata: Metadata = {
-  title: "Visola psi — Tarix Quiz",
+  metadataBase: new URL("https://visola-psi.vercel.app"),
+  title: "Top History — Tarix Quiz",
   description:
-    "Visola psi: 8-sinf o'quvchilari uchun O'zbekiston tarixi va Jahon tarixi bo'yicha interaktiv test platformasi.",
-  keywords: ["Visola psi", "tarix", "quiz", "test", "8-sinf", "O'zbekiston tarixi"],
+    "Top History: 8-sinf o'quvchilari uchun O'zbekiston tarixi va Jahon tarixi bo'yicha interaktiv test platformasi.",
+  keywords: ["Top History", "tarix", "quiz", "test", "8-sinf", "O'zbekiston tarixi"],
+  openGraph: {
+    title: "Top History — Tarix Quiz",
+    description: "8-sinf uchun interaktiv tarix test platformasi.",
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: "Top History logo" }],
+    type: "website",
+  },
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export const viewport: Viewport = {
