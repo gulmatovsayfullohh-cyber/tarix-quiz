@@ -1,17 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Russo_One } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 
 const nunito = Nunito({
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-body",
-});
-
-const russo = Russo_One({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: "400",
-  variable: "--font-display",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -50,6 +46,13 @@ export default function RootLayout({
   return (
     <html lang="uz" suppressHydrationWarning>
       <head>
+        {/* Russo One — CDN fallback (next/font/google blocks in some regions) */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap"
+          rel="stylesheet"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -66,7 +69,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${nunito.variable} ${russo.variable} antialiased`}>
+      <body className={`${nunito.variable} antialiased`} style={{ fontFamily: "var(--font-body, Nunito, system-ui, sans-serif)" }}>
         {children}
       </body>
     </html>

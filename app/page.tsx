@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import {
@@ -90,7 +91,7 @@ export default function HomePage() {
                 <span className="text-(--primary)">{uz ? "qiziqarli o'rganing" : "историю легко"}</span>
               </h1>
 
-              <p className="mt-6 max-w-[60ch] text-base leading-[1.6] text-(--text-muted) sm:text-lg">
+              <p className="mt-6 max-w-[60ch] text-base leading-[1.6] text-white/90 sm:text-lg">
                 {uz
                   ? "Mavzular, testlar, vaqt va natijalarni bir joyda boshqaradigan zamonaviy o'quv platformasi."
                   : "Современная учебная платформа для тем, тестов, времени и результатов в одном месте."}
@@ -231,7 +232,8 @@ export default function HomePage() {
       <footer className="border-t-[3px] border-(--border) bg-(--bg-muted) px-4 py-10 text-center">
         <div className="site-container flex flex-col items-center gap-4">
           <div className="comic-title flex items-center gap-2 text-lg text-(--text)">
-            <Sparkles size={18} />Top History
+            <Image src="/logo.png" alt="Top History" width={28} height={28} className="h-7 w-7 object-contain rounded-full" />
+            Top History
           </div>
           <nav className="flex flex-wrap justify-center gap-6 text-sm font-black">
             <Link href="#subjects">{uz ? "Test" : "Тест"}</Link>

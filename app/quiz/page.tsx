@@ -112,26 +112,26 @@ export default function QuizPage() {
           <div className="sticky top-22 z-40 mb-5 flex items-center justify-between gap-3 rounded-2xl border-[3px] border-(--border) bg-(--bg-elevated) p-3 px-4 shadow-[4px_4px_0_var(--shadow-color)] sm:p-4">
             <button
               onClick={() => router.push("/")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-(--text-muted) hover:bg-slate-200  transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-(--text-muted) hover:bg-(--bg-muted) transition-colors"
             >
               <Home size={15} />
               <span className="hidden sm:inline">{strings.quiz.home}</span>
             </button>
 
             {/* Sekundamer (Jonli vaqt) */}
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-700  font-mono font-bold text-sm sm:text-base">
-              <Timer size={18} className="animate-pulse text-violet-600 " />
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-(--bg-muted) border border-(--border) text-(--primary) font-mono font-bold text-sm sm:text-base">
+              <Timer size={18} className="animate-pulse" />
               <span>{formatTime(elapsedSeconds)}</span>
             </div>
 
             {/* Ball & Savol raqami */}
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-(--text-muted)">
-              <span className="flex items-center gap-1 text-emerald-600 ">
+              <span className="flex items-center gap-1 text-(--success)">
                 <Award size={16} />
                 {score} {strings.quiz.score}
               </span>
-              <span className="text-slate-400">•</span>
-              <span className="text-violet-600  font-extrabold">
+              <span className="text-(--text-muted)">•</span>
+              <span className="text-(--primary) font-extrabold">
                 {index + 1} / {total}
               </span>
             </div>

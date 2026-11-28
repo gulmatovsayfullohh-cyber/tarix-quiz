@@ -176,16 +176,28 @@ export default function AdminPage() {
       const res = await fetch("/api/admin/session", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token: tokenInput }),
+        body: JSON.stringify({ token: tokenInput.trim() }),
       });
       if (!res.ok) {
-        setError(lang === "uz" ? "Token noto'g'ri. Qaytadan urinib ko'ring." : "Неверный токен. Попробуйте снова.");
+        const data = await res.json().catch(() => ({}));
+        setError(
+          data.error ||
+            (lang === "uz"
+              ? "Token noto'g'ri. Qaytadan urinib ko'ring."
+              : "Неверный токен. Попробуйте снова.")
+        );
         setToken("");
         return;
       }
       setToken("session");
       setTokenInput("");
       await fetchQuestions();
+    } catch {
+      setError(
+        lang === "uz"
+          ? "Server bilan bog'lanishda xatolik. Internet yoki serverni tekshiring."
+          : "Ошибка соединения с сервером."
+      );
     } finally {
       setLoading(false);
     }

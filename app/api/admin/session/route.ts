@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 
 // Simple in-memory rate limiter (per IP, resets on cold start)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const MAX_ATTEMPTS = 5;
+const MAX_ATTEMPTS = 10;
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 function getClientIp(req: NextRequest): string {
@@ -26,48 +25,38 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
-function safeEqual(a: string, b: string): boolean {
-  try {
-    const aBuffer = Buffer.from(a);
-    const bBuffer = Buffer.from(b);
-    if (aBuffer.length !== bBuffer.length) {
-      // Still do comparison with padded buffer to avoid timing leak
-      timingSafeEqual(aBuffer, aBuffer);
-      return false;
-    }
-    return timingSafeEqual(aBuffer, bBuffer);
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
 
   if (isRateLimited(ip)) {
     return NextResponse.json(
       {
-        error: "Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring. / Слишком много попыток. Повторите через 15 минут.",
+        error:
+          "Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring. / Слишком много попыток. Повторите через 15 минут.",
       },
       { status: 429 }
     );
   }
 
   const body = await req.json().catch(() => null);
-  const submitted = typeof body?.token === "string" ? body.token : "";
-  const expected = process.env.ADMIN_TOKEN ?? "";
+  const submitted = typeof body?.token === "string" ? body.token.trim() : "";
+  const expected = (process.env.ADMIN_TOKEN ?? "").trim();
 
   if (!expected) {
     return NextResponse.json(
-      { error: "Server konfiguratsiyasida ADMIN_TOKEN yo'q. / ADMIN_TOKEN не задан в настройках сервера." },
+      {
+        error:
+          "Server konfiguratsiyasida ADMIN_TOKEN yo'q. Vercel'da Environment Variables ga qo'shing. / ADMIN_TOKEN не задан в настройках сервера.",
+      },
       { status: 500 }
     );
   }
 
-  if (!submitted || !safeEqual(submitted, expected)) {
+  if (!submitted || submitted !== expected) {
     return NextResponse.json(
       {
-        error: "Token noto'g'ri. Qaytadan urinib ko'ring. / Неверный токен. Попробуйте снова.",
+        error:
+          "Token noto'g'ri. Qaytadan urinib ko'ring. / Неверный токен. Попробуйте снова.",
       },
       { status: 401 }
     );
