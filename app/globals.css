@@ -421,7 +421,7 @@ html.dark .answer-wrong .quiz-letter { background: #f87171; color: #7f1d1d; bord
    ===================================================== */
 .nav-pill,
 .nav-icon {
-  min-height: 44px;
+  min-height: 50px;
   border: 2px solid var(--border);
   border-radius: 999px;
   background: var(--bg-elevated);
@@ -429,12 +429,13 @@ html.dark .answer-wrong .quiz-letter { background: #f87171; color: #7f1d1d; bord
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
+  font-size: 0.95rem;
   font-weight: 900;
   transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
-.nav-pill { padding-inline: 12px; }
-.nav-icon { width: 44px; padding: 0; }
+.nav-pill { padding-inline: 16px; }
+.nav-icon { width: 50px; padding: 0; }
 .nav-pill:hover,
 .nav-icon:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow-color); }
 

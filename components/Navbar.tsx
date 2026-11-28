@@ -53,24 +53,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 h-18 border-b-[3px] border-(--border) bg-(--bg)">
+    <header className="sticky top-0 z-50 h-20 border-b-[3px] border-(--border) bg-(--bg)">
       <div className="site-container h-full flex items-center justify-between gap-3">
         <Link
           href="/"
           aria-label="Top History — bosh sahifa"
           className="flex min-h-11 items-center gap-2"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-white overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
+          <span className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-white overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
             <Image
               src="/logo.png"
               alt="Top History logo"
-              width={40}
-              height={40}
-              className="h-9 w-9 object-contain"
+              width={48}
+              height={48}
+              className="h-11 w-11 object-contain"
               priority
             />
           </span>
-          <span className="comic-title hidden text-lg text-(--text) xs:block sm:text-xl">
+          <span className="comic-title hidden text-xl text-(--text) xs:block sm:text-2xl">
             Top{" "}
             <span className="text-(--primary)">History</span>
           </span>
@@ -87,7 +87,7 @@ export default function Navbar() {
             className="nav-pill"
             aria-label={strings.nav.test}
           >
-            <Gamepad2 size={17} />
+            <Gamepad2 size={19} />
             <span>{strings.nav.test}</span>
           </Link>
           <Link
@@ -95,7 +95,7 @@ export default function Navbar() {
             className="nav-pill"
             aria-label={strings.nav.admin}
           >
-            <Settings size={17} />
+            <Settings size={19} />
             <span>{strings.nav.admin}</span>
           </Link>
         </nav>
@@ -112,9 +112,9 @@ export default function Navbar() {
               onClick={() => setLanguageOpen((open) => !open)}
             >
               {lang === "uz" ? (
-                <Languages size={20} />
+                <Languages size={22} />
               ) : (
-                <Globe size={20} />
+                <Globe size={22} />
               )}
             </button>
 
@@ -155,7 +155,7 @@ export default function Navbar() {
                   : "Тёмная тема"
               }
             >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === "dark" ? <Sun size={22} /> : <Moon size={22} />}
             </button>
           )}
 
@@ -168,7 +168,7 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
