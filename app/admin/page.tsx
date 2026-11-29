@@ -33,6 +33,8 @@ import {
   getFanlar,
   getMavzular,
   mergeLocalQuestionOverrides,
+  readLocalQuestionOverrides,
+  LOCAL_QUESTION_OVERRIDES_KEY,
 } from "@/lib/questions";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 
@@ -273,6 +275,19 @@ export default function AdminPage() {
         setError(d.error || (lang === "uz" ? "Savol saqlanmadi." : "Не удалось сохранить вопрос."));
         return;
       }
+      const data = await res.json().catch(() => ({}));
+      const savedQ: Question = data.question || { ...payload, id: `saved-${Date.now()}` };
+
+      // Client-side localStorage ga ham nusxa saqlab qo'yamiz
+      try {
+        const overrides = readLocalQuestionOverrides();
+        const nextOverrides = [
+          ...overrides.filter((item) => item.id !== savedQ.id),
+          savedQ,
+        ];
+        localStorage.setItem(LOCAL_QUESTION_OVERRIDES_KEY, JSON.stringify(nextOverrides));
+      } catch {}
+
       setModal({ open: false, q: { ...EMPTY_Q } });
       setCustomTopicMode(false);
       showSuccess(lang === "uz" ? (q.id ? "Savol yangilandi" : "Savol qo'shildi") : (q.id ? "Вопрос обновлён" : "Вопрос добавлен"));
@@ -299,6 +314,11 @@ export default function AdminPage() {
         setError(d.error || (lang === "uz" ? "O'chirishda xatolik yuz berdi." : "Ошибка при удалении."));
         return;
       }
+      try {
+        const overrides = readLocalQuestionOverrides().filter((item) => item.id !== id);
+        localStorage.setItem(LOCAL_QUESTION_OVERRIDES_KEY, JSON.stringify(overrides));
+      } catch {}
+
       showSuccess(lang === "uz" ? "Savol o'chirildi ✓" : "Вопрос удалён ✓");
       await fetchQuestions();
     } catch {

@@ -19,7 +19,7 @@ import {
 import { useQuizStore } from "@/lib/quiz-store";
 import { useSettingsStore } from "@/lib/settings-store";
 import { t } from "@/lib/translations";
-import { getSavollar } from "@/lib/questions";
+import { getSavollar, fetchQuestions, isSameFan, isSameTopic } from "@/lib/questions";
 import Navbar from "@/components/Navbar";
 
 function formatDuration(totalSeconds: number, lang: "uz" | "ru"): string {
@@ -75,10 +75,18 @@ export default function NatijaPage() {
   const correctCount = score;
   const wrongCount = wrong.length;
 
-  const handleAgain = () => {
-    const questions = getSavollar(fan, mavzu);
-    startQuiz(questions, totalCount);
-    router.push("/quiz");
+  const handleAgain = async () => {
+    let questions = getSavollar(fan, mavzu);
+    if (questions.length === 0) {
+      const all = await fetchQuestions();
+      questions = all.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu));
+    }
+    if (questions.length > 0) {
+      startQuiz(questions, totalCount || questions.length);
+      router.push("/quiz");
+    } else {
+      router.push(`/${encodeURIComponent(fan)}/${encodeURIComponent(mavzu)}`);
+    }
   };
 
   return (

@@ -1,6 +1,15 @@
 ﻿import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
+import {
+  getServerQuestions,
+  saveServerQuestion,
+  updateServerQuestion,
+  removeServerQuestion,
+} from "@/lib/serverStorage";
 import { NextRequest, NextResponse } from "next/server";
+import { Question } from "@/types";
+
+export const dynamic = "force-dynamic";
 
 function isAuthorized(req: NextRequest) {
   const session = req.cookies.get("admin_session")?.value;
@@ -22,29 +31,45 @@ function normalizeTopic(value: string) {
     .replace(/\s+/g, " ");
 }
 
+function isSupabaseConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  return Boolean(url && key && !url.includes("placeholder"));
+}
+
 // GET — barcha savollarni olish
 export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) return unauthorized();
 
-  try {
-    const { data, error } = await supabaseAdmin.from("questions").select("*").order("fan");
+  const customQuestions = getServerQuestions();
+  let supabaseQuestions: Question[] = [];
 
-    // Agar Supabase'da savollar bo'lsa ularni qaytaramiz
-    if (!error && Array.isArray(data) && data.length > 0) {
-      return NextResponse.json(data);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabaseAdmin.from("questions").select("*").order("fan");
+      if (!error && Array.isArray(data) && data.length > 0) {
+        supabaseQuestions = data as Question[];
+      }
+    } catch (err) {
+      console.warn("Supabase fetch failed in admin GET:", err);
     }
-  } catch (err) {
-    console.warn("GET /api/admin/questions warning:", err);
   }
 
-  // Agar Supabase bo'sh yoki xato bo'lsa, LOCAL_QUESTIONS ni qaytaramiz
+  if (supabaseQuestions.length > 0) {
+    const ids = new Set(supabaseQuestions.map((q) => q.id));
+    const extra = customQuestions.filter((q) => !ids.has(q.id));
+    return NextResponse.json([...supabaseQuestions, ...extra]);
+  }
+
   const fallbackWithId = LOCAL_QUESTIONS.map((q, idx) => ({
     ...q,
     id: `local-${idx}`,
     isLocal: true,
   }));
 
-  return NextResponse.json(fallbackWithId);
+  const ids = new Set(fallbackWithId.map((q) => q.id));
+  const extra = customQuestions.filter((q) => !ids.has(q.id));
+  return NextResponse.json([...fallbackWithId, ...extra]);
 }
 
 // POST — yangi savol qo'shish
@@ -75,17 +100,19 @@ export async function POST(req: NextRequest) {
   }
 
   let finalMavzu = mavzu;
-  try {
-    const { data: existing } = await supabaseAdmin
-      .from("questions")
-      .select("mavzu")
-      .eq("fan", fan)
-      .eq("sinf", sinf);
-    const matching = existing?.find((row) => normalizeTopic(row.mavzu) === normalizeTopic(mavzu));
-    if (matching?.mavzu) finalMavzu = matching.mavzu;
-  } catch {}
+  if (isSupabaseConfigured()) {
+    try {
+      const { data: existing } = await supabaseAdmin
+        .from("questions")
+        .select("mavzu")
+        .eq("fan", fan)
+        .eq("sinf", sinf);
+      const matching = existing?.find((row) => normalizeTopic(row.mavzu) === normalizeTopic(mavzu));
+      if (matching?.mavzu) finalMavzu = matching.mavzu;
+    } catch {}
+  }
 
-  const savedQuestion = {
+  const newQuestion: Question = {
     fan,
     mavzu: finalMavzu,
     savol,
@@ -95,26 +122,26 @@ export async function POST(req: NextRequest) {
     sinf,
   };
 
-  try {
-    const { data, error } = await supabaseAdmin.from("questions").insert([savedQuestion]).select().single();
-    if (error) {
-      return NextResponse.json(
-        {
-          error: `Supabase'ga saqlanmadi: ${error.message}. Vercel Environment Variables'da Supabase sozlamalarini tekshiring.`,
-        },
-        { status: 500 }
-      );
+  // Har doim server storage'ga saqlanadi
+  const serverSaved = saveServerQuestion(newQuestion);
+
+  // Supabase sozlangan bo'lsa unga ham yozishga urinadi
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from("questions")
+        .insert([newQuestion])
+        .select()
+        .single();
+      if (!error && data) {
+        return NextResponse.json({ success: true, question: data });
+      }
+    } catch (err) {
+      console.warn("Supabase insert error (using server storage fallback):", err);
     }
-    return NextResponse.json({ success: true, question: data });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Server ulanishida xatolik";
-    return NextResponse.json(
-      {
-        error: `Supabase ulanishida xatolik: ${message}. Vercel'da NEXT_PUBLIC_SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY ni sozlang.`,
-      },
-      { status: 500 }
-    );
   }
+
+  return NextResponse.json({ success: true, question: serverSaved });
 }
 
 // PUT — savolni yangilash
@@ -124,20 +151,25 @@ export async function PUT(req: NextRequest) {
   if (!body) return NextResponse.json({ error: "Ma'lumot noto'g'ri" }, { status: 400 });
   const { id, isLocal, ...rest } = body;
 
-  try {
-    if (String(id).startsWith("local-")) {
-      const { data, error } = await supabaseAdmin.from("questions").insert([rest]).select().single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      return NextResponse.json({ success: true, question: data });
-    }
-
-    const { error } = await supabaseAdmin.from("questions").update(rest).eq("id", id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ success: true });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Xatolik yuz berdi";
-    return NextResponse.json({ error: message }, { status: 500 });
+  if (id) {
+    updateServerQuestion(String(id), rest);
   }
+
+  if (isSupabaseConfigured()) {
+    try {
+      if (String(id).startsWith("local-") || String(id).startsWith("server-q-")) {
+        const { data, error } = await supabaseAdmin.from("questions").insert([rest]).select().single();
+        if (!error && data) return NextResponse.json({ success: true, question: data });
+      } else {
+        const { error } = await supabaseAdmin.from("questions").update(rest).eq("id", id);
+        if (!error) return NextResponse.json({ success: true });
+      }
+    } catch (err) {
+      console.warn("Supabase update error:", err);
+    }
+  }
+
+  return NextResponse.json({ success: true });
 }
 
 // DELETE — savolni o'chirish
@@ -147,16 +179,15 @@ export async function DELETE(req: NextRequest) {
   const id = body?.id;
   if (!id) return NextResponse.json({ error: "ID topilmadi" }, { status: 400 });
 
-  if (String(id).startsWith("local-")) {
-    return NextResponse.json({ success: true });
+  removeServerQuestion(String(id));
+
+  if (isSupabaseConfigured() && !String(id).startsWith("local-") && !String(id).startsWith("server-q-")) {
+    try {
+      await supabaseAdmin.from("questions").delete().eq("id", id);
+    } catch (err) {
+      console.warn("Supabase delete error:", err);
+    }
   }
 
-  try {
-    const { error } = await supabaseAdmin.from("questions").delete().eq("id", id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ success: true });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Xatolik yuz berdi";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  return NextResponse.json({ success: true });
 }
