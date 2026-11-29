@@ -74,7 +74,7 @@ export default function HomePage() {
       ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-(--bg) text-(--text)">
+    <div className="min-h-screen overflow-x-clip bg-(--bg) text-(--text)">
       <Navbar />
 
       <main>
@@ -232,7 +232,7 @@ export default function HomePage() {
       <footer className="border-t-[3px] border-(--border) bg-(--bg-muted) px-4 py-10 text-center">
         <div className="site-container flex flex-col items-center gap-4">
           <div className="comic-title flex items-center gap-2 text-lg text-(--text)">
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white overflow-hidden border border-gray-200"><Image src="/logo.png" alt="Top History" width={28} height={28} className="h-6 w-6 object-contain" /></span>
+            <span className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded-lg bg-white overflow-hidden border border-gray-300 p-0.5"><Image src="/logo.png" alt="Top History" width={28} height={45} className="h-full w-auto object-contain" /></span>
             Top History
           </div>
           <nav className="flex flex-wrap justify-center gap-6 text-sm font-black">
