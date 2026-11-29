@@ -17,7 +17,7 @@ export default function MavzuContent({ fan, mavzu }: { fan: string; mavzu: strin
   const router = useRouter();
   const { setFan, setMavzu, startQuiz } = useQuizStore();
   const [questions, setQuestions] = useState<Question[]>(() => getSavollar(fan, mavzu));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => getSavollar(fan, mavzu).length === 0);
 
   useEffect(() => {
     let active = true;

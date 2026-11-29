@@ -10,6 +10,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { Question } from "@/types";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_CACHE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+  "Pragma": "no-cache",
+  "Expires": "0",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+};
 
 function isAuthorized(req: NextRequest) {
   const session = req.cookies.get("admin_session")?.value;
@@ -58,7 +67,7 @@ export async function GET(req: NextRequest) {
   if (supabaseQuestions.length > 0) {
     const ids = new Set(supabaseQuestions.map((q) => q.id));
     const extra = customQuestions.filter((q) => !ids.has(q.id));
-    return NextResponse.json([...supabaseQuestions, ...extra]);
+    return NextResponse.json([...supabaseQuestions, ...extra], { headers: NO_CACHE_HEADERS });
   }
 
   const fallbackWithId = LOCAL_QUESTIONS.map((q, idx) => ({
@@ -69,7 +78,7 @@ export async function GET(req: NextRequest) {
 
   const ids = new Set(fallbackWithId.map((q) => q.id));
   const extra = customQuestions.filter((q) => !ids.has(q.id));
-  return NextResponse.json([...fallbackWithId, ...extra]);
+  return NextResponse.json([...fallbackWithId, ...extra], { headers: NO_CACHE_HEADERS });
 }
 
 // POST — yangi savol qo'shish

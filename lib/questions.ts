@@ -54,7 +54,7 @@ export function mergeLocalQuestionOverrides(questions: Question[]): Question[] {
   return merged;
 }
 
-function localQuestionsWithIds(): Question[] {
+export function localQuestionsWithIds(): Question[] {
   return LOCAL_QUESTIONS.map((question, index) => ({
     ...question,
     id: `local-${index}`,
@@ -65,7 +65,13 @@ function localQuestionsWithIds(): Question[] {
 // ----- Savollarni yuklash (API -> fallback: local) -----
 export async function fetchQuestions(): Promise<Question[]> {
   try {
-    const res = await fetch("/api/questions", { cache: "no-store" });
+    const res = await fetch(`/api/questions?_t=${Date.now()}`, {
+      cache: "no-store",
+      headers: {
+        "Pragma": "no-cache",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+      },
+    });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
@@ -80,18 +86,26 @@ export async function fetchQuestions(): Promise<Question[]> {
 
 // ----- Sinxron (SSR va fallback uchun) lokal yordamchilar -----
 export function getFanlar(): string[] {
-  return [...new Set(LOCAL_QUESTIONS.map((q) => q.fan))];
+  const overrides = readLocalQuestionOverrides();
+  const all = mergeLocalQuestionOverrides([...localQuestionsWithIds(), ...overrides]);
+  return [...new Set(all.map((q) => q.fan))];
 }
 
 export function getMavzular(fan: string): string[] {
-  return [...new Set(LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan)).map((q) => q.mavzu))];
+  const overrides = readLocalQuestionOverrides();
+  const all = mergeLocalQuestionOverrides([...localQuestionsWithIds(), ...overrides]);
+  return [...new Set(all.filter((q) => isSameFan(q.fan, fan)).map((q) => q.mavzu))];
 }
 
 export function getSavollar(fan: string, mavzu: string): Question[] {
-  return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu));
+  const overrides = readLocalQuestionOverrides();
+  const all = mergeLocalQuestionOverrides([...localQuestionsWithIds(), ...overrides]);
+  return all.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu));
 }
 
 export function getSavollarSoni(fan: string, mavzu?: string): number {
-  if (mavzu) return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu)).length;
-  return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan)).length;
+  const overrides = readLocalQuestionOverrides();
+  const all = mergeLocalQuestionOverrides([...localQuestionsWithIds(), ...overrides]);
+  if (mavzu) return all.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu)).length;
+  return all.filter((q) => isSameFan(q.fan, fan)).length;
 }

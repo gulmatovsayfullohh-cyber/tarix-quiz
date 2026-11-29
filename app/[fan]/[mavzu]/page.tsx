@@ -1,6 +1,7 @@
 import MavzuContent from "./MavzuContent";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface Props {
   params: Promise<{ fan: string; mavzu: string }>;

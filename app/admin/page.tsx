@@ -98,7 +98,13 @@ export default function AdminPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/questions");
+      const res = await fetch(`/api/admin/questions?_t=${Date.now()}`, {
+        cache: "no-store",
+        headers: {
+          Pragma: "no-cache",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+        },
+      });
       if (res.status === 401) {
         setToken("");
         setLoading(false);

@@ -2,16 +2,30 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-import { getMavzular, getSavollarSoni, fetchQuestions, isSameFan, isSameTopic } from "@/lib/questions";
+import {
+  getMavzular,
+  getSavollarSoni,
+  fetchQuestions,
+  isSameFan,
+  isSameTopic,
+  localQuestionsWithIds,
+  mergeLocalQuestionOverrides,
+} from "@/lib/questions";
 import Navbar from "@/components/Navbar";
 import { useSettingsStore } from "@/lib/settings-store";
 import { ruPlural, uzPlural } from "@/lib/translations";
 import { useEffect, useState } from "react";
+import { Question } from "@/types";
 
 export default function FanContent({ fan }: { fan: string }) {
   const { lang } = useSettingsStore();
   const fanDecoded = decodeURIComponent(fan);
-  const [allQuestions, setAllQuestions] = useState<Awaited<ReturnType<typeof fetchQuestions>>>([]);
+  const [allQuestions, setAllQuestions] = useState<Question[]>(() => {
+    if (typeof window !== "undefined") {
+      return mergeLocalQuestionOverrides(localQuestionsWithIds());
+    }
+    return [];
+  });
   const mavzular = [...new Set([
     ...getMavzular(fanDecoded),
     ...allQuestions.filter((q) => isSameFan(q.fan, fanDecoded)).map((q) => q.mavzu),

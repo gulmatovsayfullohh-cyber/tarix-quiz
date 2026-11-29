@@ -5,12 +5,21 @@ import { getServerQuestions } from "@/lib/serverStorage";
 import { Question } from "@/types";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   return Boolean(url && key && !url.includes("placeholder"));
 }
+
+const NO_CACHE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+  "Pragma": "no-cache",
+  "Expires": "0",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+};
 
 export async function GET() {
   const customQuestions = getServerQuestions();
@@ -34,7 +43,9 @@ export async function GET() {
   if (supabaseQuestions.length > 0) {
     const ids = new Set(supabaseQuestions.map((q) => q.id));
     const extra = customQuestions.filter((q) => !ids.has(q.id));
-    return NextResponse.json([...supabaseQuestions, ...extra]);
+    return NextResponse.json([...supabaseQuestions, ...extra], {
+      headers: NO_CACHE_HEADERS,
+    });
   }
 
   const fallback = LOCAL_QUESTIONS.map((q, idx) => ({
@@ -46,5 +57,7 @@ export async function GET() {
   const ids = new Set(fallback.map((q) => q.id));
   const extra = customQuestions.filter((q) => !ids.has(q.id));
 
-  return NextResponse.json([...fallback, ...extra]);
+  return NextResponse.json([...fallback, ...extra], {
+    headers: NO_CACHE_HEADERS,
+  });
 }

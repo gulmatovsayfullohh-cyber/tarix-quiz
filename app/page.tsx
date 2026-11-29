@@ -22,12 +22,25 @@ import {
 import Navbar from "@/components/Navbar";
 import { useSettingsStore } from "@/lib/settings-store";
 import { t } from "@/lib/translations";
-import { fetchQuestions, getFanlar, getSavollarSoni, getMavzular, isSameFan } from "@/lib/questions";
+import {
+  fetchQuestions,
+  getFanlar,
+  getSavollarSoni,
+  getMavzular,
+  isSameFan,
+  localQuestionsWithIds,
+  mergeLocalQuestionOverrides,
+} from "@/lib/questions";
 import type { Question } from "@/types";
 
 export default function HomePage() {
   const { lang } = useSettingsStore();
-  const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+  const [allQuestions, setAllQuestions] = useState<Question[]>(() => {
+    if (typeof window !== "undefined") {
+      return mergeLocalQuestionOverrides(localQuestionsWithIds());
+    }
+    return [];
+  });
   const fanlar = [...new Set([...getFanlar(), ...allQuestions.map((question) => question.fan)])];
   const uz = lang === "uz";
 

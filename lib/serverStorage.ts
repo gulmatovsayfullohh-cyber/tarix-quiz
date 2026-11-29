@@ -24,12 +24,11 @@ function writeDiskCache(items: Question[]) {
   } catch {}
 }
 
-memoryCache = readDiskCache();
-
 export function getServerQuestions(): Question[] {
-  if (memoryCache.length === 0) {
-    memoryCache = readDiskCache();
-  }
+  const disk = readDiskCache();
+  const ids = new Set(disk.map((q) => q.id));
+  const memoryExtra = memoryCache.filter((q) => !ids.has(q.id));
+  memoryCache = [...disk, ...memoryExtra];
   return memoryCache;
 }
 
