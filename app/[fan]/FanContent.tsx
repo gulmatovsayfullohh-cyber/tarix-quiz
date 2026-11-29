@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-import { getMavzular, getSavollarSoni, fetchQuestions } from "@/lib/questions";
+import { getMavzular, getSavollarSoni, fetchQuestions, isSameFan, isSameTopic } from "@/lib/questions";
 import Navbar from "@/components/Navbar";
 import { useSettingsStore } from "@/lib/settings-store";
 import { ruPlural, uzPlural } from "@/lib/translations";
@@ -14,7 +14,7 @@ export default function FanContent({ fan }: { fan: string }) {
   const [allQuestions, setAllQuestions] = useState<Awaited<ReturnType<typeof fetchQuestions>>>([]);
   const mavzular = [...new Set([
     ...getMavzular(fanDecoded),
-    ...allQuestions.filter((q) => q.fan === fanDecoded).map((q) => q.mavzu),
+    ...allQuestions.filter((q) => isSameFan(q.fan, fanDecoded)).map((q) => q.mavzu),
   ])];
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function FanContent({ fan }: { fan: string }) {
           <div className="space-y-3">
             {mavzular.map((mavzu, i) => {
               const count = allQuestions.length > 0
-                ? allQuestions.filter((q) => q.fan === fanDecoded && q.mavzu === mavzu).length
+                ? allQuestions.filter((q) => isSameFan(q.fan, fanDecoded) && isSameTopic(q.mavzu, mavzu)).length
                 : getSavollarSoni(fanDecoded, mavzu);
               return (
                 <motion.div

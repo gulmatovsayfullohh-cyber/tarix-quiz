@@ -22,7 +22,7 @@ import {
 import Navbar from "@/components/Navbar";
 import { useSettingsStore } from "@/lib/settings-store";
 import { t } from "@/lib/translations";
-import { fetchQuestions, getFanlar, getSavollarSoni, getMavzular } from "@/lib/questions";
+import { fetchQuestions, getFanlar, getSavollarSoni, getMavzular, isSameFan } from "@/lib/questions";
 import type { Question } from "@/types";
 
 export default function HomePage() {
@@ -41,10 +41,10 @@ export default function HomePage() {
 
   const topicCount = (fan: string) => new Set([
     ...getMavzular(fan),
-    ...allQuestions.filter((question) => question.fan === fan).map((question) => question.mavzu),
+    ...allQuestions.filter((question) => isSameFan(question.fan, fan)).map((question) => question.mavzu),
   ]).size;
   const questionCount = (fan: string) => {
-    const count = allQuestions.filter((question) => question.fan === fan).length;
+    const count = allQuestions.filter((question) => isSameFan(question.fan, fan)).length;
     return allQuestions.length ? count : getSavollarSoni(fan);
   };
 

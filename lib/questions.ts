@@ -1,15 +1,34 @@
-import { createClient } from "@/utils/supabase/client";
 import { Question } from "@/types";
 import { LOCAL_QUESTIONS } from "./questionsLocal";
 
-export const LOCAL_QUESTION_OVERRIDES_KEY = "visola_local_question_overrides";
+export const LOCAL_QUESTION_OVERRIDES_KEY = "top_history_question_overrides";
+const LEGACY_KEY = "visola_local_question_overrides";
+
+export function normalizeText(value: string): string {
+  return (value || "")
+    .normalize("NFC")
+    .trim()
+    .toLowerCase()
+    .replace(/[ʻʼ`´’‘]/g, "'")
+    .replace(/\s+/g, " ");
+}
+
+export function isSameFan(a: string, b: string): boolean {
+  return normalizeText(a) === normalizeText(b);
+}
+
+export function isSameTopic(a: string, b: string): boolean {
+  return normalizeText(a) === normalizeText(b);
+}
 
 export function readLocalQuestionOverrides(): Question[] {
   if (typeof window === "undefined") return [];
   try {
-    const saved = localStorage.getItem(LOCAL_QUESTION_OVERRIDES_KEY);
+    const saved =
+      localStorage.getItem(LOCAL_QUESTION_OVERRIDES_KEY) ||
+      localStorage.getItem(LEGACY_KEY);
     const parsed: unknown = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed as Question[] : [];
+    return Array.isArray(parsed) ? (parsed as Question[]) : [];
   } catch {
     return [];
   }
@@ -17,6 +36,7 @@ export function readLocalQuestionOverrides(): Question[] {
 
 export function mergeLocalQuestionOverrides(questions: Question[]): Question[] {
   const overrides = readLocalQuestionOverrides();
+  if (overrides.length === 0) return questions;
   const overridesById = new Map(overrides.filter((q) => q.id).map((q) => [q.id!, q]));
   const merged = questions
     .map((question) => {
@@ -42,23 +62,20 @@ function localQuestionsWithIds(): Question[] {
   }));
 }
 
-// ----- Supabase'dan savollarni yuklash (fallback: local) -----
+// ----- Savollarni yuklash (API -> fallback: local) -----
 export async function fetchQuestions(): Promise<Question[]> {
   try {
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from("questions")
-      .select("*")
-      .order("fan", { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      console.warn("Supabase bo'sh yoki xato — lokal savollar ishlatilmoqda.");
-      return mergeLocalQuestionOverrides(localQuestionsWithIds());
+    const res = await fetch("/api/questions", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        return mergeLocalQuestionOverrides(data);
+      }
     }
-    return mergeLocalQuestionOverrides(data as Question[]);
   } catch {
-    return mergeLocalQuestionOverrides(localQuestionsWithIds());
+    // API bo'lmasa yoki tarmoq xatosi bo'lsa lokal savollarga fallback
   }
+  return mergeLocalQuestionOverrides(localQuestionsWithIds());
 }
 
 // ----- Sinxron (SSR va fallback uchun) lokal yordamchilar -----
@@ -67,14 +84,14 @@ export function getFanlar(): string[] {
 }
 
 export function getMavzular(fan: string): string[] {
-  return [...new Set(LOCAL_QUESTIONS.filter((q) => q.fan === fan).map((q) => q.mavzu))];
+  return [...new Set(LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan)).map((q) => q.mavzu))];
 }
 
 export function getSavollar(fan: string, mavzu: string): Question[] {
-  return LOCAL_QUESTIONS.filter((q) => q.fan === fan && q.mavzu === mavzu);
+  return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu));
 }
 
 export function getSavollarSoni(fan: string, mavzu?: string): number {
-  if (mavzu) return LOCAL_QUESTIONS.filter((q) => q.fan === fan && q.mavzu === mavzu).length;
-  return LOCAL_QUESTIONS.filter((q) => q.fan === fan).length;
+  if (mavzu) return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu)).length;
+  return LOCAL_QUESTIONS.filter((q) => isSameFan(q.fan, fan)).length;
 }

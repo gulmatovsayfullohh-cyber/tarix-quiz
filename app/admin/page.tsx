@@ -32,9 +32,7 @@ import { ruPlural, uzPlural, t } from "@/lib/translations";
 import {
   getFanlar,
   getMavzular,
-  LOCAL_QUESTION_OVERRIDES_KEY,
   mergeLocalQuestionOverrides,
-  readLocalQuestionOverrides,
 } from "@/lib/questions";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 
@@ -263,29 +261,8 @@ export default function AdminPage() {
     };
     setLoading(true);
     setError("");
-    const localMode = questions.length > 0 && questions.every((item) => item.isLocal);
     const method = q.id && !String(q.id).startsWith("local-") ? "PUT" : "POST";
     try {
-      if (localMode) {
-        const overrides = readLocalQuestionOverrides();
-        const localQuestion: Question = {
-          ...payload,
-          id: q.id || `local-custom-${Date.now()}`,
-          isLocal: true,
-        };
-        const nextOverrides = [
-          ...overrides.filter((item) => item.id !== localQuestion.id),
-          localQuestion,
-        ];
-        localStorage.setItem(LOCAL_QUESTION_OVERRIDES_KEY, JSON.stringify(nextOverrides));
-        setQuestions(mergeLocalQuestionOverrides(questions));
-        setModal({ open: false, q: { ...EMPTY_Q } });
-        setCustomTopicMode(false);
-        showSuccess(lang === "uz" ? "Savol qo'shildi" : "Вопрос добавлен");
-        setError("");
-        return;
-      }
-
       const res = await fetch("/api/admin/questions", {
         method,
         headers: { "content-type": "application/json" },
@@ -312,29 +289,20 @@ export default function AdminPage() {
     if (!confirm(lang === "uz" ? "Haqiqatan ham bu savolni o'chirmoqchimisiz?" : "Вы действительно хотите удалить этот вопрос?")) return;
     setDeleting(id);
     try {
-      const localQuestion = questions.find((question) => question.id === id && question.isLocal);
-      if (localQuestion) {
-        const overrides = readLocalQuestionOverrides().filter((question) => question.id !== id);
-        overrides.push({ ...localQuestion, isDeleted: true });
-        localStorage.setItem(LOCAL_QUESTION_OVERRIDES_KEY, JSON.stringify(overrides));
-        setQuestions((current) => current.filter((question) => question.id !== id));
-        showSuccess(lang === "uz" ? "Savol o'chirildi" : "Вопрос удалён");
-        return;
-      }
-
       const res = await fetch("/api/admin/questions", {
         method: "DELETE",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ id }),
       });
       if (!res.ok) {
-        setError("O'chirishda xatolik yuz berdi.");
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || (lang === "uz" ? "O'chirishda xatolik yuz berdi." : "Ошибка при удалении."));
         return;
       }
-      showSuccess("Savol o'chirildi ✓");
-      fetchQuestions(token);
+      showSuccess(lang === "uz" ? "Savol o'chirildi ✓" : "Вопрос удалён ✓");
+      await fetchQuestions();
     } catch {
-      setError("O'chirishda xatolik yuz berdi.");
+      setError(lang === "uz" ? "O'chirishda xatolik yuz berdi." : "Ошибка при удалении.");
     } finally {
       setDeleting(null);
     }
