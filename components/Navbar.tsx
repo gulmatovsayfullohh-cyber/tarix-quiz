@@ -3,203 +3,190 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Gamepad2, Globe, Languages, Menu, Moon, Settings, Sun, X } from "lucide-react";
+import { Globe, Menu, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
-import { t } from "@/lib/translations";
+import { getDict } from "@/lib/i18n";
+import type { Lang } from "@/types";
+import ContinueModal from "./ContinueModal";
+
+const LOGO_BLUR =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAHCAYAAAAvZezQAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAPElEQVR4nGNgYGD4z8DAwMDAxMDAwMDMwMDgwMDw/z8DAwMjAwPDfwYGhv8MDAz/GRgY/jMwMPxnYAAAzbQHB9gK7cUAAAAASUVORK5CYII=";
 
 export default function Navbar() {
-  const { lang, setLang, theme, setTheme } = useSettingsStore();
-  const [mounted, setMounted] = useState(false);
-  const [languageOpen, setLanguageOpen] = useState(false);
+  const { lang, setLang } = useSettingsStore();
+  const dict = getDict(lang);
+  const [langOpen, setLangOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const languageRef = useRef<HTMLDivElement>(null);
-  const strings = t[lang];
+  const [continueOpen, setContinueOpen] = useState(false);
+  const [sessionLabel, setSessionLabel] = useState<string | null>(null);
+  const langRef = useRef<HTMLDivElement>(null);
+
+  const loadSession = () => {
+    fetch("/api/auth/telegram")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.session?.type === "telegram") {
+          setSessionLabel(data.session.firstName || data.session.username || dict.nav.tgBadge);
+        } else if (data?.session?.type === "guest") {
+          setSessionLabel(dict.nav.guestBadge);
+        } else {
+          setSessionLabel(null);
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem("app_theme") as "light" | "dark" | null;
-    const savedLang = localStorage.getItem("app_lang") as "uz" | "ru" | null;
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    setTheme(savedTheme || systemTheme);
-    if (savedLang) setLang(savedLang);
-  }, [setTheme, setLang]);
-
-  useEffect(() => {
-    const close = (event: MouseEvent) => {
-      if (!languageRef.current?.contains(event.target as Node)) setLanguageOpen(false);
+    loadSession();
+    const handleClickOutside = (e: MouseEvent) => {
+      if (!langRef.current?.contains(e.target as Node)) setLangOpen(false);
     };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setLanguageOpen(false);
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLangOpen(false);
         setMenuOpen(false);
       }
     };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
     return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
-
-  const chooseLanguage = (next: "uz" | "ru") => {
+  const pickLang = (next: Lang) => {
     setLang(next);
-    setLanguageOpen(false);
+    setLangOpen(false);
   };
 
   return (
-    <header className="sticky top-0 z-50 h-20 border-b-[3px] border-(--border) bg-(--bg)">
-      <div className="site-container h-full flex items-center justify-between gap-3">
-        <Link
-          href="/"
-          aria-label="Top History — bosh sahifa"
-          className="flex min-h-11 items-center gap-2"
-        >
-          <span className="flex h-16 w-14 shrink-0 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-white p-1 overflow-hidden shadow-[3px_3px_0_var(--shadow-color)] transition-transform hover:scale-105">
-            <Image
-              src="/logo.png"
-              alt="Top History logo"
-              width={64}
-              height={100}
-              className="h-full w-auto object-contain"
-              priority
-            />
-          </span>
-          <span className="comic-title hidden text-xl text-(--text) xs:block sm:text-2xl">
-            Top{" "}
-            <span className="text-(--primary)">History</span>
-          </span>
-        </Link>
-
-        <nav
-          className="hidden items-center gap-2 md:flex"
-          aria-label={
-            lang === "uz" ? "Asosiy menyu" : "Основная навигация"
-          }
-        >
+    <>
+      <header className="sticky top-0 z-40 h-20 border-b-[3px] border-(--border) bg-(--bg)">
+        <div className="site-container h-full flex items-center justify-between gap-3">
+          {/* Left: Logo */}
           <Link
-            href="/#subjects"
-            className="nav-pill"
-            aria-label={strings.nav.test}
+            href="/"
+            aria-label="Top History"
+            className="flex min-h-11 items-center gap-2.5 shrink-0"
           >
-            <Gamepad2 size={19} />
-            <span>{strings.nav.test}</span>
+            <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-(--border) bg-white p-1 overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
+              <Image
+                src="/logo.png"
+                alt="Top History logo"
+                width={44}
+                height={70}
+                placeholder="blur"
+                blurDataURL={LOGO_BLUR}
+                className="h-full w-auto object-contain"
+                priority
+              />
+            </span>
+            <span className="hidden text-xl font-black tracking-tight text-(--text) sm:inline-block">
+              Top <span className="text-(--accent)">History</span>
+            </span>
           </Link>
-          <Link
-            href="/admin"
-            className="nav-pill"
-            aria-label={strings.nav.admin}
-          >
-            <Settings size={19} />
-            <span>{strings.nav.admin}</span>
-          </Link>
-        </nav>
 
-        <div className="flex items-center gap-2">
-          <div ref={languageRef} className="relative">
-            <button
-              type="button"
-              className="nav-icon"
-              aria-label={
-                lang === "uz" ? "Tilni tanlash" : "Выбрать язык"
-              }
-              aria-expanded={languageOpen}
-              onClick={() => setLanguageOpen((open) => !open)}
-            >
-              {lang === "uz" ? (
-                <Languages size={22} />
-              ) : (
-                <Globe size={22} />
+          {/* Center: Quiz & League */}
+          <nav
+            className="hidden md:flex items-center gap-2.5"
+            aria-label="Primary navigation"
+          >
+            <Link href="/#quiz" className="nav-pill">
+              {dict.nav.quiz}
+            </Link>
+            <Link href="/#league" className="nav-pill">
+              {dict.nav.league}
+            </Link>
+          </nav>
+
+          {/* Right: Language Pill + Continue */}
+          <div className="flex items-center gap-2">
+            <div ref={langRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setLangOpen((o) => !o)}
+                aria-expanded={langOpen}
+                aria-label="Select language"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[2.5px] border-(--border) bg-white px-3.5 text-sm font-black text-[#111111] shadow-[2px_2px_0_var(--shadow-color)] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+              >
+                <Globe size={17} />
+                <span>{lang.toUpperCase()}</span>
+              </button>
+
+              {langOpen && (
+                <div className="absolute right-0 top-13 w-44 rounded-2xl border-[3px] border-(--border) bg-(--bg-elevated) p-2 shadow-[4px_4px_0_var(--shadow-color)]">
+                  {[
+                    { code: "en" as const, label: "English" },
+                    { code: "ru" as const, label: "Русский" },
+                    { code: "uz" as const, label: "O'zbekcha" },
+                  ].map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => pickLang(item.code)}
+                      className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-sm font-extrabold text-(--text) hover:bg-(--bg-muted)"
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-xs font-black text-(--accent)">
+                        {lang === item.code ? "✓" : item.code.toUpperCase()}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               )}
-            </button>
+            </div>
 
-            {languageOpen && (
-              <div className="absolute right-0 top-13 w-44 border-[3px] border-(--border) rounded-[14px] bg-(--bg-elevated) p-2 shadow-[4px_4px_0_var(--shadow-color)]">
-                <button
-                  type="button"
-                  onClick={() => chooseLanguage("ru")}
-                  className="flex min-h-11 w-full items-center justify-between rounded-[10px] px-3 text-sm font-black text-(--text) hover:bg-(--bg-muted)"
-                >
-                  Русский{" "}
-                  {lang === "ru" && <span aria-hidden="true">✓</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => chooseLanguage("uz")}
-                  className="mt-1 flex min-h-11 w-full items-center justify-between rounded-[10px] px-3 text-sm font-black text-(--text) hover:bg-(--bg-muted)"
-                >
-                  O&apos;zbekcha{" "}
-                  {lang === "uz" && <span aria-hidden="true">✓</span>}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {mounted && (
             <button
               type="button"
-              className="nav-icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label={
-                theme === "dark"
-                  ? lang === "uz"
-                    ? "Yorqin rejim"
-                    : "Светлая тема"
-                  : lang === "uz"
-                  ? "Qorong'i rejim"
-                  : "Тёмная тема"
-              }
+              onClick={() => setContinueOpen(true)}
+              className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
             >
-              {theme === "dark" ? <Sun size={22} /> : <Moon size={22} />}
+              {sessionLabel ? sessionLabel : dict.nav.continueBtn}
             </button>
-          )}
 
-          <button
-            type="button"
-            className="nav-icon md:hidden"
-            aria-label={
-              lang === "uz" ? "Menyuni ochish" : "Открыть меню"
-            }
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </div>
-
-      {menuOpen && (
-        <nav
-          className="absolute left-0 right-0 top-18 border-b-[3px] border-(--border) bg-(--bg-elevated) p-4 md:hidden"
-          aria-label={
-            lang === "uz" ? "Mobil menyu" : "Мобильная навигация"
-          }
-        >
-          <div className="site-container grid gap-2 px-0">
-            <Link
-              href="/#subjects"
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-(--border) px-4 font-black"
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border-[2.5px] border-(--border) bg-(--bg-elevated) text-(--text) md:hidden"
             >
-              <Gamepad2 size={18} />
-              {strings.nav.test}
-            </Link>
-            <Link
-              href="/admin"
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-(--border) px-4 font-black"
-            >
-              <Settings size={18} />
-              {strings.nav.admin}
-            </Link>
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-        </nav>
-      )}
-    </header>
+        </div>
+
+        {menuOpen && (
+          <nav
+            className="border-b-[3px] border-(--border) bg-(--bg-elevated) p-4 md:hidden"
+            aria-label="Mobile navigation"
+          >
+            <div className="site-container grid gap-2 px-0">
+              <Link
+                href="/#quiz"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center rounded-xl border-2 border-(--border) px-4 font-extrabold text-(--text)"
+              >
+                {dict.nav.quiz}
+              </Link>
+              <Link
+                href="/#league"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center rounded-xl border-2 border-(--border) px-4 font-extrabold text-(--text)"
+              >
+                {dict.nav.league}
+              </Link>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <ContinueModal
+        open={continueOpen}
+        onClose={() => setContinueOpen(false)}
+        onSessionUpdated={loadSession}
+      />
+    </>
   );
 }

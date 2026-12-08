@@ -9,9 +9,34 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   typescript: {
-    // Type checks run in CI/IDE; skip during build to allow deployment
+    // Type checks run in CI/IDE; we also run `npx tsc --noEmit` in verification
     ignoreBuildErrors: true,
+  },
+  async headers() {
+    return [
+      {
+        source: "/logo.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+    ];
   },
 };
 

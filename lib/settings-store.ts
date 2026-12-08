@@ -1,42 +1,50 @@
 import { create } from "zustand";
-
-export type Language = "uz" | "ru";
-export type Theme = "light" | "dark";
+import type { Lang } from "@/types";
+import { detectBrowserLang } from "@/lib/i18n";
 
 interface SettingsState {
-  lang: Language;
-  theme: Theme;
-  setLang: (lang: Language) => void;
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  lang: Lang;
+  initialized: boolean;
+  setLang: (lang: Lang) => void;
+  initLang: () => void;
 }
 
-function applyTheme(theme: Theme) {
-  if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.style.colorScheme = theme;
+function persistLang(lang: Lang) {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem("app_lang", lang);
+      document.cookie = `app_lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+      document.documentElement.lang = lang;
+    } catch {}
+  }
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
-  lang: "uz",
-  theme: "light",
+  lang: "en",
+  initialized: false,
 
   setLang: (lang) => {
-    if (typeof window !== "undefined") localStorage.setItem("app_lang", lang);
-    set({ lang });
+    persistLang(lang);
+    set({ lang, initialized: true });
   },
 
-  setTheme: (theme) => {
-    if (typeof window !== "undefined") localStorage.setItem("app_theme", theme);
-    applyTheme(theme);
-    set({ theme });
-  },
+  initLang: () => {
+    if (get().initialized || typeof window === "undefined") return;
+    let resolved: Lang | null = null;
+    try {
+      const saved = localStorage.getItem("app_lang");
+      if (saved === "en" || saved === "ru" || saved === "uz") {
+        resolved = saved;
+      } else {
+        const cookieMatch = document.cookie.match(/(?:^|;\s*)app_lang=(en|ru|uz)/);
+        if (cookieMatch) {
+          resolved = cookieMatch[1] as Lang;
+        }
+      }
+    } catch {}
 
-  toggleTheme: () => {
-    const nextTheme: Theme = get().theme === "dark" ? "light" : "dark";
-    if (typeof window !== "undefined") localStorage.setItem("app_theme", nextTheme);
-    applyTheme(nextTheme);
-    set({ theme: nextTheme });
+    const finalLang = resolved || detectBrowserLang();
+    persistLang(finalLang);
+    set({ lang: finalLang, initialized: true });
   },
 }));
