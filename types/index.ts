@@ -1,5 +1,20 @@
+export type Lang = "en" | "ru" | "uz";
+
+export interface Topic {
+  id?: string;
+  grade: number;
+  subject: string;
+  title: string;
+  kahoot_url?: string;
+  blooket_url?: string;
+  gimkit_url?: string;
+  bamboozle_url?: string;
+  questionCount?: number;
+}
+
 export interface Question {
   id?: string;
+  topic_id?: string | null;
   fan: string;
   mavzu: string;
   savol: string;
@@ -7,12 +22,26 @@ export interface Question {
   javob: number;
   izoh: string;
   sinf?: number;
+  lang?: Lang;
   isLocal?: boolean;
-  isDeleted?: boolean;
 }
 
-export interface ShuffledQuestion extends Question {
-  order: { v: string; correct: boolean; originalIndex: number }[];
+/**
+ * Public quiz question sent to clients: NEVER includes `javob` (correct index).
+ */
+export interface PublicQuestion {
+  id: string;
+  fan: string;
+  mavzu: string;
+  savol: string;
+  variantlar: string[];
+  sinf: number;
+  lang?: Lang;
+}
+
+export interface ShuffledPublicQuestion extends PublicQuestion {
+  /** Shuffled options with their original indices so server can verify */
+  shuffledOptions: { text: string; originalIndex: number }[];
 }
 
 export interface WrongAnswer {
@@ -23,9 +52,10 @@ export interface WrongAnswer {
 }
 
 export interface QuizState {
+  grade: number;
   fan: string | null;
   mavzu: string | null;
-  quiz: ShuffledQuestion[];
+  quiz: ShuffledPublicQuestion[];
   index: number;
   score: number;
   wrong: WrongAnswer[];
@@ -33,4 +63,13 @@ export interface QuizState {
   startTime: number | null;
   endTime: number | null;
   elapsedSeconds: number;
+}
+
+export interface UserSession {
+  type: "telegram" | "guest";
+  telegramId?: string;
+  username?: string;
+  firstName?: string;
+  role?: "student" | "teacher" | "admin";
+  points?: number;
 }

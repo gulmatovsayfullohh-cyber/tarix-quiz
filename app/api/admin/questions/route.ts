@@ -1,202 +1,174 @@
-﻿import { supabaseAdmin } from "@/utils/supabase/admin";
+﻿import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { supabaseAdmin } from "@/utils/supabase/admin";
+import { isAdminServer } from "@/lib/auth";
+import { isDatabaseConfigured } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
-import {
-  getServerQuestions,
-  saveServerQuestion,
-  updateServerQuestion,
-  removeServerQuestion,
-} from "@/lib/serverStorage";
-import { NextRequest, NextResponse } from "next/server";
-import { Question } from "@/types";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
-const NO_CACHE_HEADERS = {
-  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-  "Pragma": "no-cache",
-  "Expires": "0",
-  "CDN-Cache-Control": "no-store",
-  "Vercel-CDN-Cache-Control": "no-store",
-};
+const QuestionSchema = z.object({
+  id: z.string().optional(),
+  fan: z.string().trim().min(1).max(120),
+  mavzu: z.string().trim().min(1).max(200),
+  savol: z.string().trim().min(1).max(1000),
+  variantlar: z.array(z.string().trim().min(1).max(300)).length(4),
+  javob: z.number().int().min(0).max(3),
+  izoh: z.string().trim().max(1000).optional().default(""),
+  sinf: z.number().int().min(5).max(11).default(8),
+  lang: z.enum(["uz", "ru", "en"]).optional().default("uz"),
+});
 
-function isAuthorized(req: NextRequest) {
-  const session = req.cookies.get("admin_session")?.value;
-  if (session && process.env.ADMIN_TOKEN) return session === process.env.ADMIN_TOKEN;
-  const token = req.headers.get("x-admin-token");
-  return Boolean(process.env.ADMIN_TOKEN && token === process.env.ADMIN_TOKEN);
-}
-
-function unauthorized() {
-  return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 401 });
-}
-
-function normalizeTopic(value: string) {
-  return value
-    .normalize("NFC")
-    .trim()
-    .toLocaleLowerCase("uz-UZ")
-    .replace(/[ʻʼ`´’‘]/g, "'")
-    .replace(/\s+/g, " ");
-}
-
-function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  return Boolean(url && key && !url.includes("placeholder"));
-}
-
-// GET — barcha savollarni olish
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
-
-  const customQuestions = getServerQuestions();
-  let supabaseQuestions: Question[] = [];
-
-  if (isSupabaseConfigured()) {
-    try {
-      const { data, error } = await supabaseAdmin.from("questions").select("*").order("fan");
-      if (!error && Array.isArray(data) && data.length > 0) {
-        supabaseQuestions = data as Question[];
-      }
-    } catch (err) {
-      console.warn("Supabase fetch failed in admin GET:", err);
-    }
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
   }
 
-  if (supabaseQuestions.length > 0) {
-    const ids = new Set(supabaseQuestions.map((q) => q.id));
-    const extra = customQuestions.filter((q) => !ids.has(q.id));
-    return NextResponse.json([...supabaseQuestions, ...extra], { headers: NO_CACHE_HEADERS });
+  if (!isDatabaseConfigured()) {
+    const fallback = LOCAL_QUESTIONS.map((q, idx) => ({
+      ...q,
+      id: `local-${idx}`,
+      sinf: q.sinf || 8,
+      lang: "uz",
+      isLocal: true,
+    }));
+    return NextResponse.json({
+      dbConfigured: false,
+      questions: fallback,
+    });
   }
 
-  const fallbackWithId = LOCAL_QUESTIONS.map((q, idx) => ({
-    ...q,
-    id: `local-${idx}`,
-    isLocal: true,
-  }));
+  const { data, error } = await supabaseAdmin
+    .from("questions")
+    .select("*")
+    .order("sinf", { ascending: true })
+    .order("fan", { ascending: true });
 
-  const ids = new Set(fallbackWithId.map((q) => q.id));
-  const extra = customQuestions.filter((q) => !ids.has(q.id));
-  return NextResponse.json([...fallbackWithId, ...extra], { headers: NO_CACHE_HEADERS });
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    dbConfigured: true,
+    questions: data || [],
+  });
 }
 
-// POST — yangi savol qo'shish
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  const ip = getClientIp(req.headers);
+  if (!checkRateLimit(`admin-write:${ip}`, 60, 60 * 1000).allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Database is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+      },
+      { status: 503 }
+    );
+  }
+
   const body = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Savol ma'lumotlari noto'g'ri." }, { status: 400 });
+  const parsed = QuestionSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid question fields", details: parsed.error.flatten() },
+      { status: 400 }
+    );
   }
 
-  const fan = typeof body.fan === "string" ? body.fan.trim() : "";
-  const mavzu = typeof body.mavzu === "string" ? body.mavzu.trim() : "";
-  const savol = typeof body.savol === "string" ? body.savol.trim() : "";
-  const variantlar = Array.isArray(body.variantlar)
-    ? body.variantlar.map((value: unknown) => typeof value === "string" ? value.trim() : "")
-    : [];
-  const javob = Number(body.javob);
-  const sinf = Number(body.sinf || 8);
+  const { id: _id, ...payload } = parsed.data;
 
-  if (!fan || !mavzu || !savol) {
-    return NextResponse.json({ error: "Fan, mavzu va savol matnini to'ldiring." }, { status: 400 });
+  // Ensure topic exists in topics table
+  const { data: topicRow } = await supabaseAdmin
+    .from("topics")
+    .upsert(
+      {
+        grade: payload.sinf,
+        subject: payload.fan,
+        title: payload.mavzu,
+      },
+      { onConflict: "grade,subject,title" }
+    )
+    .select("id")
+    .single();
+
+  const { data, error } = await supabaseAdmin
+    .from("questions")
+    .insert([{ ...payload, topic_id: topicRow?.id || null }])
+    .select()
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  if (variantlar.length !== 4 || variantlar.some((value: string) => !value)) {
-    return NextResponse.json({ error: "Barcha 4 ta javob variantini to'ldiring." }, { status: 400 });
-  }
-  if (!Number.isInteger(javob) || javob < 0 || javob > 3 || !Number.isInteger(sinf)) {
-    return NextResponse.json({ error: "To'g'ri javob yoki sinf tanlovi noto'g'ri." }, { status: 400 });
-  }
-
-  let finalMavzu = mavzu;
-  if (isSupabaseConfigured()) {
-    try {
-      const { data: existing } = await supabaseAdmin
-        .from("questions")
-        .select("mavzu")
-        .eq("fan", fan)
-        .eq("sinf", sinf);
-      const matching = existing?.find((row) => normalizeTopic(row.mavzu) === normalizeTopic(mavzu));
-      if (matching?.mavzu) finalMavzu = matching.mavzu;
-    } catch {}
-  }
-
-  const newQuestion: Question = {
-    fan,
-    mavzu: finalMavzu,
-    savol,
-    variantlar,
-    javob,
-    izoh: typeof body.izoh === "string" ? body.izoh.trim() : "",
-    sinf,
-  };
-
-  // Har doim server storage'ga saqlanadi
-  const serverSaved = saveServerQuestion(newQuestion);
-
-  // Supabase sozlangan bo'lsa unga ham yozishga urinadi
-  if (isSupabaseConfigured()) {
-    try {
-      const { data, error } = await supabaseAdmin
-        .from("questions")
-        .insert([newQuestion])
-        .select()
-        .single();
-      if (!error && data) {
-        return NextResponse.json({ success: true, question: data });
-      }
-    } catch (err) {
-      console.warn("Supabase insert error (using server storage fallback):", err);
-    }
-  }
-
-  return NextResponse.json({ success: true, question: serverSaved });
+  return NextResponse.json({ success: true, question: data });
 }
 
-// PUT — savolni yangilash
 export async function PUT(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  const ip = getClientIp(req.headers);
+  if (!checkRateLimit(`admin-write:${ip}`, 60, 60 * 1000).allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database is not configured." },
+      { status: 503 }
+    );
+  }
+
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Ma'lumot noto'g'ri" }, { status: 400 });
-  const { id, isLocal, ...rest } = body;
-
-  if (id) {
-    updateServerQuestion(String(id), rest);
+  const parsed = QuestionSchema.extend({ id: z.string().min(1) }).safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid question payload" }, { status: 400 });
   }
 
-  if (isSupabaseConfigured()) {
-    try {
-      if (String(id).startsWith("local-") || String(id).startsWith("server-q-")) {
-        const { data, error } = await supabaseAdmin.from("questions").insert([rest]).select().single();
-        if (!error && data) return NextResponse.json({ success: true, question: data });
-      } else {
-        const { error } = await supabaseAdmin.from("questions").update(rest).eq("id", id);
-        if (!error) return NextResponse.json({ success: true });
-      }
-    } catch (err) {
-      console.warn("Supabase update error:", err);
-    }
-  }
+  const { id, ...rest } = parsed.data;
+  const { data, error } = await supabaseAdmin
+    .from("questions")
+    .update(rest)
+    .eq("id", id)
+    .select()
+    .single();
 
-  return NextResponse.json({ success: true });
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ success: true, question: data });
 }
 
-// DELETE — savolni o'chirish
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
-  const body = await req.json().catch(() => null);
-  const id = body?.id;
-  if (!id) return NextResponse.json({ error: "ID topilmadi" }, { status: 400 });
-
-  removeServerQuestion(String(id));
-
-  if (isSupabaseConfigured() && !String(id).startsWith("local-") && !String(id).startsWith("server-q-")) {
-    try {
-      await supabaseAdmin.from("questions").delete().eq("id", id);
-    } catch (err) {
-      console.warn("Supabase delete error:", err);
-    }
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database is not configured." },
+      { status: 503 }
+    );
   }
 
+  const body = await req.json().catch(() => null);
+  const parsed = z.object({ id: z.string().min(1) }).safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Question id is required" }, { status: 400 });
+  }
+
+  const { error } = await supabaseAdmin
+    .from("questions")
+    .delete()
+    .eq("id", parsed.data.id);
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
   return NextResponse.json({ success: true });
 }

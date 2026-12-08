@@ -1,84 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import {
+  ADMIN_COOKIE_NAME,
+  isAdminServer,
+  verifyAdminToken,
+} from "@/lib/auth";
+import { checkRateLimit, clearRateLimit, getClientIp } from "@/lib/rate-limit";
 
-// Simple in-memory rate limiter (per IP, resets on cold start)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const MAX_ATTEMPTS = 10;
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const LoginSchema = z.object({
+  token: z.string().min(1).max(256),
+});
 
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const record = rateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  record.count++;
-  if (record.count > MAX_ATTEMPTS) return true;
-  return false;
+export async function GET(req: NextRequest) {
+  const isAdmin = await isAdminServer(req);
+  return NextResponse.json({ isAdmin });
 }
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
-
-  if (isRateLimited(ip)) {
+  const ip = getClientIp(req.headers);
+  const limit = checkRateLimit(`admin-login:${ip}`, 10, 15 * 60 * 1000);
+  if (!limit.allowed) {
     return NextResponse.json(
-      {
-        error:
-          "Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring. / Слишком много попыток. Повторите через 15 минут.",
-      },
+      { error: "Too many login attempts. Please wait 15 minutes." },
       { status: 429 }
     );
   }
 
   const body = await req.json().catch(() => null);
-  const submitted = typeof body?.token === "string" ? body.token.trim() : "";
-  const expected = (process.env.ADMIN_TOKEN ?? "").trim();
+  const parsed = LoginSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Token is required." }, { status: 400 });
+  }
 
-  if (!expected) {
+  if (!process.env.ADMIN_TOKEN) {
     return NextResponse.json(
-      {
-        error:
-          "Server konfiguratsiyasida ADMIN_TOKEN yo'q. Vercel'da Environment Variables ga qo'shing. / ADMIN_TOKEN не задан в настройках сервера.",
-      },
+      { error: "ADMIN_TOKEN is not configured on the server." },
       { status: 500 }
     );
   }
 
-  if (!submitted || submitted !== expected) {
+  if (!verifyAdminToken(parsed.data.token)) {
     return NextResponse.json(
-      {
-        error:
-          "Token noto'g'ri. Qaytadan urinib ko'ring. / Неверный токен. Попробуйте снова.",
-      },
+      { error: "Invalid admin token." },
       { status: 401 }
     );
   }
 
-  // Success — clear rate limit for this IP
-  rateLimitMap.delete(ip);
+  clearRateLimit(`admin-login:${ip}`);
 
   const response = NextResponse.json({ success: true });
-  response.cookies.set("admin_session", submitted, {
+  response.cookies.set(ADMIN_COOKIE_NAME, process.env.ADMIN_TOKEN.trim(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 8, // 8 hours
+    maxAge: 60 * 60 * 8,
   });
   return response;
 }
 
 export async function DELETE() {
   const response = NextResponse.json({ success: true });
-  response.cookies.set("admin_session", "", {
+  response.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

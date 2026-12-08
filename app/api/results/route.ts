@@ -1,32 +1,49 @@
-import { supabaseAdmin } from "@/utils/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { supabaseAdmin } from "@/utils/supabase/admin";
+import { isAdminServer } from "@/lib/auth";
+import { isDatabaseConfigured } from "@/lib/db";
 
-function isAuthorized(req: NextRequest) {
-  const session = req.cookies.get("admin_session")?.value;
-  if (session && process.env.ADMIN_TOKEN) return session === process.env.ADMIN_TOKEN;
-  const token = req.headers.get("x-admin-token");
-  return Boolean(process.env.ADMIN_TOKEN && token === process.env.ADMIN_TOKEN);
-}
+const ResultSchema = z.object({
+  fan: z.string().min(1).max(120),
+  mavzu: z.string().min(1).max(200),
+  grade: z.number().int().min(5).max(11).optional().default(8),
+  score: z.number().int().min(0).max(500),
+  total: z.number().int().min(1).max(500),
+  time_spent: z.number().int().min(0).max(86400).optional().default(0),
+  mode: z.string().max(40).optional().default("solo"),
+});
 
-// GET — statistikalar
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 401 });
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json([]);
+  }
   const { data, error } = await supabaseAdmin
     .from("results")
     .select("*")
-    .order("taken_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    .order("taken_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
   return NextResponse.json(data);
 }
 
-// POST — natija saqlash (anonim)
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { fan, mavzu, score, total } = body;
-  if (!fan || !mavzu || score == null || !total) {
-    return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  const parsed = ResultSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid result payload" }, { status: 400 });
   }
-  const { error } = await supabaseAdmin.from("results").insert([{ fan, mavzu, score, total }]);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ success: true, stored: false });
+  }
+  const { error } = await supabaseAdmin.from("results").insert([parsed.data]);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ success: true, stored: true });
 }

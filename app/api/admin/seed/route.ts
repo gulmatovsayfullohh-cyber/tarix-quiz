@@ -1,23 +1,55 @@
-﻿import { supabaseAdmin } from "@/utils/supabase/admin";
+﻿import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
-import { NextRequest, NextResponse } from "next/server";
+import { isAdminServer } from "@/lib/auth";
+import { isDatabaseConfigured } from "@/lib/db";
 
-function isAuthorized(req: NextRequest) {
-  const session = req.cookies.get("admin_session")?.value;
-  if (session && process.env.ADMIN_TOKEN) return session === process.env.ADMIN_TOKEN;
-  const token = req.headers.get("x-admin-token");
-  return Boolean(process.env.ADMIN_TOKEN && token === process.env.ADMIN_TOKEN);
-}
-
-// POST — barcha lokal savollarni Supabase'ga yuklash (Bulk Seed)
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 401 });
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database is not configured." },
+      { status: 503 }
+    );
   }
 
-  try {
-    // Avval mavjudlarini o'chiramiz yoki to'g'ridan to'g'ri insert qilamiz
-    const cleanQuestions = LOCAL_QUESTIONS.map((q) => ({
+  // 1. Upsert all unique topics
+  const uniqueTopics = new Map<string, { grade: number; subject: string; title: string }>();
+  for (const q of LOCAL_QUESTIONS) {
+    const grade = q.sinf || 8;
+    const key = `${grade}::${q.fan}::${q.mavzu}`;
+    if (!uniqueTopics.has(key)) {
+      uniqueTopics.set(key, { grade, subject: q.fan, title: q.mavzu });
+    }
+  }
+
+  const { data: topicRows, error: topicError } = await supabaseAdmin
+    .from("topics")
+    .upsert(Array.from(uniqueTopics.values()), {
+      onConflict: "grade,subject,title",
+    })
+    .select("id, grade, subject, title");
+
+  if (topicError) {
+    return NextResponse.json({ error: topicError.message }, { status: 500 });
+  }
+
+  const topicIdMap = new Map<string, string>();
+  for (const row of topicRows || []) {
+    topicIdMap.set(`${row.grade}::${row.subject}::${row.title}`, row.id);
+  }
+
+  // 2. Check existing questions to avoid duplicates
+  const { data: existing } = await supabaseAdmin
+    .from("questions")
+    .select("savol");
+  const existingSet = new Set((existing || []).map((r) => r.savol));
+
+  const toInsert = LOCAL_QUESTIONS.filter((q) => !existingSet.has(q.savol)).map(
+    (q) => ({
+      topic_id: topicIdMap.get(`${q.sinf || 8}::${q.fan}::${q.mavzu}`) || null,
       fan: q.fan,
       mavzu: q.mavzu,
       savol: q.savol,
@@ -25,20 +57,26 @@ export async function POST(req: NextRequest) {
       javob: q.javob,
       izoh: q.izoh || "",
       sinf: q.sinf || 8,
-    }));
+      lang: "uz",
+    })
+  );
 
-    const { data, error } = await supabaseAdmin.from("questions").insert(cleanQuestions).select();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
+  if (toInsert.length === 0) {
     return NextResponse.json({
       success: true,
-      count: data?.length || cleanQuestions.length,
-      message: `${cleanQuestions.length} ta savol muvaffaqiyatli Supabase bazasiga yuklandi!`,
+      inserted: 0,
+      message: "All default questions are already in the database.",
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Xatolik yuz berdi" }, { status: 500 });
   }
+
+  const { error } = await supabaseAdmin.from("questions").insert(toInsert);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    success: true,
+    inserted: toInsert.length,
+    message: `${toInsert.length} questions imported successfully.`,
+  });
 }
