@@ -1,15 +1,10 @@
-import MavzuContent from "./MavzuContent";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
-interface Props {
+export default async function LegacyMavzuPage({
+  params,
+}: {
   params: Promise<{ fan: string; mavzu: string }>;
-}
-
-export default async function MavzuPage({ params }: Props) {
+}) {
   const { fan, mavzu } = await params;
-  const fanDecoded = decodeURIComponent(fan);
-  const mavzuDecoded = decodeURIComponent(mavzu);
-  return <MavzuContent fan={fanDecoded} mavzu={mavzuDecoded} />;
+  redirect(`/grades/8/${fan}/${mavzu}`);
 }

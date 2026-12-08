@@ -1,13 +1,10 @@
-import FanContent from "./FanContent";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
-interface Props {
+export default async function LegacyFanPage({
+  params,
+}: {
   params: Promise<{ fan: string }>;
-}
-
-export default async function FanPage({ params }: Props) {
+}) {
   const { fan } = await params;
-  return <FanContent fan={fan} />;
+  redirect(`/grades/8/${fan}`);
 }

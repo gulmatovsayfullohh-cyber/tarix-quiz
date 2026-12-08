@@ -1,20 +1,29 @@
 import { create } from "zustand";
-import { QuizState, ShuffledQuestion, WrongAnswer, Question } from "@/types";
+import type {
+  PublicQuestion,
+  QuizState,
+  ShuffledPublicQuestion,
+  WrongAnswer,
+} from "@/types";
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
+export function shuffleArray<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return a;
+  return copy;
 }
 
 interface QuizStore extends QuizState {
-  setFan: (fan: string) => void;
-  setMavzu: (mavzu: string) => void;
-  startQuiz: (questions: Question[], count: number) => void;
-  answer: (index: number) => { correct: boolean; correctIndex: number };
+  setContext: (grade: number, fan: string, mavzu: string) => void;
+  startQuiz: (questions: PublicQuestion[], count: number) => void;
+  recordAnswer: (params: {
+    chosenText: string;
+    correct: boolean;
+    correctText: string;
+    explanation: string;
+  }) => void;
   nextQuestion: () => void;
   finishQuiz: () => void;
   updateTimer: () => void;
@@ -22,6 +31,7 @@ interface QuizStore extends QuizState {
 }
 
 const initialState: QuizState = {
+  grade: 8,
   fan: null,
   mavzu: null,
   quiz: [],
@@ -37,39 +47,52 @@ const initialState: QuizState = {
 export const useQuizStore = create<QuizStore>((set, get) => ({
   ...initialState,
 
-  setFan: (fan) => set({ fan }),
-  setMavzu: (mavzu) => set({ mavzu }),
+  setContext: (grade, fan, mavzu) => set({ grade, fan, mavzu }),
 
   startQuiz: (questions, count) => {
-    const pool = shuffle(questions).slice(0, count);
-    const quiz: ShuffledQuestion[] = pool.map((q) => {
-      const indexed = q.variantlar.map((v, i) => ({
-        v,
-        correct: i === q.javob,
-        originalIndex: i,
+    const pool = shuffleArray(questions).slice(0, count);
+    const quiz: ShuffledPublicQuestion[] = pool.map((q) => {
+      const indexed = q.variantlar.map((text, originalIndex) => ({
+        text,
+        originalIndex,
       }));
-      return { ...q, order: shuffle(indexed) };
+      return {
+        ...q,
+        shuffledOptions: shuffleArray(indexed),
+      };
     });
 
-    const now = Date.now();
     set({
       quiz,
       index: 0,
       score: 0,
       wrong: [],
-      totalCount: count,
-      startTime: now,
+      totalCount: quiz.length,
+      startTime: Date.now(),
       endTime: null,
       elapsedSeconds: 0,
     });
   },
 
-  updateTimer: () => {
-    const { startTime, endTime } = get();
-    if (!startTime || endTime) return;
-    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    set({ elapsedSeconds: elapsed });
+  recordAnswer: ({ chosenText, correct, correctText, explanation }) => {
+    const { quiz, index } = get();
+    const q = quiz[index];
+    if (!q) return;
+
+    if (correct) {
+      set((s) => ({ score: s.score + 1 }));
+    } else {
+      const wrongItem: WrongAnswer = {
+        savol: q.savol,
+        sizniki: chosenText,
+        togri: correctText,
+        izoh: explanation,
+      };
+      set((s) => ({ wrong: [...s.wrong, wrongItem] }));
+    }
   },
+
+  nextQuestion: () => set((s) => ({ index: s.index + 1 })),
 
   finishQuiz: () => {
     const { startTime } = get();
@@ -78,28 +101,11 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
     set({ endTime: now, elapsedSeconds: elapsed });
   },
 
-  answer: (chosenIndex) => {
-    const { quiz, index } = get();
-    const q = quiz[index];
-    const chosen = q.order[chosenIndex];
-    const correctIndex = q.order.findIndex((o) => o.correct);
-
-    if (chosen.correct) {
-      set((s) => ({ score: s.score + 1 }));
-    } else {
-      const wrong: WrongAnswer = {
-        savol: q.savol,
-        sizniki: chosen.v,
-        togri: q.order[correctIndex].v,
-        izoh: q.izoh,
-      };
-      set((s) => ({ wrong: [...s.wrong, wrong] }));
-    }
-
-    return { correct: chosen.correct, correctIndex };
+  updateTimer: () => {
+    const { startTime, endTime } = get();
+    if (!startTime || endTime) return;
+    set({ elapsedSeconds: Math.floor((Date.now() - startTime) / 1000) });
   },
-
-  nextQuestion: () => set((s) => ({ index: s.index + 1 })),
 
   reset: () => set(initialState),
 }));

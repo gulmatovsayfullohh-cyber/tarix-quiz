@@ -1,8 +1,8 @@
 ﻿"use client";
-import { useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   Trophy,
   XCircle,
@@ -12,34 +12,27 @@ import {
   Home,
   Timer,
   Award,
-  Sparkles,
-  BarChart2,
-  Calendar,
 } from "lucide-react";
 import { useQuizStore } from "@/lib/quiz-store";
 import { useSettingsStore } from "@/lib/settings-store";
-import { t } from "@/lib/translations";
-import { getSavollar, fetchQuestions, isSameFan, isSameTopic } from "@/lib/questions";
+import { getDict } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
-function formatDuration(totalSeconds: number, lang: "uz" | "ru"): string {
+function formatDuration(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
-  if (lang === "uz") {
-    if (mins > 0) return `${mins} daqiqa ${secs} soniya`;
-    return `${secs} soniya`;
-  } else {
-    if (mins > 0) return `${mins} мин ${secs} сек`;
-    return `${secs} сек`;
-  }
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
 export default function NatijaPage() {
   const router = useRouter();
   const { lang } = useSettingsStore();
-  const strings = t[lang];
+  const dict = getDict(lang);
+  const [retrying, setRetrying] = useState(false);
 
   const {
+    grade,
     fan,
     mavzu,
     score,
@@ -49,7 +42,6 @@ export default function NatijaPage() {
     startQuiz,
   } = useQuizStore();
 
-  // Natijani Supabase'ga saqlash
   useEffect(() => {
     if (!fan || !mavzu || !totalCount) return;
     fetch("/api/results", {
@@ -58,34 +50,36 @@ export default function NatijaPage() {
       body: JSON.stringify({
         fan,
         mavzu,
+        grade,
         score,
         total: totalCount,
         time_spent: elapsedSeconds,
+        mode: "solo",
       }),
     }).catch(() => {});
-  }, [fan, mavzu, score, totalCount, elapsedSeconds]);
+  }, [grade, fan, mavzu, score, totalCount, elapsedSeconds]);
 
   useEffect(() => {
-    if (!fan) router.push("/");
+    if (!fan) router.push("/grades");
   }, [fan, router]);
 
   if (!fan || !mavzu) return null;
 
-  const pct = Math.round((score / totalCount) * 100);
-  const correctCount = score;
-  const wrongCount = wrong.length;
+  const pct = totalCount > 0 ? Math.round((score / totalCount) * 100) : 0;
 
   const handleAgain = async () => {
-    let questions = getSavollar(fan, mavzu);
-    if (questions.length === 0) {
-      const all = await fetchQuestions();
-      questions = all.filter((q) => isSameFan(q.fan, fan) && isSameTopic(q.mavzu, mavzu));
-    }
-    if (questions.length > 0) {
-      startQuiz(questions, totalCount || questions.length);
-      router.push("/quiz");
-    } else {
-      router.push(`/${encodeURIComponent(fan)}/${encodeURIComponent(mavzu)}`);
+    setRetrying(true);
+    try {
+      const res = await fetch(
+        `/api/questions?grade=${grade}&subject=${encodeURIComponent(fan)}&topic=${encodeURIComponent(mavzu)}&limit=100`
+      );
+      const data = await res.json();
+      if (Array.isArray(data?.questions) && data.questions.length > 0) {
+        startQuiz(data.questions, totalCount || data.questions.length);
+        router.push("/quiz");
+      }
+    } finally {
+      setRetrying(false);
     }
   };
 
@@ -94,155 +88,111 @@ export default function NatijaPage() {
       <Navbar />
 
       <main className="section-space flex-1">
-        <div className="site-container max-w-3xl">
-          {/* Navigation back */}
-          <div className="mb-6 flex items-center justify-between">
-            <Link href="/">
-              <button className="btn-ghost text-xs">
-                <Home size={14} /> {strings.quiz.home}
-              </button>
+        <div className="site-container max-w-3xl space-y-6">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <Link href="/" className="btn-ghost min-h-11 px-4 text-xs">
+              <Home size={14} />
+              <span>{dict.quiz.home}</span>
             </Link>
-            <span className="text-xs font-bold text-violet-600  bg-violet-500/10 px-3 py-1 rounded-full">
-              {fan} • {mavzu}
+            <span className="rounded-full border-2 border-(--border) bg-(--bg-muted) px-3.5 py-1 text-xs font-black">
+              {grade} • {fan} • {mavzu}
             </span>
           </div>
 
-          {/* Hero Score Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="liquid-border p-6 sm:p-10 bg-(--bg-elevated) rounded-3xl shadow-2xl text-center mb-8"
-          >
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-linear-to-tr from-violet-600 to-indigo-500 text-white shadow-lg shadow-violet-500/30 mb-4 animate-bounce">
+          {/* Summary Card */}
+          <div className="brutal-card p-6 sm:p-10 text-center space-y-6">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
               <Trophy size={32} />
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-(--text) mb-2">
-              {strings.result.title}
-            </h1>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black text-(--text)">
+                {dict.result.title}
+              </h1>
+              {pct === 100 && (
+                <p className="mt-2 text-sm font-extrabold text-(--success)">
+                  {dict.result.perfect}
+                </p>
+              )}
+            </div>
 
-            <p className="text-sm text-(--text-muted) max-w-md mx-auto mb-8 font-medium">
-              {pct === 100
-                ? strings.result.perfect
-                : lang === "uz"
-                ? "Siz barcha savollarni yakunladingiz! Quyida to'liq natijalar bilan tanishishingiz mumkin."
-                : "Вы завершили тест! Ниже представлены подробные результаты."}
-            </p>
-
-            {/* 3 ta asosiy ko'rsatkich (Vaqt, Ball, Foiz) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
-              {/* Sekundamer natijasi */}
-              <div className="p-4 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-violet-700  mb-1">
-                  <Timer size={15} />
-                  <span>{strings.result.timeSpent}</span>
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-violet-700  font-mono">
-                  {formatDuration(elapsedSeconds, lang)}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4">
+                <Award size={20} className="mx-auto text-(--accent) mb-1" />
+                <div className="text-2xl font-black">{score}/{totalCount}</div>
+                <div className="text-xs font-bold text-(--text-muted)">
+                  {dict.result.score}
                 </div>
               </div>
-
-              {/* To'plangan ball */}
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-700  mb-1">
-                  <CheckCircle2 size={15} />
-                  <span>{strings.result.score}</span>
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-emerald-600 ">
-                  {correctCount} / {totalCount}
+              <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4">
+                <CheckCircle2 size={20} className="mx-auto text-(--success) mb-1" />
+                <div className="text-2xl font-black">{pct}%</div>
+                <div className="text-xs font-bold text-(--text-muted)">
+                  {dict.result.accuracy}
                 </div>
               </div>
-
-              {/* Foiz */}
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-700  mb-1">
-                  <Sparkles size={15} />
-                  <span>{strings.result.accuracy}</span>
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-amber-600 ">
-                  {pct}%
+              <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4">
+                <Timer size={20} className="mx-auto text-(--text) mb-1" />
+                <div className="text-2xl font-black">{formatDuration(elapsedSeconds)}</div>
+                <div className="text-xs font-bold text-(--text-muted)">
+                  {dict.result.timeSpent}
                 </div>
               </div>
             </div>
 
-            {/* Harakatlar tugmalari */}
-            <div className="flex items-center justify-center gap-3 flex-wrap">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <button
+                type="button"
+                disabled={retrying}
                 onClick={handleAgain}
-                className="btn-primary text-sm shadow-md shadow-violet-600/30"
+                className="btn-primary"
               >
                 <RotateCcw size={16} />
-                <span>{strings.result.retry}</span>
+                <span>{dict.result.retry}</span>
               </button>
-              <Link href={`/${encodeURIComponent(fan)}`}>
-                <button className="btn-ghost text-sm">
-                  <Layers size={16} />
-                  <span>{strings.result.chooseTopic}</span>
-                </button>
+              <Link href={`/grades/${grade}/${encodeURIComponent(fan)}`} className="btn-ghost">
+                <Layers size={16} />
+                <span>{dict.result.chooseTopic}</span>
               </Link>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Xatolar ustida ishlash / To'g'ri javoblarni ko'rsatish */}
-          {wrong.length > 0 ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 border-(--border)">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-rose-500 flex items-center gap-2">
-                  <XCircle size={18} />
-                  {strings.result.wrongAnswers} ({wrong.length})
-                </h3>
-                <span className="text-xs text-slate-500">
-                  {lang === "uz" ? "Tarixiy tushuntirishlar" : "Пояснения к ошибкам"}
-                </span>
-              </div>
-
+          {/* Wrong Answers */}
+          {wrong.length > 0 && (
+            <div className="brutal-card p-6 space-y-4">
+              <h2 className="text-lg font-black flex items-center gap-2 text-(--text)">
+                <XCircle size={20} className="text-(--danger)" />
+                <span>{dict.result.wrongAnswers} ({wrong.length})</span>
+              </h2>
               <div className="space-y-3">
-                {wrong.map((w, idx) => (
-                  <motion.div
+                {wrong.map((item, idx) => (
+                  <div
                     key={idx}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="glass p-5 rounded-2xl border-l-4 border-l-rose-500 space-y-3"
+                    className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 space-y-1.5"
                   >
-                    <p className="font-bold text-sm sm:text-base text-(--text) leading-snug">
-                      {w.savol}
+                    <p className="font-extrabold text-sm text-(--text)">
+                      {idx + 1}. {item.savol}
                     </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-600  flex items-center gap-2 font-semibold">
-                        <XCircle size={16} className="shrink-0" />
-                        <span>{strings.result.yourAnswer}: {w.sizniki}</span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600  flex items-center gap-2 font-bold">
-                        <CheckCircle2 size={16} className="shrink-0" />
-                        <span>{strings.result.correctIs}: {w.togri}</span>
-                      </div>
-                    </div>
-
-                    {w.izoh && (
-                      <div className="p-3 rounded-xl bg-slate-100 bg-(--bg-muted) text-xs text-slate-600  leading-relaxed">
-                        💡 <strong>{lang === "uz" ? "Tarixiy fakt" : "Исторический факт"}:</strong> {w.izoh}
-                      </div>
+                    <p className="text-xs font-bold text-(--danger)">
+                      {dict.result.yourAnswer}: {item.sizniki}
+                    </p>
+                    <p className="text-xs font-bold text-(--success)">
+                      {dict.result.correctIs}: {item.togri}
+                    </p>
+                    {item.izoh && (
+                      <p className="text-xs text-(--text-muted) pt-1">
+                        {item.izoh}
+                      </p>
                     )}
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </div>
-          ) : (
-            <div className="glass p-8 text-center rounded-3xl border-2 border-emerald-500/30">
-              <CheckCircle2 size={40} className="text-emerald-500 mx-auto mb-2" />
-              <h3 className="text-base font-bold text-(--text)">
-                {lang === "uz" ? "Birorta ham xato yo'q!" : "Ни одной ошибки!"}
-              </h3>
-              <p className="text-xs text-(--text-muted) mt-1">
-                {lang === "uz" ? "Mavzuni to'liq va a'lo darajada o'zlashtirgansiz." : "Вы отлично усвоили тему."}
-              </p>
             </div>
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
