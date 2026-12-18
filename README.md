@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Top History
 
-## Getting Started
+8-sinf o'quvchilari uchun O'zbekiston va jahon tarixidan interaktiv test platformasi.
 
-First, run the development server:
+## Ishga tushirish
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ilova `http://localhost:3000` manzilida ishlaydi. Ishlab chiqarish buildini tekshirish uchun `npm run build` buyrug'idan foydalaning.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Muhit o'zgaruvchilari
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Admin paneli uchun token faqat server muhitida `ADMIN_TOKEN` nomi bilan sozlanadi. Lokal ishga tushirishda `.env.local` fayliga kiriting; bu fayl Git tomonidan e'tiborga olinmaydi. Vercel'da **Project Settings → Environment Variables** bo'limida `ADMIN_TOKEN` qo'shing va qayta deploy qiling. Tokenni `NEXT_PUBLIC_` o'zgaruvchisi yoki client kodida saqlamang.
 
-## Learn More
+Supabase ulanishi uchun `.env.local` va Vercel muhitida mavjud Supabase URL, public publishable key hamda service role key o'zgaruvchilarini sozlang. Service role key faqat serverda ishlatiladi.
 
-To learn more about Next.js, take a look at the following resources:
+Admin savollarini saqlash uchun Supabase SQL Editor'da
+`supabase/migrations/20261208000000_reliable_admin_questions.sql` migratsiyasini qo'llang.
+Savol maydonlari validatsiyasini `npm run test:validation` bilan tekshiring.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Joylashtirish
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Loyiha Next.js va Vercel bilan joylashtirishga moslangan. Build muvaffaqiyatli tugagach, Vercel production deployment domenini `VERCEL_PROJECT_PRODUCTION_URL` orqali metadata asosiga ulaydi.

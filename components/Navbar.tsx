@@ -1,27 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Gamepad2, Globe, Languages, Menu, Moon, Settings, Sparkles, Sun, X } from "lucide-react";
+import { Gamepad2, Globe, Languages, Menu, Settings, Trophy, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { t } from "@/lib/translations";
 
 export default function Navbar() {
-  const { lang, setLang, theme, setTheme } = useSettingsStore();
-  const [mounted, setMounted] = useState(false);
+  const { lang, setLang } = useSettingsStore();
   const [languageOpen, setLanguageOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const languageRef = useRef<HTMLDivElement>(null);
   const strings = t[lang];
 
   useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem("app_theme") as "light" | "dark" | null;
     const savedLang = localStorage.getItem("app_lang") as "uz" | "ru" | null;
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    setTheme(savedTheme || systemTheme);
-    if (savedLang) setLang(savedLang);
-  }, [setTheme, setLang]);
+    if (savedLang === "uz" || savedLang === "ru") setLang(savedLang);
+  }, [setLang]);
 
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -56,22 +52,21 @@ export default function Navbar() {
       <div className="site-container h-full flex items-center justify-between gap-3">
         <Link
           href="/"
-          aria-label="Visola psi — bosh sahifa"
+          aria-label={lang === "uz" ? "Top History вЂ” bosh sahifa" : "Top History вЂ” РіР»Р°РІРЅР°СЏ"}
           className="flex min-h-11 items-center gap-2"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-(--border) bg-(--accent-teal) text-[#111111] shadow-[3px_3px_0_var(--shadow-color)]">
-            <Sparkles size={20} strokeWidth={3} />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden">
+            <Image src="/brand/logo.svg" alt="" width={44} height={44} className="h-full w-full object-contain" priority />
           </span>
-          <span className="comic-title hidden text-lg text-(--text) xs:block sm:text-xl">
-            Visola{" "}
-            <span className="text-(--primary)">psi</span>
+          <span className="comic-title hidden text-lg text-(--text) sm:block sm:text-xl">
+            Top History
           </span>
         </Link>
 
         <nav
           className="hidden items-center gap-2 md:flex"
           aria-label={
-            lang === "uz" ? "Asosiy menyu" : "Основная навигация"
+            lang === "uz" ? "Asosiy menyu" : "РћСЃРЅРѕРІРЅР°СЏ РЅР°РІРёРіР°С†РёСЏ"
           }
         >
           <Link
@@ -90,6 +85,10 @@ export default function Navbar() {
             <Settings size={17} />
             <span>{strings.nav.admin}</span>
           </Link>
+          <Link href="/league" className="nav-pill">
+            <Trophy size={17} />
+            <span>{lang === "uz" ? "Liga" : "Р›РёРіР°"}</span>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -98,7 +97,7 @@ export default function Navbar() {
               type="button"
               className="nav-icon"
               aria-label={
-                lang === "uz" ? "Tilni tanlash" : "Выбрать язык"
+                lang === "uz" ? "Tilni tanlash" : "Р’С‹Р±СЂР°С‚СЊ СЏР·С‹Рє"
               }
               aria-expanded={languageOpen}
               onClick={() => setLanguageOpen((open) => !open)}
@@ -117,45 +116,26 @@ export default function Navbar() {
                   onClick={() => chooseLanguage("ru")}
                   className="flex min-h-11 w-full items-center justify-between rounded-[10px] px-3 text-sm font-black text-(--text) hover:bg-(--bg-muted)"
                 >
-                  Русский{" "}
-                  {lang === "ru" && <span aria-hidden="true">✓</span>}
+                  Р СѓСЃСЃРєРёР№{" "}
+                  {lang === "ru" && <span aria-hidden="true">вњ“</span>}
                 </button>
                 <button
                   type="button"
                   onClick={() => chooseLanguage("uz")}
                   className="mt-1 flex min-h-11 w-full items-center justify-between rounded-[10px] px-3 text-sm font-black text-(--text) hover:bg-(--bg-muted)"
                 >
-                  O'zbekcha{" "}
-                  {lang === "uz" && <span aria-hidden="true">✓</span>}
+                  O&apos;zbekcha{" "}
+                  {lang === "uz" && <span aria-hidden="true">вњ“</span>}
                 </button>
               </div>
             )}
           </div>
 
-          {mounted && (
-            <button
-              type="button"
-              className="nav-icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label={
-                theme === "dark"
-                  ? lang === "uz"
-                    ? "Yorqin rejim"
-                    : "Светлая тема"
-                  : lang === "uz"
-                  ? "Qorong'i rejim"
-                  : "Тёмная тема"
-              }
-            >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-          )}
-
           <button
             type="button"
             className="nav-icon md:hidden"
             aria-label={
-              lang === "uz" ? "Menyuni ochish" : "Открыть меню"
+              lang === "uz" ? "Menyuni ochish" : "РћС‚РєСЂС‹С‚СЊ РјРµРЅСЋ"
             }
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -169,7 +149,7 @@ export default function Navbar() {
         <nav
           className="absolute left-0 right-0 top-18 border-b-[3px] border-(--border) bg-(--bg-elevated) p-4 md:hidden"
           aria-label={
-            lang === "uz" ? "Mobil menyu" : "Мобильная навигация"
+            lang === "uz" ? "Mobil menyu" : "РњРѕР±РёР»СЊРЅР°СЏ РЅР°РІРёРіР°С†РёСЏ"
           }
         >
           <div className="site-container grid gap-2 px-0">
@@ -188,6 +168,10 @@ export default function Navbar() {
             >
               <Settings size={18} />
               {strings.nav.admin}
+            </Link>
+            <Link href="/league" onClick={() => setMenuOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-(--border) px-4 font-black">
+              <Trophy size={18} />
+              {lang === "uz" ? "Liga" : "Р›РёРіР°"}
             </Link>
           </div>
         </nav>

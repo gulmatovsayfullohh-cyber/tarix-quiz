@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   BarChart2,
@@ -42,7 +42,7 @@ interface StatCard {
 }
 
 function formatDuration(totalSeconds?: number): string {
-  if (!totalSeconds) return "—";
+  if (!totalSeconds) return "РІР‚вЂќ";
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
   if (mins > 0) return `${mins}m ${secs}s`;
@@ -60,48 +60,52 @@ export default function StatsPage() {
   const [tokenInput, setTokenInput] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    fetchStats();
-  }, [lang]);
-
-  const fetchStats = async (_tok?: string) => {
-    setLoading(true);
-    setError("");
+  const fetchStats = useCallback(async () => {
     try {
       const res = await fetch("/api/results");
       if (res.status === 401) {
         setToken("");
-        setLoading(false);
         return;
       }
       const data = await res.json();
       setResults(Array.isArray(data) ? data : []);
       setToken("session");
+      setError("");
     } catch {
-      setError(lang === "uz" ? "Statistikani yuklashda xatolik yuz berdi." : "Ошибка загрузки статистики.");
+      setError(lang === "uz" ? "Statistikani yuklashda xatolik yuz berdi." : "Р С›РЎв‚¬Р С‘Р В±Р С”Р В° Р В·Р В°Р С–РЎР‚РЎС“Р В·Р С”Р С‘ РЎРѓРЎвЂљР В°РЎвЂљР С‘РЎРѓРЎвЂљР С‘Р С”Р С‘.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [lang]);
+
+  useEffect(() => {
+    void fetchStats();
+  }, [fetchStats]);
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!tokenInput.trim()) return;
     setLoading(true);
     setError("");
-    const res = await fetch("/api/admin/session", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token: tokenInput }),
-    });
-    if (!res.ok) {
-      setError(lang === "uz" ? "Noto'g'ri token kiritildi!" : "Неверный токен!");
+    try {
+      const res = await fetch("/api/admin/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: tokenInput, lang }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || (lang === "uz" ? "Kirishda xatolik yuz berdi." : "Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ Р Р†Р С•Р в„–РЎвЂљР С‘."));
+        return;
+      }
+      setToken("session");
+      setTokenInput("");
+      await fetchStats();
+    } catch {
+      setError(lang === "uz" ? "Server bilan aloqa uzildi." : "Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ РЎРѓР Р†РЎРЏР В·Р В°РЎвЂљРЎРЉРЎРѓРЎРЏ РЎРѓ РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚Р С•Р С.");
+    } finally {
       setLoading(false);
-      return;
     }
-    setToken("session");
-    setTokenInput("");
-    await fetchStats();
   };
 
   // Hisoblar
@@ -135,10 +139,10 @@ export default function StatsPage() {
     .slice(0, 15);
 
   function pctColor(p: number) {
-    if (p >= 90) return "#10b981";
-    if (p >= 70) return "#3b82f6";
-    if (p >= 50) return "#f59e0b";
-    return "#ef4444";
+    if (p >= 90) return "var(--score-excellent)";
+    if (p >= 70) return "var(--score-good)";
+    if (p >= 50) return "var(--score-mid)";
+    return "var(--score-low)";
   }
 
   // LOGIN SCREEN
@@ -156,33 +160,33 @@ export default function StatsPage() {
               <div className="flex items-center justify-between mb-8">
                 <Link
                   href="/"
-                  className="text-xs font-semibold text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-white flex items-center gap-1.5 transition-colors"
+                  className="text-xs font-semibold text-slate-500 hover:text-violet-600 flex items-center gap-1.5 transition-colors"
                 >
                   <ArrowLeft size={14} />
                   {strings.quiz.home}
                 </Link>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                   <ShieldCheck size={12} />
-                  {lang === "uz" ? "Natijalar" : "Результаты"}
+                  {lang === "uz" ? "Natijalar" : "Р В Р ВµР В·РЎС“Р В»РЎРЉРЎвЂљР В°РЎвЂљРЎвЂ№"}
                 </span>
               </div>
 
               <div className="text-center mb-8">
-                <div className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-500/30 mb-4">
+                <div className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-(--primary) to-(--primary-hover) text-(--primary-contrast) shadow-lg shadow-violet-500/30 mb-4">
                   <BarChart2 size={26} />
                 </div>
-                <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+                <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">
                   {strings.stats.title}
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+                <p className="text-xs sm:text-sm text-slate-500 max-w-xs mx-auto">
                   {lang === "uz"
                     ? "O'quvchilar natijalarini ko'rish uchun token kiriting"
-                    : "Введите токен для просмотра результатов тестирования"}
+                    : "Р вЂ™Р Р†Р ВµР Т‘Р С‘РЎвЂљР Вµ РЎвЂљР С•Р С”Р ВµР Р… Р Т‘Р В»РЎРЏ Р С—РЎР‚Р С•РЎРѓР СР С•РЎвЂљРЎР‚Р В° РЎР‚Р ВµР В·РЎС“Р В»РЎРЉРЎвЂљР В°РЎвЂљР С•Р Р† РЎвЂљР ВµРЎРѓРЎвЂљР С‘РЎР‚Р С•Р Р†Р В°Р Р…Р С‘РЎРЏ"}
                 </p>
               </div>
 
               {error && (
-                <div className="p-3 mb-5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+                <div className="p-3 mb-5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs flex items-center gap-2">
                   <AlertCircle size={15} />
                   <span>{error}</span>
                 </div>
@@ -194,20 +198,20 @@ export default function StatsPage() {
                     type={showPassword ? "text" : "password"}
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
-                    placeholder={lang === "uz" ? "Admin tokenini kiriting" : "Введите токен администратора"}
+                    placeholder={lang === "uz" ? "Admin tokenini kiriting" : "Р вЂ™Р Р†Р ВµР Т‘Р С‘РЎвЂљР Вµ РЎвЂљР С•Р С”Р ВµР Р… Р В°Р Т‘Р СР С‘Р Р…Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂљР С•РЎР‚Р В°"}
                     className="modern-input pr-10"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
                 <button type="submit" className="btn-primary w-full">
-                  <LogIn size={16} /> {lang === "uz" ? "Kirish" : "Войти"}
+                  <LogIn size={16} /> {lang === "uz" ? "Kirish" : "Р вЂ™Р С•Р в„–РЎвЂљР С‘"}
                 </button>
               </form>
             </motion.div>
@@ -225,18 +229,18 @@ export default function StatsPage() {
         <div className="site-container">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                <Link href="/" className="hover:text-violet-600 dark:hover:text-white flex items-center gap-1">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
+                <Link href="/" className="hover:text-violet-600 flex items-center gap-1">
                   <ArrowLeft size={13} /> {strings.quiz.home}
                 </Link>
                 <span>/</span>
-                <Link href="/admin" className="hover:text-violet-600 dark:hover:text-white">
+                <Link href="/admin" className="hover:text-violet-600">
                   Admin
                 </Link>
                 <span>/</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{strings.nav.stats}</span>
+                <span className="text-emerald-600">{strings.nav.stats}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
                 {strings.stats.title}
               </h1>
             </div>
@@ -261,8 +265,8 @@ export default function StatsPage() {
           {loading ? (
             <div className="py-24 text-center">
               <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {lang === "uz" ? "Statistika hisoblanmoqda..." : "Расчет статистики..."}
+              <p className="text-sm text-slate-500">
+                {lang === "uz" ? "Statistika hisoblanmoqda..." : "Р В Р В°РЎРѓРЎвЂЎР ВµРЎвЂљ РЎРѓРЎвЂљР В°РЎвЂљР С‘РЎРѓРЎвЂљР С‘Р С”Р С‘..."}
               </p>
             </div>
           ) : (
@@ -305,7 +309,7 @@ export default function StatsPage() {
                     </div>
                     <div>
                       <div className={`text-xl font-extrabold tracking-tight ${c.color}`}>{c.value}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{c.label}</div>
+                      <div className="text-xs text-slate-500">{c.label}</div>
                     </div>
                   </div>
                 ))}
@@ -314,12 +318,12 @@ export default function StatsPage() {
               {/* Mavzular kesimida */}
               {statCards.length > 0 && (
                 <div className="space-y-4 mb-10">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
                       <BarChart2 size={16} className="text-violet-600" />
                       {strings.stats.byTopic}
                     </h2>
-                    <span className="text-xs text-slate-500">{lang === "uz" ? uzPlural(statCards.length, "mavzu") : ruPlural(statCards.length, "тема", "темы", "тем")}</span>
+                    <span className="text-xs text-slate-500">{lang === "uz" ? uzPlural(statCards.length, "mavzu") : ruPlural(statCards.length, "РЎвЂљР ВµР СР В°", "РЎвЂљР ВµР СРЎвЂ№", "РЎвЂљР ВµР С")}</span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -327,15 +331,15 @@ export default function StatsPage() {
                       <div key={i} className="glass p-4 rounded-2xl space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">{s.mavzu}</h4>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{s.fan} · {lang === "uz" ? uzPlural(s.count, "topshirilgan") : ruPlural(s.count, "прохождение", "прохождения", "прохождений")}</p>
+                            <h4 className="text-sm font-bold text-slate-900 leading-snug">{s.mavzu}</h4>
+                            <p className="text-xs text-slate-500 mt-0.5">{s.fan} Р’В· {lang === "uz" ? uzPlural(s.count, "topshirilgan") : ruPlural(s.count, "Р С—РЎР‚Р С•РЎвЂ¦Р С•Р В¶Р Т‘Р ВµР Р…Р С‘Р Вµ", "Р С—РЎР‚Р С•РЎвЂ¦Р С•Р В¶Р Т‘Р ВµР Р…Р С‘РЎРЏ", "Р С—РЎР‚Р С•РЎвЂ¦Р С•Р В¶Р Т‘Р ВµР Р…Р С‘Р в„–")}</p>
                           </div>
-                          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-white/10" style={{ color: pctColor(s.avgPct) }}>
+                          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-100" style={{ color: pctColor(s.avgPct) }}>
                             {s.avgPct}%
                           </span>
                         </div>
 
-                        <div className="h-2 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{
@@ -353,38 +357,38 @@ export default function StatsPage() {
               {/* So'nggi testlar va sarflangan vaqt */}
               {recent.length > 0 && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
                       <Calendar size={16} className="text-sky-500" />
                       {strings.stats.recent}
                     </h2>
                   </div>
 
-                  <div className="glass rounded-2xl divide-y divide-slate-200 dark:divide-white/10 overflow-hidden">
+                  <div className="glass rounded-2xl divide-y divide-slate-200 overflow-hidden">
                     {recent.map((r) => {
                       const pct = Math.round((r.score / r.total) * 100);
                       const date = new Date(r.taken_at);
                       return (
-                        <div key={r.id} className="p-4 flex items-center justify-between gap-3 text-xs hover:bg-slate-100/50 dark:hover:bg-white/2 transition-colors">
+                        <div key={r.id} className="p-4 flex items-center justify-between gap-3 text-xs hover:bg-slate-100/50 transition-colors">
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-12 font-black text-center py-1 rounded-lg bg-slate-100 dark:bg-white/10" style={{ color: pctColor(pct) }}>
+                            <span className="w-12 font-black text-center py-1 rounded-lg bg-slate-100" style={{ color: pctColor(pct) }}>
                               {pct}%
                             </span>
                             <div className="truncate">
-                              <div className="font-bold text-slate-900 dark:text-white truncate">{r.mavzu}</div>
+                              <div className="font-bold text-slate-900 truncate">{r.mavzu}</div>
                               <div className="text-slate-500 text-[11px]">{r.fan}</div>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-4 text-right shrink-0">
                             {r.time_spent ? (
-                              <div className="flex items-center gap-1 font-mono font-bold text-violet-600 dark:text-violet-400">
+                              <div className="flex items-center gap-1 font-mono font-bold text-violet-600">
                                 <Timer size={13} />
                                 <span>{formatDuration(r.time_spent)}</span>
                               </div>
                             ) : null}
                             <div>
-                              <div className="text-slate-800 dark:text-slate-200 font-bold">{r.score}/{r.total} to&apos;g&apos;ri</div>
+                              <div className="text-slate-800 font-bold">{r.score}/{r.total} to&apos;g&apos;ri</div>
                               <div className="text-slate-400 text-[10px]">
                                 {date.toLocaleDateString("uz-UZ")} {date.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}
                               </div>

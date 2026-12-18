@@ -15,20 +15,30 @@ const russo = Russo_One({
 });
 
 export const metadata: Metadata = {
-  title: "Visola psi — Tarix Quiz",
+  metadataBase: new URL(
+    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "top-history.vercel.app"}`,
+  ),
+  title: "Top History вЂ” Interaktiv tarix testlari",
   description:
-    "Visola psi: 8-sinf o'quvchilari uchun O'zbekiston tarixi va Jahon tarixi bo'yicha interaktiv test platformasi.",
-  keywords: ["Visola psi", "tarix", "quiz", "test", "8-sinf", "O'zbekiston tarixi"],
+    "Top History вЂ” 8-sinf o'quvchilari uchun O'zbekiston va jahon tarixidan interaktiv test platformasi.",
+  keywords: ["Top History", "tarix", "quiz", "test", "8-sinf", "O'zbekiston tarixi"],
+  openGraph: {
+    title: "Top History",
+    description: "8-sinf uchun interaktiv tarix test platformasi.",
+    type: "website",
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "Top History" }],
+  },
+  icons: {
+    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
+    apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFF9EE" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1020" },
-  ],
+  themeColor: "#FAF8FF",
 };
 
 export default function RootLayout({
@@ -39,21 +49,7 @@ export default function RootLayout({
   return (
     <html lang="uz" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const saved = localStorage.getItem('app_theme');
-                const theme = saved === 'dark' || saved === 'light'
-                  ? saved
-                  : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.dataset.theme = theme;
-                document.documentElement.style.colorScheme = theme;
-                document.documentElement.classList.toggle('dark', theme === 'dark');
-              } catch (_) {}
-            `,
-          }}
-        />
+        <meta name="color-scheme" content="light" />
       </head>
       <body className={`${nunito.variable} ${russo.variable} antialiased`}>
         {children}

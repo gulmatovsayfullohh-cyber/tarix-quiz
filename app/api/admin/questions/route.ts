@@ -1,138 +1,161 @@
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 import { NextRequest, NextResponse } from "next/server";
-
-function isAuthorized(req: NextRequest) {
-  const session = req.cookies.get("admin_session")?.value;
-  if (session && process.env.NEXT_ADMIN_TOKEN) return session === process.env.NEXT_ADMIN_TOKEN;
-  const token = req.headers.get("x-admin-token");
-  return Boolean(process.env.NEXT_ADMIN_TOKEN && token === process.env.NEXT_ADMIN_TOKEN);
-}
+import { revalidatePath } from "next/cache";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { AdminQuestionSchema } from "@/lib/question-validation";
 
 function unauthorized() {
   return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 401 });
 }
 
-function normalizeTopic(value: string) {
-  return value
-    .normalize("NFC")
-    .trim()
-    .toLocaleLowerCase("uz-UZ")
-    .replace(/[ʻʼ`´’‘]/g, "'")
-    .replace(/\s+/g, " ");
-}
-
-// GET — barcha savollarni olish
+// GET РІР‚вЂќ barcha savollarni olish
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
+  if (!isAdminAuthenticated(req)) return unauthorized();
 
   try {
     const { data, error } = await supabaseAdmin.from("questions").select("*").order("fan");
 
-    // Agar Supabase'da savollar bo'lsa ularni qaytaramiz
-    if (!error && data && data.length > 0) {
-      return NextResponse.json(data);
+    if (error) {
+      console.error("Admin questions read failed:", error.message);
+      return NextResponse.json(
+        { error: "Savollar bazadan yuklanmadi." },
+        { status: 503 },
+      );
     }
 
-    // Agar Supabase bo'sh bo'lsa, xatolik berib qolmasdan LOCAL_QUESTIONS ni qaytaramiz
-    // Har bir savolga id biriktiramiz
-    const fallbackWithId = LOCAL_QUESTIONS.map((q, idx) => ({
-      ...q,
-      id: `local-${idx}`,
-      isLocal: true,
-    }));
+    if (data && data.length > 0) return NextResponse.json(data);
 
-    return NextResponse.json(fallbackWithId);
-  } catch {
     const fallbackWithId = LOCAL_QUESTIONS.map((q, idx) => ({
       ...q,
       id: `local-${idx}`,
       isLocal: true,
     }));
     return NextResponse.json(fallbackWithId);
+  } catch (error) {
+    console.error("Admin questions read failed:", error);
+    return NextResponse.json(
+      { error: "Savollar bazadan yuklanmadi." },
+      { status: 503 },
+    );
   }
 }
 
-// POST — yangi savol qo'shish
+// POST РІР‚вЂќ yangi savol qo'shish
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") {
+  if (!isAdminAuthenticated(req)) return unauthorized();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
     return NextResponse.json({ error: "Savol ma'lumotlari noto'g'ri." }, { status: 400 });
   }
 
-  const fan = typeof body.fan === "string" ? body.fan.trim() : "";
-  const mavzu = typeof body.mavzu === "string" ? body.mavzu.trim() : "";
-  const savol = typeof body.savol === "string" ? body.savol.trim() : "";
-  const variantlar = Array.isArray(body.variantlar)
-    ? body.variantlar.map((value: unknown) => typeof value === "string" ? value.trim() : "")
-    : [];
-  const javob = Number(body.javob);
-  const sinf = Number(body.sinf || 8);
-
-  if (!fan || !mavzu || !savol) {
-    return NextResponse.json({ error: "Fan, mavzu va savol matnini to'ldiring." }, { status: 400 });
-  }
-  if (variantlar.length !== 4 || variantlar.some((value: string) => !value)) {
-    return NextResponse.json({ error: "Barcha 4 ta javob variantini to'ldiring." }, { status: 400 });
-  }
-  if (!Number.isInteger(javob) || javob < 0 || javob > 3 || !Number.isInteger(sinf)) {
-    return NextResponse.json({ error: "To'g'ri javob yoki sinf tanlovi noto'g'ri." }, { status: 400 });
+  const parsed = AdminQuestionSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Savol ma'lumotlarini tekshiring.", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
-  const { data: existing, error: lookupError } = await supabaseAdmin
-    .from("questions")
-    .select("mavzu")
-    .eq("fan", fan)
-    .eq("sinf", sinf);
-
-  if (lookupError) {
-    return NextResponse.json({ error: `Mavzularni tekshirib bo'lmadi: ${lookupError.message}` }, { status: 500 });
+  const { data, error } = await supabaseAdmin.rpc("save_admin_question", {
+    p_payload: parsed.data,
+  });
+  if (error) {
+    console.error("Admin question save failed:", error.message);
+    return NextResponse.json(
+      { error: "Savol saqlanmadi. Baza bilan aloqani tekshiring va qayta urinib ko'ring." },
+      { status: 503 },
+    );
   }
 
-  const matchingTopic = existing?.find((row) => normalizeTopic(row.mavzu) === normalizeTopic(mavzu));
-  const savedQuestion = {
-    fan,
-    mavzu: matchingTopic?.mavzu ?? mavzu,
-    savol,
-    variantlar,
-    javob,
-    izoh: typeof body.izoh === "string" ? body.izoh.trim() : "",
-    sinf,
-  };
-
-  const { data, error } = await supabaseAdmin.from("questions").insert([savedQuestion]).select().single();
-  if (error) return NextResponse.json({ error: `Savol saqlanmadi: ${error.message}` }, { status: 500 });
-  return NextResponse.json({ success: true, question: data, topicCreated: !matchingTopic });
+  revalidatePath("/");
+  revalidatePath("/[fan]", "page");
+  revalidatePath("/[fan]/[mavzu]", "page");
+  return NextResponse.json({ success: true, question: data });
 }
 
-// PUT — savolni yangilash
+// PUT РІР‚вЂќ savolni yangilash
 export async function PUT(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
-  const { id, isLocal, ...rest } = await req.json();
+  if (!isAdminAuthenticated(req)) return unauthorized();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Savol ma'lumotlari noto'g'ri." }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || !("id" in body)) {
+    return NextResponse.json({ error: "Savol identifikatori topilmadi." }, { status: 400 });
+  }
+  const { id } = body as { id: unknown };
+  const parsed = AdminQuestionSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Savol ma'lumotlarini tekshiring.", issues: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+  const { idempotencyKey, ...question } = parsed.data;
+  void idempotencyKey;
 
   if (String(id).startsWith("local-")) {
-    // Agar lokal savolni tahrirlayotgan bo'lsa, yangi qilib Supabase'ga kiritamiz
-    const { error } = await supabaseAdmin.from("questions").insert([rest]);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ success: true });
+    const { data, error } = await supabaseAdmin.rpc("save_admin_question", {
+      p_payload: parsed.data,
+    });
+    if (error) {
+      console.error("Admin local question migration failed:", error.message);
+      return NextResponse.json({ error: "Savol saqlanmadi." }, { status: 503 });
+    }
+    revalidatePath("/");
+    return NextResponse.json({ success: true, question: data });
   }
 
-  const { error } = await supabaseAdmin.from("questions").update(rest).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
+  const { data, error } = await supabaseAdmin
+    .from("questions")
+    .update({ ...question, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select()
+    .single();
+  if (error) {
+    console.error("Admin question update failed:", error.message);
+    return NextResponse.json({ error: "Savol yangilanmadi." }, { status: 503 });
+  }
+  revalidatePath("/");
+  revalidatePath("/[fan]", "page");
+  revalidatePath("/[fan]/[mavzu]", "page");
+  return NextResponse.json({ success: true, question: data });
 }
 
-// DELETE — savolni o'chirish
+// DELETE РІР‚вЂќ savolni o'chirish
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorized(req)) return unauthorized();
-  const { id } = await req.json();
+  if (!isAdminAuthenticated(req)) return unauthorized();
+  const body: unknown = await req.json().catch(() => null);
+  const id = body && typeof body === "object" && "id" in body
+    ? (body as { id: unknown }).id
+    : undefined;
+  if (typeof id !== "string" || !id) {
+    return NextResponse.json({ error: "Savol identifikatori topilmadi." }, { status: 400 });
+  }
 
   if (String(id).startsWith("local-")) {
     return NextResponse.json({ success: true });
   }
 
-  const { error } = await supabaseAdmin.from("questions").delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const { error } = await supabaseAdmin
+    .from("questions")
+    .update({ deleted_at: new Date().toISOString(), status: "draft" })
+    .eq("id", id);
+  if (error) {
+    console.error("Admin question delete failed:", error.message);
+    return NextResponse.json({ error: "Savol o'chirilmadi." }, { status: 503 });
+  }
+  const { error: auditError } = await supabaseAdmin.from("admin_question_audit").insert({
+    question_id: id,
+    action: "deleted",
+    actor: "admin",
+  });
+  if (auditError) console.error("Admin question delete audit failed:", auditError.message);
+  revalidatePath("/");
   return NextResponse.json({ success: true });
 }

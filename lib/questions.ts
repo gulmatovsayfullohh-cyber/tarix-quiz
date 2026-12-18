@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/client";
 import { Question } from "@/types";
 import { LOCAL_QUESTIONS } from "./questionsLocal";
 
-export const LOCAL_QUESTION_OVERRIDES_KEY = "visola_local_question_overrides";
+export const LOCAL_QUESTION_OVERRIDES_KEY = "top_history_question_overrides";
 
 export function readLocalQuestionOverrides(): Question[] {
   if (typeof window === "undefined") return [];
@@ -49,10 +49,12 @@ export async function fetchQuestions(): Promise<Question[]> {
     const { data, error } = await supabase
       .from("questions")
       .select("*")
+      .eq("status", "published")
+      .is("deleted_at", null)
       .order("fan", { ascending: true });
 
     if (error || !data || data.length === 0) {
-      console.warn("Supabase bo'sh yoki xato — lokal savollar ishlatilmoqda.");
+      console.warn("Supabase bo'sh yoki xato вЂ” lokal savollar ishlatilmoqda.");
       return mergeLocalQuestionOverrides(localQuestionsWithIds());
     }
     return mergeLocalQuestionOverrides(data as Question[]);

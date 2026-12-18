@@ -1,9 +1,9 @@
 import { Question } from "@/types";
 
-// Lokal fallback savollar — Supabase bo'sh yoki ulana olmasa ishlatiladi
+// Lokal fallback savollar вЂ” Supabase bo'sh yoki ulana olmasa ishlatiladi
 export const LOCAL_QUESTIONS: Question[] = [
   // ============================================================
-  // O'ZBEKISTON TARIXI — 8-sinf
+  // O'ZBEKISTON TARIXI вЂ” 8-sinf
   // ============================================================
   {
     fan: "O'zbekiston tarixi",
@@ -124,16 +124,16 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "O'zbekiston tarixi",
-    mavzu: "Mirzo Ulug'bek — olim va hukmdor",
+    mavzu: "Mirzo Ulug'bek вЂ” olim va hukmdor",
     savol: "Mirzo Ulug'bek kimning nabirasi?",
     variantlar: ["Boburning", "Shayboniyxonning", "Amir Temurning", "Husayn Boyqaroning"],
     javob: 2,
-    izoh: "Mirzo Ulug'bek — Amir Temurning nabirasi, Shohruxning o'g'li.",
+    izoh: "Mirzo Ulug'bek вЂ” Amir Temurning nabirasi, Shohruxning o'g'li.",
     sinf: 8,
   },
   {
     fan: "O'zbekiston tarixi",
-    mavzu: "Mirzo Ulug'bek — olim va hukmdor",
+    mavzu: "Mirzo Ulug'bek вЂ” olim va hukmdor",
     savol: "Mirzo Ulug'bek rasadxonasi qaysi shahrda qurilgan?",
     variantlar: ["Buxoro", "Hirot", "Samarqand", "Shahrisabz"],
     javob: 2,
@@ -142,15 +142,15 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "O'zbekiston tarixi",
-    mavzu: "Mirzo Ulug'bek — olim va hukmdor",
+    mavzu: "Mirzo Ulug'bek вЂ” olim va hukmdor",
     savol: "Mirzo Ulug'bekning mashhur astronomik asari qanday nomlanadi?",
     variantlar: ["Ziji Ko'ragoniy", "Kitob ul-Idrisi", "Al-Qonun", "Avesto"],
     javob: 0,
-    izoh: "\"Ziji Ko'ragoniy\" — Ulug'bekning asosiy astronomik asari, unda 1018 yulduz koordinatalari keltirilgan.",
+    izoh: "\"Ziji Ko'ragoniy\" вЂ” Ulug'bekning asosiy astronomik asari, unda 1018 yulduz koordinatalari keltirilgan.",
     sinf: 8,
   },
   // ============================================================
-  // JAHON TARIXI — 8-sinf
+  // JAHON TARIXI вЂ” 8-sinf
   // ============================================================
   {
     fan: "Jahon tarixi",
@@ -176,7 +176,7 @@ export const LOCAL_QUESTIONS: Question[] = [
     savol: "Fransuz inqilobi qaysi shior ostida amalga oshdi?",
     variantlar: ["Erkinlik, Tenglik, Birodarlik", "Xudo, Qirol, Vatan", "Tinchlik, Mehnat, Baxt", "Adolat, Qonun, Tartib"],
     javob: 0,
-    izoh: "\"Erkinlik, Tenglik, Birodarlik\" — Fransuz inqilobining asosiy shiori.",
+    izoh: "\"Erkinlik, Tenglik, Birodarlik\" вЂ” Fransuz inqilobining asosiy shiori.",
     sinf: 8,
   },
   {
@@ -190,7 +190,7 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Birinchi jahon urushi (1914–1918)",
+    mavzu: "Birinchi jahon urushi (1914вЂ“1918)",
     savol: "Birinchi jahon urushi qaysi yilda boshlangan?",
     variantlar: ["1904", "1914", "1918", "1939"],
     javob: 1,
@@ -199,7 +199,7 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Birinchi jahon urushi (1914–1918)",
+    mavzu: "Birinchi jahon urushi (1914вЂ“1918)",
     savol: "Birinchi jahon urushi qaysi yilda tugagan?",
     variantlar: ["1916", "1917", "1918", "1920"],
     javob: 2,
@@ -208,7 +208,7 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Birinchi jahon urushi (1914–1918)",
+    mavzu: "Birinchi jahon urushi (1914вЂ“1918)",
     savol: "Birinchi jahon urushining boshlanishiga sabab bo'lgan voqea qaysi?",
     variantlar: ["Fransiya-Germaniya mojarosi", "Avstriya-Vengriya Serbiyaga urush e'lon qilishi", "Arxiduk Frans Ferdinandning o'ldirilishi", "Rossiyaning Turkiyaga hujumi"],
     javob: 2,
@@ -217,16 +217,16 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Birinchi jahon urushi (1914–1918)",
+    mavzu: "Birinchi jahon urushi (1914вЂ“1918)",
     savol: "Birinchi jahon urushida Antanta blokiga qaysi davlatlar kirgan?",
     variantlar: ["Germaniya, Avstriya-Vengriya, Italiya", "Fransiya, Buyuk Britaniya, Rossiya", "Turkiya, Bolgariya, Avstriya", "AQSH, Yaponiya, Germaniya"],
     javob: 1,
-    izoh: "Antanta — Fransiya, Buyuk Britaniya va Rossiya ittifoqi.",
+    izoh: "Antanta вЂ” Fransiya, Buyuk Britaniya va Rossiya ittifoqi.",
     sinf: 8,
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Ikkinchi jahon urushi (1939–1945)",
+    mavzu: "Ikkinchi jahon urushi (1939вЂ“1945)",
     savol: "Ikkinchi jahon urushi qaysi yilda boshlangan?",
     variantlar: ["1933", "1937", "1939", "1941"],
     javob: 2,
@@ -235,7 +235,7 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Ikkinchi jahon urushi (1939–1945)",
+    mavzu: "Ikkinchi jahon urushi (1939вЂ“1945)",
     savol: "Ikkinchi jahon urushi qachon tugagan?",
     variantlar: ["1944", "1945", "1946", "1947"],
     javob: 1,
@@ -244,7 +244,7 @@ export const LOCAL_QUESTIONS: Question[] = [
   },
   {
     fan: "Jahon tarixi",
-    mavzu: "Ikkinchi jahon urushi (1939–1945)",
+    mavzu: "Ikkinchi jahon urushi (1939вЂ“1945)",
     savol: "AQSH Ikkinchi jahon urushiga qaysi voqeadan so'ng kirdi?",
     variantlar: ["Fransiyaning bosib olinishi", "Pearl-Harbor hujumi", "Britaniya jangi", "Stalingrad jangi"],
     javob: 1,

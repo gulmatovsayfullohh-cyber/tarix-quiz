@@ -16,8 +16,8 @@ interface QuizStore extends QuizState {
   startQuiz: (questions: Question[], count: number) => void;
   answer: (index: number) => { correct: boolean; correctIndex: number };
   nextQuestion: () => void;
-  finishQuiz: () => void;
-  updateTimer: () => void;
+  finishQuiz: (maxElapsedSeconds?: number) => void;
+  updateTimer: (maxElapsedSeconds: number) => number;
   reset: () => void;
 }
 
@@ -64,18 +64,23 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
     });
   },
 
-  updateTimer: () => {
+  updateTimer: (maxElapsedSeconds) => {
     const { startTime, endTime } = get();
-    if (!startTime || endTime) return;
+    if (!startTime || endTime) return 0;
     const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    set({ elapsedSeconds: elapsed });
+    const boundedElapsed = Math.min(elapsed, maxElapsedSeconds);
+    set({ elapsedSeconds: boundedElapsed });
+    return boundedElapsed;
   },
 
-  finishQuiz: () => {
+  finishQuiz: (maxElapsedSeconds) => {
     const { startTime } = get();
     const now = Date.now();
     const elapsed = startTime ? Math.floor((now - startTime) / 1000) : 0;
-    set({ endTime: now, elapsedSeconds: elapsed });
+    const boundedElapsed = maxElapsedSeconds === undefined
+      ? elapsed
+      : Math.min(elapsed, maxElapsedSeconds);
+    set({ endTime: now, elapsedSeconds: boundedElapsed });
   },
 
   answer: (chosenIndex) => {
