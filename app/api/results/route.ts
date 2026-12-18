@@ -1,53 +1,49 @@
-import { supabaseAdmin } from "@/utils/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { z } from "zod";
+import { supabaseAdmin } from "@/utils/supabase/admin";
+import { isAdminServer } from "@/lib/auth";
+import { isDatabaseConfigured } from "@/lib/db";
 
-// GET РІР‚вЂќ statistikalar
+const ResultSchema = z.object({
+  fan: z.string().min(1).max(120),
+  mavzu: z.string().min(1).max(200),
+  grade: z.number().int().min(5).max(11).optional().default(8),
+  score: z.number().int().min(0).max(500),
+  total: z.number().int().min(1).max(500),
+  time_spent: z.number().int().min(0).max(86400).optional().default(0),
+  mode: z.string().max(40).optional().default("solo"),
+});
+
 export async function GET(req: NextRequest) {
-  if (!isAdminAuthenticated(req)) return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 401 });
+  if (!(await isAdminServer(req))) {
+    return NextResponse.json({ error: "Access denied" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json([]);
+  }
   const { data, error } = await supabaseAdmin
     .from("results")
     .select("*")
-    .order("taken_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    .order("taken_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
   return NextResponse.json(data);
 }
 
-// POST РІР‚вЂќ natija saqlash (anonim)
 export async function POST(req: NextRequest) {
-  const body: unknown = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  const parsed = ResultSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid result payload" }, { status: 400 });
   }
-  const result = body as {
-    fan?: unknown;
-    mavzu?: unknown;
-    score?: unknown;
-    total?: unknown;
-    time_spent?: unknown;
-  };
-  const { fan, mavzu, score, total, time_spent } = result;
-  if (
-    typeof fan !== "string" ||
-    !fan ||
-    typeof mavzu !== "string" ||
-    !mavzu ||
-    typeof score !== "number" ||
-    !Number.isInteger(score) ||
-    typeof total !== "number" ||
-    !Number.isInteger(total) ||
-    total < 1 ||
-    score < 0 ||
-    score > total ||
-    typeof time_spent !== "number" ||
-    !Number.isFinite(time_spent) ||
-    time_spent < 0
-  ) {
-    return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ success: true, stored: false });
   }
-  const { error } = await supabaseAdmin
-    .from("results")
-    .insert([{ fan, mavzu, score, total, time_spent }]);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
+  const { error } = await supabaseAdmin.from("results").insert([parsed.data]);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ success: true, stored: true });
 }

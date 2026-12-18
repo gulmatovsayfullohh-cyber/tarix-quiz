@@ -1,36 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Russo_One } from "next/font/google";
+import "@fontsource-variable/nunito";
 import "./globals.css";
-
-const nunito = Nunito({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-body",
-});
-
-const russo = Russo_One({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: "400",
-  variable: "--font-display",
-});
+import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "top-history.vercel.app"}`,
-  ),
-  title: "Top History вЂ” Interaktiv tarix testlari",
+  metadataBase: new URL("https://visola-psi.vercel.app"),
+  title: "Top History — Level Up Your History",
   description:
-    "Top History вЂ” 8-sinf o'quvchilari uchun O'zbekiston va jahon tarixidan interaktiv test platformasi.",
-  keywords: ["Top History", "tarix", "quiz", "test", "8-sinf", "O'zbekiston tarixi"],
+    "Top History: Interactive history quiz and classroom league platform for school students (Grades 5-11).",
+  keywords: ["Top History", "history quiz", "tarix", "test", "league", "Uzbekistan"],
   openGraph: {
-    title: "Top History",
-    description: "8-sinf uchun interaktiv tarix test platformasi.",
+    title: "Top History — Level Up Your History",
+    description: "Interactive history quiz and classroom league platform for school students.",
+    images: [{ url: "/logo.png", width: 332, height: 534, alt: "Top History logo" }],
     type: "website",
-    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "Top History" }],
   },
   icons: {
-    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
-    apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png" }],
+    icon: "/logo.png",
+    apple: "/logo.png",
   },
 };
 
@@ -38,7 +25,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FAF8FF",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0D10" },
+  ],
 };
 
 export default function RootLayout({
@@ -47,11 +37,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uz" suppressHydrationWarning>
-      <head>
-        <meta name="color-scheme" content="light" />
-      </head>
-      <body className={`${nunito.variable} ${russo.variable} antialiased`}>
+    <html lang="en">
+      <body className="antialiased">
+        <PwaRegister />
         {children}
       </body>
     </html>

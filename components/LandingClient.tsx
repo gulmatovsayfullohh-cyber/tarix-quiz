@@ -1,0 +1,174 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Trophy, Zap, Gamepad2 } from "lucide-react";
+import { useSettingsStore } from "@/lib/settings-store";
+import { getDict } from "@/lib/i18n";
+import {
+  EarnPhoneSvg,
+  HeroMockupLeftSvg,
+  HeroMockupRightSvg,
+  LeaguesIllustrationSvg,
+  SoloQuizPhoneSvg,
+} from "./Illustrations";
+import ContinueModal from "./ContinueModal";
+
+export default function LandingClient() {
+  const { lang } = useSettingsStore();
+  const dict = getDict(lang);
+  const [continueOpen, setContinueOpen] = useState(false);
+
+  return (
+    <>
+      {/* 1. HERO (Gimkit-inspired centered card + tilted mockups) */}
+      <section className="section-space border-b-[3px] border-(--border) bg-(--bg)">
+        <div className="site-container">
+          <div className="relative mx-auto flex max-w-5xl items-center justify-center">
+            {/* Left Tilted Mockup */}
+            <div className="hidden lg:block -mr-8 z-0 select-none">
+              <HeroMockupLeftSvg />
+            </div>
+
+            {/* Center Hero Card */}
+            <div className="brutal-card relative z-10 w-full max-w-xl p-8 sm:p-12 text-center animate-fade-in">
+              <h1 className="text-[clamp(2.5rem,6vw,4rem)] font-black tracking-tight text-(--text)">
+                {dict.hero.headline}
+              </h1>
+
+              <p className="mt-5 text-base sm:text-lg font-extrabold text-(--text)">
+                {dict.hero.greeting}
+              </p>
+
+              <p className="mt-3 text-sm sm:text-base leading-relaxed text-(--text-muted)">
+                {dict.hero.body}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setContinueOpen(true)}
+                  className="btn-primary px-8 text-base"
+                >
+                  <span>{dict.hero.continueBtn}</span>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Tilted Mockup */}
+            <div className="hidden lg:block -ml-8 z-0 select-none">
+              <HeroMockupRightSvg />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. SOLO QUIZ SECTION (id="quiz") */}
+      <section
+        id="quiz"
+        className="section-space border-b-[3px] border-(--border) bg-(--bg-muted) scroll-mt-20"
+      >
+        <div className="site-container grid items-center gap-10 md:grid-cols-2">
+          <div className="space-y-4 text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111]">
+              <Gamepad2 size={14} />
+              {dict.nav.quiz}
+            </span>
+            <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-(--text)">
+              {dict.sections.soloTitle}
+            </h2>
+            <p className="text-base sm:text-lg text-(--text-muted) max-w-md mx-auto md:mx-0">
+              {dict.sections.soloDesc}
+            </p>
+            <div className="pt-2">
+              <Link href="/grades" className="btn-primary">
+                <span>{dict.sections.soloBtn}</span>
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <SoloQuizPhoneSvg />
+          </div>
+        </div>
+      </section>
+
+      {/* 3. LEAGUES SECTION (id="league") */}
+      <section
+        id="league"
+        className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
+      >
+        <div className="site-container grid items-center gap-10 md:grid-cols-2">
+          <div className="order-2 md:order-1">
+            <LeaguesIllustrationSvg />
+          </div>
+
+          <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--bg-muted) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-(--text)">
+              <Trophy size={14} className="text-(--accent)" />
+              {dict.nav.league}
+            </span>
+            <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-(--text)">
+              {dict.sections.leagueTitle}
+            </h2>
+            <p className="text-base sm:text-lg text-(--text-muted) max-w-md mx-auto md:mx-0">
+              {dict.sections.leagueDesc}
+            </p>
+            <div className="pt-2">
+              <Link href="/league" className="btn-primary">
+                <span>{dict.sections.leagueBtn}</span>
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. EARN SECTION */}
+      <section className="section-space border-b-[3px] border-(--border) bg-(--bg-muted)">
+        <div className="site-container grid items-center gap-10 md:grid-cols-2">
+          <div className="space-y-4 text-center md:text-left">
+            <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-(--text)">
+              {dict.sections.earnTitle}
+            </h2>
+            <p className="text-base sm:text-lg text-(--text-muted) max-w-md mx-auto md:mx-0">
+              {dict.sections.earnDesc}
+            </p>
+          </div>
+
+          <div>
+            <EarnPhoneSvg />
+          </div>
+        </div>
+      </section>
+
+      {/* 5. FLAME ORANGE CTA SECTION (restyled old yellow section) */}
+      <section className="flame-cta section-space text-center">
+        <div className="site-container">
+          <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-[#111111]">
+            {dict.sections.ctaTitle}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[56ch] text-base sm:text-lg font-bold text-[#111111]">
+            {dict.sections.ctaDesc}
+          </p>
+          <div className="mt-7">
+            <Link
+              href="/grades"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-[#111111] bg-white px-8 text-base font-black text-[#111111] shadow-[5px_5px_0_#111111] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+            >
+              <Zap size={18} />
+              <span>{dict.sections.ctaBtn}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <ContinueModal
+        open={continueOpen}
+        onClose={() => setContinueOpen(false)}
+      />
+    </>
+  );
+}
