@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { isAdminServer } from "@/lib/auth";
 import { getTopicsFromDb, isDatabaseConfigured } from "@/lib/db";
+import { getMissingSupabaseEnv } from "@/lib/supabase-config";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export async function GET(req: NextRequest) {
   const topics = await getTopicsFromDb();
   return NextResponse.json({
     dbConfigured: isDatabaseConfigured(),
+    missingEnv: getMissingSupabaseEnv(),
     topics,
   });
 }
@@ -47,7 +49,10 @@ export async function POST(req: NextRequest) {
   }
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { error: "Database is not configured." },
+      {
+        error: `Database is not configured. Missing: ${getMissingSupabaseEnv().join(", ")}.`,
+        missingEnv: getMissingSupabaseEnv(),
+      },
       { status: 503 }
     );
   }
@@ -83,7 +88,10 @@ export async function DELETE(req: NextRequest) {
   }
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { error: "Database is not configured." },
+      {
+        error: `Database is not configured. Missing: ${getMissingSupabaseEnv().join(", ")}.`,
+        missingEnv: getMissingSupabaseEnv(),
+      },
       { status: 503 }
     );
   }

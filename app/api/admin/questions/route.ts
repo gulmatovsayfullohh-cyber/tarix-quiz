@@ -3,8 +3,8 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { isAdminServer } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
+import { getMissingSupabaseEnv } from "@/lib/supabase-config";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -34,16 +34,10 @@ export async function GET(req: NextRequest) {
   }
 
   if (!isDatabaseConfigured()) {
-    const fallback = LOCAL_QUESTIONS.map((q, idx) => ({
-      ...q,
-      id: `local-${idx}`,
-      sinf: q.sinf || 8,
-      lang: "uz",
-      isLocal: true,
-    }));
     return NextResponse.json({
       dbConfigured: false,
-      questions: fallback,
+      missingEnv: getMissingSupabaseEnv(),
+      questions: [],
     });
   }
 
@@ -59,6 +53,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     dbConfigured: true,
+    missingEnv: [],
     questions: data || [],
   });
 }
@@ -74,8 +69,8 @@ export async function POST(req: NextRequest) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       {
-        error:
-          "Database is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+        error: `Database is not configured. Missing: ${getMissingSupabaseEnv().join(", ")}.`,
+        missingEnv: getMissingSupabaseEnv(),
       },
       { status: 503 }
     );

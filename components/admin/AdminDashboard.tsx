@@ -46,6 +46,7 @@ export default function AdminDashboard() {
 
   const [tab, setTab] = useState<"questions" | "topics">("questions");
   const [dbConfigured, setDbConfigured] = useState(true);
+  const [missingEnv, setMissingEnv] = useState<string[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +87,7 @@ export default function AdminDashboard() {
       const qData = await qRes.json();
       const tData = await tRes.json();
       setDbConfigured(Boolean(qData.dbConfigured));
+      setMissingEnv(Array.isArray(qData.missingEnv) ? qData.missingEnv : []);
       setQuestions(Array.isArray(qData.questions) ? qData.questions : []);
       setTopics(Array.isArray(tData.topics) ? tData.topics : []);
     } catch {
@@ -291,7 +293,14 @@ export default function AdminDashboard() {
       {!dbConfigured && (
         <div className="rounded-2xl border-[3px] border-(--border) bg-(--accent) p-4 text-xs sm:text-sm font-black text-white flex items-center gap-3">
           <AlertTriangle size={20} className="shrink-0" />
-          <span>{t.dbNotConfigured}</span>
+          <div>
+            <p>{t.dbNotConfigured}</p>
+            {missingEnv.length > 0 && (
+              <p className="mt-1 break-words font-bold">
+                {missingEnv.join(", ")}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -357,7 +366,7 @@ export default function AdminDashboard() {
               }
               className="modern-input sm:w-40"
             >
-              <option value="ALL">All Grades</option>
+              <option value="ALL">{t.allGrades}</option>
               {GRADES.map((g) => (
                 <option key={g} value={g}>
                   {g} {dict.quizFlow.gradeLabel}

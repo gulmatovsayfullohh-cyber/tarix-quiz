@@ -202,7 +202,8 @@ export const en = {
     addQuestion: "Add Question",
     editQuestion: "Edit Question",
     addTopic: "Add / Edit Topic Links",
-    syncLocal: "Import Default Questions to DB",
+    syncLocal: "Import base questions",
+    allGrades: "All Grades",
     searchPlaceholder: "Search question or topic...",
     save: "Save",
     cancel: "Cancel",
@@ -216,7 +217,7 @@ export const en = {
     optionsLabel: "Options (A, B, C, D)",
     correctOption: "Correct answer",
     explanation: "Explanation (optional)",
-    dbNotConfigured: "Database is not configured on the server yet. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to save shared changes.",
+    dbNotConfigured: "Database is not configured. Missing environment variables:",
   },
   errors: {
     notFoundTitle: "Page not found",

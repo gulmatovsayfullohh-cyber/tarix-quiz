@@ -1,3 +1,4 @@
+import "server-only";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 

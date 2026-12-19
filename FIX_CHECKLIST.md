@@ -3,8 +3,8 @@
 Status rule: leave an item unchecked until its stated behavior has direct verification. Record the command, route, screenshot, or external evidence beside the item. Screenshots for visual routes must include 1920x1080, 1366x768, and 390x844.
 
 ## 1. Database connection
-- [ ] Keep `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`; prove the service-role key is server-only and never serialized to the browser. Proof: pending.
-- [ ] Update `.env.example` and README with exact Vercel steps: set variables, redeploy, run migrations, press “import base questions”. Proof: pending.
+- [x] Keep `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`; prove the service-role key is server-only and never serialized to the browser. Proof: `server-only` guard; 4 Supabase config unit tests; checked `.next/static` without finding the key name or configured value.
+- [x] Update `.env.example` and README with exact Vercel steps: set variables, redeploy, run migrations, press “import base questions”. Proof: reviewed `.env.example` and README migration/import instructions.
 - [ ] Admin connection banner identifies the missing variable(s) without displaying any variable value. Proof: pending.
 - [ ] Verify a question created on device A appears on device B within seconds. Proof: requires configured production DB and two devices; pending.
 - [ ] Verify quiz, league, and topic pages read database records, not local fallback records. Proof: pending.

@@ -1,17 +1,11 @@
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 import { isSameText, normalizeKey } from "@/lib/curriculum";
+import { getMissingSupabaseEnv } from "@/lib/supabase-config";
 import type { PublicQuestion, Question, Topic } from "@/types";
 
 export function isDatabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  return Boolean(
-    url &&
-      key &&
-      !url.includes("placeholder") &&
-      !key.includes("placeholder")
-  );
+  return getMissingSupabaseEnv().length === 0;
 }
 
 function localQuestionsWithIds(): Question[] {
@@ -38,13 +32,18 @@ export async function getTopicsFromDb(filters?: {
 
       if (filters?.grade) topicQuery = topicQuery.eq("grade", filters.grade);
 
-      const [{ data: topicsData, error: topicsError }, { data: qData }] =
+      const [
+        { data: topicsData, error: topicsError },
+        { data: qData, error: questionsError },
+      ] =
         await Promise.all([
           topicQuery,
           supabaseAdmin.from("questions").select("sinf, fan, mavzu"),
         ]);
 
-      if (!topicsError && Array.isArray(topicsData)) {
+      if (topicsError) throw topicsError;
+      if (questionsError) throw questionsError;
+      if (Array.isArray(topicsData) && Array.isArray(qData)) {
         const countMap = new Map<string, number>();
         if (Array.isArray(qData)) {
           for (const row of qData) {
@@ -92,14 +91,17 @@ export async function getTopicsFromDb(filters?: {
           }
         }
 
-        if (result.length > 0) return result;
+        return result;
       }
+      return [];
     } catch (err) {
       console.warn("Supabase getTopicsFromDb fallback:", err);
     }
+  } else {
+    return [];
   }
 
-  // Fallback to static local questions when DB is empty/unconfigured
+  // Use local data only when a configured database query fails.
   const local = localQuestionsWithIds();
   const map = new Map<string, Topic>();
   for (const q of local) {
@@ -141,32 +143,31 @@ export async function getPublicQuestionsByTopic(params: {
         .eq("status", "published")
         .is("deleted_at", null);
 
-      if (!error && Array.isArray(data) && data.length > 0) {
-        const matched = data.filter(
-          (q) =>
-            isSameText(q.fan, params.subject) &&
-            isSameText(q.mavzu, params.topic)
-        );
-        const start = (page - 1) * limit;
-        const paged = matched.slice(start, start + limit).map((q) => ({
-          id: String(q.id),
-          fan: q.fan,
-          mavzu: q.mavzu,
-          savol: q.savol,
-          variantlar: q.variantlar,
-          sinf: q.sinf || params.grade,
-          lang: q.lang || "uz",
-        }));
-        if (matched.length > 0) {
-          return { questions: paged, total: matched.length };
-        }
-      }
+      if (error) throw error;
+      const matched = (data || []).filter(
+        (q) =>
+          isSameText(q.fan, params.subject) &&
+          isSameText(q.mavzu, params.topic)
+      );
+      const start = (page - 1) * limit;
+      const paged = matched.slice(start, start + limit).map((q) => ({
+        id: String(q.id),
+        fan: q.fan,
+        mavzu: q.mavzu,
+        savol: q.savol,
+        variantlar: q.variantlar,
+        sinf: q.sinf || params.grade,
+        lang: q.lang || "uz",
+      }));
+      return { questions: paged, total: matched.length };
     } catch (err) {
       console.warn("Supabase getPublicQuestionsByTopic fallback:", err);
     }
+  } else {
+    return { questions: [], total: 0 };
   }
 
-  // Fallback to local questions
+  // Use local data only when a configured database query fails.
   const matched = localQuestionsWithIds().filter(
     (q) =>
       (q.sinf || 8) === params.grade &&

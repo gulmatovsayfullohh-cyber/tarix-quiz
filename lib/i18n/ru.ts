@@ -202,7 +202,8 @@ export const ru = {
     addQuestion: "Добавить вопрос",
     editQuestion: "Редактировать вопрос",
     addTopic: "Добавить / изменить ссылки темы",
-    syncLocal: "Импортировать базовые вопросы в БД",
+    syncLocal: "Импортировать базовые вопросы",
+    allGrades: "Все классы",
     searchPlaceholder: "Поиск вопроса или темы...",
     save: "Сохранить",
     cancel: "Отмена",
@@ -216,7 +217,7 @@ export const ru = {
     optionsLabel: "Варианты (A, B, C, D)",
     correctOption: "Правильный ответ",
     explanation: "Пояснение (необязательно)",
-    dbNotConfigured: "База данных ещё не настроена на сервере. Укажите NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY.",
+    dbNotConfigured: "База данных не настроена. Отсутствуют переменные окружения:",
   },
   errors: {
     notFoundTitle: "Страница не найдена",

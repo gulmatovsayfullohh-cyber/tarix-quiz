@@ -4,40 +4,37 @@
 
 ## Environment Variables
 
-Create `.env.local` locally and configure these in **Vercel → Project Settings → Environment Variables**:
+Copy `.env.example` to `.env.local` for local development. For deployment, open **Vercel → Project Settings → Environment Variables** and add these exact Supabase variables for every environment (Production, Preview, and Development as needed):
 
 ```env
-# Server-side Admin Token (NEVER prefix with NEXT_PUBLIC_)
-ADMIN_TOKEN=your_secure_admin_token
-
-# Cookie signing secret for Telegram/Guest user sessions (optional; falls back to ADMIN_TOKEN)
-SESSION_SECRET=your_random_session_secret
-
-# Supabase Postgres (Required for shared questions, topics, links, users, and results)
+# Supabase → Project Settings → API
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
-# Telegram Bot Username (without @) for registration deep links
+# Supabase service-role/secret key. Server only; never use NEXT_PUBLIC_.
+SUPABASE_SERVICE_ROLE_KEY=your_server_only_service_role_key
+
+# Server-side Admin Token (never prefix with NEXT_PUBLIC_)
+ADMIN_TOKEN=your_secure_admin_token
+
+# Optional Telegram/social settings
+SESSION_SECRET=your_random_session_secret
 NEXT_PUBLIC_BOT_USERNAME=your_top_history_bot
-
-# Social Links (optional)
 NEXT_PUBLIC_TELEGRAM_URL=https://t.me/your_channel
 NEXT_PUBLIC_INSTAGRAM_URL=https://instagram.com/your_page
 NEXT_PUBLIC_YOUTUBE_URL=https://youtube.com/@your_channel
 ```
 
-## Database Setup & One-Time Migration
+The service-role key bypasses Row Level Security and must remain server-only. Do not put it in client code, `NEXT_PUBLIC_*`, or browser storage.
 
-1. Open your Supabase project → **SQL Editor** and run `supabase_schema.sql` to create `topics`, `questions`, `users`, `results`, and `league_matches` tables + RLS policies.
-2. Ensure `.env.local` has your real `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
-3. Run the one-time migration script to import all default questions and topics into Supabase:
+## Database Setup and Import
 
-```bash
-npm run migrate
-```
+1. In Supabase, open **SQL Editor** and run the files in `supabase/migrations` in filename order.
+2. In Vercel, add all three Supabase variables above. Select the environments where the site will run and save.
+3. Redeploy the project so the server and browser bundles receive the new environment settings.
+4. Open `/admin`, sign in, and press **Import base questions** once. The import is safe to repeat and skips existing questions.
 
-(Alternatively, sign into `/admin` and click **"Import Default Questions to DB"**.)
+The admin banner names missing environment variables but never prints their values. If the variables are set but Supabase is unavailable, the UI reports the request failure rather than treating an empty database as a configured import.
 
 ## How to Add / Access Admin
 

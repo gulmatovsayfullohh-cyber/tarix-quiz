@@ -202,7 +202,8 @@ export const uz = {
     addQuestion: "Savol qo'shish",
     editQuestion: "Savolni tahrirlash",
     addTopic: "Mavzu havolalarini qo'shish / tahrirlash",
-    syncLocal: "Standart savollarni bazaga yuklash",
+    syncLocal: "Asosiy savollarni import qilish",
+    allGrades: "Barcha sinflar",
     searchPlaceholder: "Savol yoki mavzuni qidirish...",
     save: "Saqlash",
     cancel: "Bekor qilish",
@@ -216,7 +217,7 @@ export const uz = {
     optionsLabel: "Variantlar (A, B, C, D)",
     correctOption: "To'g'ri javob",
     explanation: "Izoh (ixtiyoriy)",
-    dbNotConfigured: "Serverda ma'lumotlar bazasi sozlanmagan. O'zgarishlarni saqlash uchun NEXT_PUBLIC_SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY ni kiriting.",
+    dbNotConfigured: "Ma'lumotlar bazasi sozlanmagan. Yetishmayotgan muhit o'zgaruvchilari:",
   },
   errors: {
     notFoundTitle: "Sahifa topilmadi",
