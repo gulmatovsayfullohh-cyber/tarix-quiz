@@ -9,7 +9,7 @@
   --line: #3B3154;
   --accent: var(--block-strong);
   --accent-light: var(--block);
-  --accent-dark: #7C3AED;
+  --accent-dark: var(--block-strong);
   --accent-fg: var(--bg);
   --bg-elevated: var(--rhombus);
   --bg-muted: var(--rhombus);
@@ -17,8 +17,8 @@
   --text-muted: var(--line);
   --border: var(--line);
   --shadow-color: var(--line);
-  --danger: #991B1B;
-  --success: #166534;
+  --danger: var(--line);
+  --success: var(--line);
   --brutal-shadow: 4px 4px 0 var(--shadow-color);
   --font-body: "Nunito Variable", Nunito, system-ui, sans-serif;
   color-scheme: light;
@@ -27,11 +27,12 @@
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+section[id] { scroll-margin-top: 88px; }
 body {
   margin: 0;
   overflow-x: clip;
   background-color: var(--bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 1l15 15-15 15L1 16z' fill='none' stroke='%23EDE9FE' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 1l23 23-23 23L1 24z' fill='none' stroke='%23EDE9FE' stroke-width='1.25'/%3E%3C/svg%3E");
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
@@ -72,7 +73,7 @@ h2 { line-height: 1.15; }
   min-height: 48px;
   border: 2px solid var(--line);
   border-radius: 14px;
-  background: #7C3AED;
+  background: var(--block-strong);
   color: var(--bg);
   box-shadow: 4px 4px 0 var(--line);
   display: inline-flex;
@@ -136,6 +137,41 @@ h2 { line-height: 1.15; }
 .answer-correct { background: var(--start) !important; border: 2px solid var(--line) !important; color: var(--line) !important; }
 .answer-wrong { background: #FECACA !important; border: 2px solid var(--line) !important; color: var(--line) !important; }
 .answer-muted { background: var(--rhombus); border: 2px solid var(--line); color: var(--line); }
+.quiz-opt-btn {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--block);
+  color: var(--line);
+  padding: 12px 14px;
+  text-align: left;
+  box-shadow: 4px 4px 0 var(--line);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+}
+.quiz-opt-btn:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+.quiz-opt-btn:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
+.quiz-opt-btn:focus-visible { outline: 3px solid var(--start); outline-offset: 3px; }
+.quiz-opt-btn:disabled { opacity: 1; }
+.quiz-letter {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--block-strong);
+  color: var(--bg);
+  font-weight: 900;
+}
+.quiz-opt-btn.answer-correct { background: var(--start) !important; }
+.quiz-opt-btn.answer-wrong { background: #FECACA !important; }
+.quiz-opt-btn.answer-muted { background: var(--rhombus) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

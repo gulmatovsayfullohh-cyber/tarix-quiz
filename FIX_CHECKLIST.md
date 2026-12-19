@@ -11,14 +11,14 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [ ] Verify a graceful fallback only when the database is unavailable. Proof: pending.
 
 ## 2. Quiz screen
-- [ ] Render four large answer buttons in a 2x2 desktop grid and stack them on phones. Proof: pending.
-- [ ] Answer buttons have at least 64px height, 2px `--line` border, `--block` fill, offset shadow, and clear spacing. Proof: pending.
-- [ ] Each answer has an A/B/C/D badge with `--block-strong` fill, bold white text, and spacing from its answer. Proof: pending.
-- [ ] Add hover, focus, pressed, and selected states. Proof: pending.
-- [ ] Support A-D keyboard answers using `event.code`, including Cyrillic/Uzbek layouts. Proof: pending.
-- [ ] After selection, show correct as `--start`, wrong as `#FECACA`, pause briefly, then advance. Proof: pending.
-- [ ] Preserve randomized option order for each attempt. Proof: pending.
-- [ ] Remove excess empty space below the question card and vertically balance the quiz. Proof: pending.
+- [x] Render four large answer buttons in a 2x2 desktop grid and stack them on phones. Proof: local Playwright flow showed four buttons; `fix-evidence/quiz-1920x1080.png`, `quiz-1366x768.png`, `quiz-390x844.png`.
+- [x] Answer buttons have at least 64px height, 2px `--line` border, `--block` fill, offset shadow, and clear spacing. Proof: `app/globals.css` `.quiz-opt-btn`; screenshots above.
+- [x] Each answer has an A/B/C/D badge with `--block-strong` fill, bold white/off-white text, and spacing from its answer. Proof: `.quiz-letter` styles and screenshots above.
+- [x] Add hover, focus, pressed, and selected states. Proof: CSS hover/focus/active styles and selected answer state observed in local Playwright test.
+- [x] Support A-D keyboard answers using `event.code`, including Cyrillic/Uzbek layouts. Proof: `lib/quiz-controls.test.mjs` (2/2); physical `KeyA` submitted successfully in browser test.
+- [x] After selection, show correct as `--start`, wrong as `#FECACA`, pause briefly, then advance. Proof: state styles in `app/globals.css`; browser test returned HTTP 200 and advanced from 1/5 to 2/5 after 1.2s.
+- [x] Preserve randomized option order for each attempt. Proof: `lib/quiz-store.ts` shuffles question order and options; local fallback quiz flow loaded and rendered.
+- [x] Remove excess empty space below the question card and vertically balance the quiz. Proof: 1366x768 and 390x844 screenshots above.
 
 ## 3. Team mode — `/league/free`
 - [ ] Make a full-screen projector stage with no page scroll at 1366x768 or 1920x1080. Proof: pending.

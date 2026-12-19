@@ -139,7 +139,7 @@ export default function LandingClient() {
           </div>
 
           <div>
-            <EarnPhoneSvg />
+            <EarnPhoneSvg pointsLabel={dict.sections.earnedPoints} />
           </div>
         </div>
       </section>

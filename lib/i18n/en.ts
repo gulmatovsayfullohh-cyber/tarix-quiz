@@ -38,6 +38,7 @@ export const en = {
     leagueBtn: "Open Leagues",
     earnTitle: "Earn",
     earnDesc: "Most of the games on our platform include an Earn system. Collect rewards for your progress and stay motivated to master history!",
+    earnedPoints: "+10 pts",
     ctaTitle: "Test your knowledge",
     ctaDesc: "Start a quiz, track your score, and review your mistakes.",
     ctaBtn: "Start Quiz",
@@ -81,6 +82,7 @@ export const en = {
     finish: "See results",
     selectAnswer: "Choose one of the options (A, B, C, D)",
     checking: "Checking...",
+    checkFailed: "Could not check this answer. Please try again.",
   },
   result: {
     title: "Quiz completed!",

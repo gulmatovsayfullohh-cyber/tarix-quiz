@@ -93,7 +93,7 @@ export function LeaguesIllustrationSvg() {
   );
 }
 
-export function EarnPhoneSvg() {
+export function EarnPhoneSvg({ pointsLabel }: { pointsLabel: string }) {
   return (
     <svg
       viewBox="0 0 240 340"
@@ -105,7 +105,7 @@ export function EarnPhoneSvg() {
       {/* Reward Banner */}
       <rect x="26" y="48" width="188" height="110" rx="18" fill="var(--block-strong)" stroke="var(--border)" strokeWidth="4" />
       <text x="120" y="114" textAnchor="middle" fontSize="42" fontWeight="900" fill="var(--bg)" fontFamily="sans-serif">
-        +10 pts
+        {pointsLabel}
       </text>
       {/* Reward rows */}
       <rect x="26" y="174" width="188" height="44" rx="12" fill="var(--line)" />

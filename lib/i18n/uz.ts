@@ -38,6 +38,7 @@ export const uz = {
     leagueBtn: "Ligalarni ochish",
     earnTitle: "Yutuqlar",
     earnDesc: "Platformadagi ko'plab o'yinlarda mukofot tizimi mavjud. Harakatingiz uchun ball to'plang va tarixni zavq bilan o'rganing!",
+    earnedPoints: "+10 ball",
     ctaTitle: "Bilimingizni sinab ko'ring",
     ctaDesc: "Testni boshlang, natijangizni ko'ring va xatolar ustida ishlang.",
     ctaBtn: "Testni boshlash",
@@ -81,6 +82,7 @@ export const uz = {
     finish: "Natijani ko'rish",
     selectAnswer: "Variantlardan birini tanlang (A, B, C, D)",
     checking: "Tekshirilmoqda...",
+    checkFailed: "Javobni tekshirib bo'lmadi. Qayta urinib ko'ring.",
   },
   result: {
     title: "Test yakunlandi!",

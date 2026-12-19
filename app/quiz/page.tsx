@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,6 +15,7 @@ import {
 import { useQuizStore } from "@/lib/quiz-store";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
+import { getQuizAnswerIndex } from "@/lib/quiz-controls";
 import Navbar from "@/components/Navbar";
 
 const ABCD = ["A", "B", "C", "D"];
@@ -49,32 +50,35 @@ export default function QuizPage() {
   const [chosenDisplayIdx, setChosenDisplayIdx] = useState<number | null>(null);
   const [correctDisplayIdx, setCorrectDisplayIdx] = useState<number | null>(null);
   const [explanation, setExplanation] = useState("");
-
-  useEffect(() => {
-    if (!fan || quiz.length === 0) {
-      router.push("/grades");
-    }
-  }, [fan, quiz.length, router]);
-
-  useEffect(() => {
-    if (!fan || quiz.length === 0) return;
-    const interval = setInterval(() => updateTimer(), 1000);
-    return () => clearInterval(interval);
-  }, [fan, quiz.length, updateTimer]);
-
-  if (!fan || quiz.length === 0) return null;
-
+  const [questionError, setQuestionError] = useState("");
+  const nextTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const q = quiz[index];
-  if (!q) return null;
   const total = quiz.length;
   const isLast = index === total - 1;
-  const progress = ((index + 1) / total) * 100;
+  const progress = total ? ((index + 1) / total) * 100 : 0;
 
-  const handleAnswer = async (displayIdx: number) => {
-    if (answered || checking) return;
+  const handleNext = useCallback(() => {
+    if (nextTimeoutRef.current) clearTimeout(nextTimeoutRef.current);
+    nextTimeoutRef.current = null;
+    if (isLast) {
+      finishQuiz();
+      router.push("/natija");
+    } else {
+      nextQuestion();
+      setAnswered(false);
+      setChosenDisplayIdx(null);
+      setCorrectDisplayIdx(null);
+      setExplanation("");
+      setQuestionError("");
+    }
+  }, [finishQuiz, isLast, nextQuestion, router]);
+
+  const handleAnswer = useCallback(async (displayIdx: number) => {
+    if (answered || checking || !q) return;
     const picked = q.shuffledOptions[displayIdx];
     if (!picked) return;
 
+    setQuestionError("");
     setChecking(true);
     try {
       const res = await fetch("/api/quiz/check", {
@@ -85,8 +89,11 @@ export default function QuizPage() {
           selectedOriginalIndex: picked.originalIndex,
         }),
       });
-      if (!res.ok) return;
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setQuestionError(dict.quiz.checkFailed);
+        return;
+      }
 
       const foundCorrectDisplayIdx = q.shuffledOptions.findIndex(
         (opt) => opt.originalIndex === data.correctOriginalIndex
@@ -103,30 +110,62 @@ export default function QuizPage() {
         correctText: data.correctText || "",
         explanation: data.explanation || "",
       });
+    } catch {
+      setQuestionError(dict.quiz.checkFailed);
     } finally {
       setChecking(false);
     }
-  };
+  }, [answered, checking, dict.quiz.checkFailed, q, recordAnswer]);
 
-  const handleNext = () => {
-    if (isLast) {
-      finishQuiz();
-      router.push("/natija");
-    } else {
-      nextQuestion();
-      setAnswered(false);
-      setChosenDisplayIdx(null);
-      setCorrectDisplayIdx(null);
-      setExplanation("");
+  useEffect(() => {
+    if (!fan || quiz.length === 0) {
+      router.push("/grades");
     }
-  };
+  }, [fan, quiz.length, router]);
+
+  useEffect(() => {
+    if (!fan || quiz.length === 0) return;
+    const interval = setInterval(() => updateTimer(), 1000);
+    return () => clearInterval(interval);
+  }, [fan, quiz.length, updateTimer]);
+
+  useEffect(() => {
+    if (!fan || !q || answered || checking) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      const answerIndex = getQuizAnswerIndex(event.code);
+      if (answerIndex === null) return;
+      event.preventDefault();
+      void handleAnswer(answerIndex);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [answered, checking, fan, handleAnswer, q]);
+
+  useEffect(() => {
+    if (!answered) return;
+    nextTimeoutRef.current = setTimeout(handleNext, 1200);
+    return () => {
+      if (nextTimeoutRef.current) clearTimeout(nextTimeoutRef.current);
+      nextTimeoutRef.current = null;
+    };
+  }, [answered, handleNext]);
+
+  if (!fan || !q) return null;
 
   return (
     <div className="min-h-screen flex flex-col bg-(--bg) text-(--text)">
       <Navbar />
 
-      <main className="section-space flex-1">
-        <div className="site-container max-w-3xl">
+      <main className="flex flex-1 items-center py-4 sm:py-6">
+        <div className="site-container w-full max-w-3xl">
           {/* Top Bar */}
           <div className="flex items-center justify-between gap-2 mb-5 flex-wrap">
             <Link href="/grades" className="btn-ghost min-h-11 px-3.5 text-xs">
@@ -207,6 +246,11 @@ export default function QuizPage() {
             {checking && (
               <p className="mt-4 text-xs font-bold text-(--text-muted)">
                 {dict.quiz.checking}
+              </p>
+            )}
+            {questionError && (
+              <p role="alert" className="mt-4 text-sm font-bold text-(--line)">
+                {questionError}
               </p>
             )}
           </div>
