@@ -40,6 +40,8 @@ export default function RuchnoyClient() {
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<"draw" | "bracket" | "duel" | "table">("draw");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [champion, setChampion] = useState<string | null>(null);
+  const [fitToWidth, setFitToWidth] = useState(false);
 
   useEffect(() => {
     const confirmLeave = (event: BeforeUnloadEvent) => {
@@ -86,13 +88,14 @@ export default function RuchnoyClient() {
     setQuestionCount(1);
     setStats(Object.fromEntries(list.map((name) => [name, { played: 0, wins: 0, losses: 0 }])));
     setRounds(generated);
+    setChampion(null);
     setSelected(null);
     setTab("bracket");
   };
 
   const resetSession = () => {
     setParticipants([]); setPairs([]); setLosers([]); setStats({});
-    setRounds([]); setNames(""); setCount(12); setSelected(null);
+    setRounds([]); setNames(""); setCount(12); setSelected(null); setChampion(null);
     setDuelIndex(0); setQuestionCount(1); setTab("draw");
   };
 
@@ -114,6 +117,11 @@ export default function RuchnoyClient() {
       const targetMatch = Math.floor(fromMatch / 2);
       const slot = fromMatch % 2 === 0 ? "a" : "b";
       next[fromRound + 1][targetMatch][slot] = selected;
+      if (fromRound + 1 === next.length - 1) {
+        const finalMatch = next[fromRound + 1][targetMatch];
+        if (finalMatch.a && finalMatch.b) setChampion(selected);
+        else if ((finalMatch.a || finalMatch.b) === selected) setChampion(selected);
+      }
       setSelected(null);
       return next;
     });
@@ -154,7 +162,7 @@ export default function RuchnoyClient() {
     const value = stats[name] ?? { played: 0, wins: 0, losses: 0 };
     const status = losers.includes(name)
       ? (uz ? "Chiqib ketdi" : ru ? "Выбыл" : "Eliminated")
-      : index === 0
+      : champion === name
         ? (uz ? "Chempion" : ru ? "Чемпион" : "Champion")
         : (uz ? "O'yinda" : ru ? "В игре" : "In play");
     return { name, rank: index + 1, ...value, score: value.wins * 3, status };
@@ -170,6 +178,9 @@ export default function RuchnoyClient() {
 
   return (
     <div className="site-container max-w-6xl">
+      <h1 className="mb-5 text-3xl sm:text-4xl font-black">
+        {uz ? "Ruchnoy liga" : ru ? "Ручная лига" : "Ruchnoy League"}
+      </h1>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/league" className="btn-ghost min-h-11 px-4 text-sm"><ArrowLeft size={16} />{dict.league.backLeagues}</Link>
         <div className="flex gap-2">
@@ -233,8 +244,13 @@ export default function RuchnoyClient() {
                   {uz ? "Keyingi bosqichga o'tkazish" : ru ? "Перевести в следующий раунд" : "Advance"}
                 </button>
               </div>
-              <div className="overflow-x-auto pb-4">
-                <div className="flex min-w-max items-center gap-8">
+                      <div className="flex justify-end mb-3 no-print">
+                        <button type="button" className="btn-ghost" onClick={() => setFitToWidth((value) => !value)}>
+                          {fitToWidth ? "100%" : (uz ? "Ekranga sig'dirish" : ru ? "По ширине" : "Fit to width")}
+                        </button>
+                      </div>
+                      <div className="overflow-x-auto pb-4">
+                        <div className={`flex items-center gap-8 ${fitToWidth ? "w-full min-w-0" : "min-w-max"}`}>
                   {rounds.map((round, roundIndex) => (
                     <div key={roundIndex} className="flex min-h-44 flex-col justify-around gap-5" style={{ minHeight: `${Math.max(round.length * 92, 180)}px` }}>
                       <strong className="text-center">{uz ? `${roundIndex + 1}-tur` : ru ? `${roundIndex + 1}-й тур` : `Round ${roundIndex + 1}`}</strong>
@@ -249,7 +265,7 @@ export default function RuchnoyClient() {
                   ))}
                   <div className="w-44 rounded-[14px] border-2 border-(--line) bg-(--start) p-4 text-center font-black">
                     <Trophy className="mx-auto mb-2" size={24} />
-                    {rounds.at(-1)?.[0]?.a || (uz ? "Chempion" : ru ? "Чемпион" : "Champion")}
+                    {champion || rounds.at(-1)?.[0]?.a || (uz ? "Chempion" : ru ? "Чемпион" : "Champion")}
                   </div>
                 </div>
               </div>
@@ -295,6 +311,27 @@ export default function RuchnoyClient() {
               <tr key={row.name}><td className="border-b border-(--line) p-3">{row.rank}</td><td className="border-b border-(--line) p-3 font-black">{row.name}</td><td className="border-b border-(--line) p-3">{row.played}</td><td className="border-b border-(--line) p-3">{row.wins}</td><td className="border-b border-(--line) p-3">{row.losses}</td><td className="border-b border-(--line) p-3">{row.score}</td><td className="border-b border-(--line) p-3">{row.status}</td></tr>
             ))}</tbody>
           </table>
+          {rounds.length > 0 && (
+            <div className="mt-8 border-t-2 border-(--line) pt-5">
+              <h2 className="mb-4 text-xl">{uz ? "Setka" : ru ? "Сетка" : "Bracket"}</h2>
+              <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${rounds.length + 1}, minmax(150px, 1fr))` }}>
+                {rounds.map((round, roundIndex) => (
+                  <div key={roundIndex}>
+                    <strong>{uz ? `${roundIndex + 1}-tur` : ru ? `${roundIndex + 1}-й тур` : `Round ${roundIndex + 1}`}</strong>
+                    {round.map((match, matchIndex) => (
+                      <div key={matchIndex} className="mt-2 rounded-xl border-2 border-(--line) p-2">
+                        <div>{match.a || "—"}</div><div>{match.b || "—"}</div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+                <div>
+                  <strong>{uz ? "Chempion" : ru ? "Чемпион" : "Champion"}</strong>
+                  <div className="mt-2 rounded-xl border-2 border-(--line) bg-(--start) p-3 font-black">{champion || "—"}</div>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
       )}
 

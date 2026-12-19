@@ -145,18 +145,18 @@ export default function LandingClient() {
       </section>
 
       {/* 5. ROYAL PURPLE CTA SECTION (restyled old yellow section) */}
-      <section className="flame-cta section-space text-center">
+      <section className="section-space text-center bg-(--block)">
         <div className="site-container">
-          <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-white">
+          <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-(--line)">
             {dict.sections.ctaTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-[56ch] text-base sm:text-lg font-bold text-white">
+          <p className="mx-auto mt-3 max-w-[56ch] text-base sm:text-lg font-bold text-(--line)">
             {dict.sections.ctaDesc}
           </p>
           <div className="mt-7">
             <Link
               href="/grades"
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-(--line) bg-white px-8 text-base font-black text-white shadow-[5px_5px_0_var(--line)] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-(--line) bg-(--start) px-8 text-base font-black text-(--line) shadow-[4px_4px_0_var(--line)]"
             >
               <Zap size={18} />
               <span>{dict.sections.ctaBtn}</span>

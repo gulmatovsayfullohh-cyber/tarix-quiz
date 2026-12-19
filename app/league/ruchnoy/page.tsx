@@ -9,8 +9,9 @@ const RuchnoyClient = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="site-container max-w-4xl py-16 text-center font-extrabold">
-        Loading...
+      <div className="site-container max-w-6xl py-8" aria-label="Loading Ruchnoy">
+        <div className="h-12 w-64 rounded-xl border-2 border-(--line) skeleton" />
+        <div className="mt-5 h-80 rounded-2xl border-2 border-(--line) skeleton" />
       </div>
     ),
   }

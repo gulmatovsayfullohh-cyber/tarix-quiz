@@ -54,6 +54,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
+  const QUESTION_DRAFT_KEY = "top_history_admin_question_draft";
 
   const [qModal, setQModal] = useState<{ open: boolean; q: Question }>({
     open: false,
@@ -98,6 +99,27 @@ export default function AdminDashboard() {
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    if (!qModal.open) return;
+    try {
+      localStorage.setItem(QUESTION_DRAFT_KEY, JSON.stringify(qModal.q));
+    } catch {}
+  }, [qModal.open, qModal.q]);
+
+  useEffect(() => {
+    if (!qModal.open) {
+      try {
+        const raw = localStorage.getItem(QUESTION_DRAFT_KEY);
+        if (raw) {
+          const draft = JSON.parse(raw) as Question;
+          if (draft?.savol || draft?.variantlar?.some((option) => option)) {
+            setQModal({ open: false, q: { ...draft, variantlar: [...(draft.variantlar || ["", "", "", ""])] } });
+          }
+        }
+      } catch {}
+    }
+  }, []);
+
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
       if (gradeFilter !== "ALL" && (q.sinf || 8) !== gradeFilter) return false;
@@ -110,6 +132,15 @@ export default function AdminDashboard() {
       );
     });
   }, [questions, gradeFilter, search]);
+
+  const duplicateQuestion = useMemo(() => {
+    const question = qModal.q.savol.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
+    if (question.length < 10) return null;
+    return questions.find((item) =>
+      item.mavzu === qModal.q.mavzu &&
+      item.savol.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ") === question
+    ) || null;
+  }, [qModal.q, questions]);
 
   const saveQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,6 +173,7 @@ export default function AdminDashboard() {
     });
     flashSuccess("Saved!");
     setSaving(false);
+    try { localStorage.removeItem(QUESTION_DRAFT_KEY); } catch {}
     await loadData();
   };
 
@@ -545,6 +577,11 @@ export default function AdminDashboard() {
                 }
                 className="modern-input py-2.5 h-auto"
               />
+              {duplicateQuestion && (
+                <p role="status" className="mt-2 text-xs font-black text-(--danger)">
+                  Near-duplicate question found in this topic.
+                </p>
+              )}
             </div>
 
             <div className="grid sm:grid-cols-2 gap-2.5">
@@ -589,6 +626,18 @@ export default function AdminDashboard() {
                 }
                 className="modern-input"
               />
+            </div>
+
+            <div className="rounded-2xl border-2 border-(--line) bg-(--rhombus) p-4">
+              <p className="text-xs font-black uppercase tracking-wider text-(--text-muted)">Student preview</p>
+              <p className="mt-2 font-black">{qModal.q.savol || "Question preview"}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {qModal.q.variantlar.map((option, index) => (
+                  <div key={index} className={`rounded-xl border-2 border-(--line) p-3 text-sm font-bold ${qModal.q.javob === index ? "bg-(--start)" : "bg-white"}`}>
+                    {["A", "B", "C", "D"][index]}: {option || "—"}
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

@@ -18,12 +18,12 @@ export default function Footer() {
     <footer className="border-t-[3px] border-(--border) bg-(--bg-muted) px-4 py-10">
       <div className="site-container flex flex-col items-center gap-5 text-center">
         <div className="flex items-center gap-2.5 text-lg font-black text-(--text)">
-          <span className="inline-flex h-10 w-8 items-center justify-center rounded-lg border-2 border-(--border) bg-white p-0.5 overflow-hidden">
+          <span className="inline-flex h-10 w-10 items-center justify-center overflow-hidden">
             <Image
-              src="/logo.png"
+              src="/brand/logo.svg"
               alt="Top History"
-              width={28}
-              height={45}
+              width={40}
+              height={40}
               className="h-full w-auto object-contain"
               loading="lazy"
             />

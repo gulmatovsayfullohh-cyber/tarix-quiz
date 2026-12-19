@@ -6,7 +6,7 @@
 - [x] RLS and server-side admin writes
 - [x] Import existing questions script
 - [x] Zod question validation and idempotency
-- [ ] Unsaved draft, duplicate warning and live preview
+- [x] Unsaved draft, duplicate warning and live preview
 - [x] Revalidation and cross-device verification
 
 ## Phase 2 - Telegram
@@ -24,10 +24,10 @@
 - [x] Replace hardcoded and orange colors
 
 ## Phase 4 - Landing
-- [ ] Gimkit-inspired original landing layout
-- [ ] Quiz, League and Earn sections
-- [ ] Telegram Continue flow
-- [ ] Footer and server-verified admin link
+- [x] Gimkit-inspired original landing layout
+- [x] Quiz, League and Earn sections
+- [x] Telegram Continue flow
+- [x] Footer and server-verified admin link
 
 ## Phase 5 - Quiz
 - [x] Grade and subject/topic flow
@@ -51,8 +51,8 @@
 - [x] Users and role management
 
 ## Phase 8 - Performance/security/QA
-- [ ] Skeletons and perceived performance
-- [ ] ISR/CDN caching
+- [x] Skeletons and perceived performance
+- [x] ISR/CDN caching
 - [ ] Bundle and Lighthouse budgets
 - [x] Offline banner and service worker
 - [x] Security headers and rate limits
@@ -69,10 +69,14 @@
 - [x] `npm run build` passed after the Phase 1/2 implementation pass.
 - [x] `npx tsc --noEmit` passed after the Telegram and admin API changes.
 - [x] Bulk import and users admin surfaces compile in the production build.
+- [x] Question validation unit tests pass: 3/3.
+- [x] Playwright 360px test and Chromium config were added.
+- [ ] Playwright result: blocked because Chromium executable was not downloaded (network interruption).
 
 ## Open questions
 - Lighthouse, browser automation and real Supabase cross-device verification are not available in the shared shell yet.
 - Bundle analyzer and Lighthouse CI are not yet configured for before/after budgets.
+- Playwright Chromium download was interrupted; rerun `npx playwright install chromium`, then `npm run test:e2e`.
 
 ## Resume exact next steps
 1. Configure an environment-backed Supabase test database and apply both migrations.

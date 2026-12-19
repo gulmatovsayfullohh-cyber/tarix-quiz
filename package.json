@@ -9,7 +9,11 @@
     "lint": "eslint",
     "migrate": "node scripts/migrate-to-supabase.mjs",
     "set-webhook": "node scripts/set-telegram-webhook.mjs",
-    "delete-webhook": "node scripts/delete-telegram-webhook.mjs"
+    "delete-webhook": "node scripts/delete-telegram-webhook.mjs",
+    "test:e2e": "playwright test",
+    "test:validation": "node --experimental-strip-types --test lib/question-validation.test.mjs",
+    "analyze": "cross-env ANALYZE=true next build",
+    "lighthouse": "lighthouse http://127.0.0.1:3000 --chrome-flags=\"--headless\" --preset=mobile --only-categories=performance --output=json --output-path=.lighthouse/report.json"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
@@ -23,13 +27,17 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.5.3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "^13.9.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
