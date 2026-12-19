@@ -1,4 +1,4 @@
-const CACHE_NAME = "top-history-static-v1";
+const CACHE_NAME = "top-history-static-v2";
 const ASSETS = ["/", "/brand/logo.svg", "/brand/favicon.svg"];
 
 self.addEventListener("install", (event) => {

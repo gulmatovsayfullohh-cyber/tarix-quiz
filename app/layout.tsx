@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Top History — Level Up Your History",
     description: "Interactive history quiz and classroom league platform for school students.",
-    images: [{ url: "/logo.png", width: 332, height: 534, alt: "Top History logo" }],
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "Top History logo" }],
     type: "website",
   },
   icons: {
-    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
+    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png" }],
   },
 };

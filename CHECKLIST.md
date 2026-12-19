@@ -20,6 +20,7 @@
 ## Phase 3 - Royal Purple and i18n
 - [x] Royal Purple palette and no dark mode
 - [x] Transparent logo assets and wordmark
+- [x] Shield, column and torch logo applied across navigation, footer, favicon, PWA and social assets
 - [x] EN/RU/UZ cookie language switcher
 - [x] Replace hardcoded and orange colors
 
