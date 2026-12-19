@@ -27,7 +27,7 @@ export default function SubjectsClient({ grade }: { grade: number }) {
       </div>
 
       <div className="text-center mb-10">
-        <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black text-[#111111] mb-3">
+        <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black text-white mb-3">
           {grade} {dict.quizFlow.gradeLabel}
         </span>
         <h1 className="text-3xl font-black text-(--text)">
@@ -45,7 +45,7 @@ export default function SubjectsClient({ grade }: { grade: number }) {
             href={`/grades/${grade}/${encodeURIComponent(subject)}`}
             className="brutal-card brutal-card-interactive p-6 flex flex-col justify-between gap-5"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-[#111111]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-white">
               {subject.includes("O'zbekiston") ? (
                 <BookOpen size={24} />
               ) : (

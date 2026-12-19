@@ -33,7 +33,7 @@ export default function TopicsClient({
       </div>
 
       <div className="mb-8">
-        <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black text-[#111111]">
+        <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black text-white">
           {grade} {dict.quizFlow.gradeLabel} • {subject}
         </span>
         <h1 className="mt-3 text-2xl sm:text-3xl font-black text-(--text)">
@@ -64,7 +64,7 @@ export default function TopicsClient({
               className="brutal-card brutal-card-interactive p-4 sm:p-5 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-(--border) bg-(--accent) text-sm font-black text-[#111111]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-(--border) bg-(--accent) text-sm font-black text-white">
                   {idx + 1}
                 </div>
                 <div className="min-w-0">

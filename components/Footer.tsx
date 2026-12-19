@@ -42,7 +42,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Telegram"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-[#111111] transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-white transition-colors"
           >
             <TelegramIcon size={20} />
           </a>
@@ -51,7 +51,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-[#111111] transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-white transition-colors"
           >
             <InstagramIcon size={20} />
           </a>
@@ -60,7 +60,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="YouTube"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-[#111111] transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-(--text) hover:bg-(--accent) hover:text-white transition-colors"
           >
             <YouTubeIcon size={20} />
           </a>

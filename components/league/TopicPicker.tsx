@@ -108,7 +108,7 @@ export default function TopicPicker({ onSelect }: TopicPickerProps) {
                 key={`${t.grade}-${t.subject}-${t.title}`}
                 type="button"
                 onClick={() => onSelect(t)}
-                className="min-h-13 rounded-2xl border-[2.5px] border-(--border) bg-(--bg-muted) px-4 py-3 text-left text-sm font-extrabold text-(--text) hover:bg-(--accent) hover:text-[#111111] transition-colors flex items-center justify-between gap-2"
+                className="min-h-13 rounded-2xl border-[2.5px] border-(--border) bg-(--bg-muted) px-4 py-3 text-left text-sm font-extrabold text-(--text) hover:bg-(--accent) hover:text-white transition-colors flex items-center justify-between gap-2"
               >
                 <span className="truncate">{t.title}</span>
                 <span className="text-xs font-black shrink-0">

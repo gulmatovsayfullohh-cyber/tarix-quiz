@@ -72,7 +72,7 @@ export default function TopicCountClient({
       </div>
 
       <div className="brutal-card p-6 sm:p-10 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
           <Gamepad2 size={28} />
         </div>
 
@@ -115,7 +115,7 @@ export default function TopicCountClient({
                   onClick={() => handleStart(n)}
                   className={`min-h-24 rounded-2xl border-[3px] border-(--border) p-4 flex flex-col items-center justify-center gap-1 transition-transform hover:-translate-y-0.5 ${
                     isAll
-                      ? "bg-(--accent) text-[#111111] shadow-[4px_4px_0_var(--shadow-color)]"
+                      ? "bg-(--accent) text-white shadow-[4px_4px_0_var(--shadow-color)]"
                       : "bg-(--bg-muted) text-(--text) shadow-[3px_3px_0_var(--shadow-color)]"
                   }`}
                 >

@@ -92,7 +92,7 @@ export default function LeagueHubPage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-[#111111]">
+                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-white">
                       {m.icon}
                     </div>
                     <span className="rounded-full border-2 border-(--border) bg-(--bg-muted) px-3 py-1 text-xs font-black text-(--text)">

@@ -103,7 +103,7 @@ export default function ContinueModal({
           <X size={20} />
         </button>
 
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
           <TelegramIcon size={24} />
         </div>
 

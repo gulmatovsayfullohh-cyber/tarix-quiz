@@ -10,7 +10,7 @@
   --accent: var(--block-strong);
   --accent-light: var(--block);
   --accent-dark: #7C3AED;
-  --accent-fg: #FFFFFF;
+  --accent-fg: var(--bg);
   --bg-elevated: var(--rhombus);
   --bg-muted: var(--rhombus);
   --text: var(--line);
@@ -73,7 +73,7 @@ h2 { line-height: 1.15; }
   border: 2px solid var(--line);
   border-radius: 14px;
   background: #7C3AED;
-  color: #FFFFFF;
+  color: var(--bg);
   box-shadow: 4px 4px 0 var(--line);
   display: inline-flex;
   align-items: center;
@@ -108,7 +108,7 @@ h2 { line-height: 1.15; }
   min-height: 48px;
   border: 2px solid var(--line);
   border-radius: 12px;
-  background: #FFFFFF;
+  background: var(--bg);
   color: var(--line);
   font-size: 16px;
   padding: 10px 14px;
@@ -163,7 +163,7 @@ h2 { line-height: 1.15; }
 
 @media print {
   nav, footer, button, .no-print { display: none !important; }
-  body { background: #FFFFFF !important; }
+  body { background: var(--bg) !important; }
   .brutal-card { break-inside: avoid; box-shadow: none; }
   table { width: 100%; font-size: 12pt; }
 }

@@ -39,7 +39,7 @@ export default function GradesClient() {
               href={href}
               className="brutal-card brutal-card-interactive p-6 flex flex-col items-center justify-center gap-3 text-center"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-[#111111]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-white">
                 <GraduationCap size={24} />
               </div>
               <div>

@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
           </Link>
 
           <div className="text-center space-y-2">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
               <KeyRound size={26} />
             </div>
             <h1 className="text-2xl font-black text-(--text)">

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -101,7 +101,7 @@ export default function NatijaPage() {
 
           {/* Summary Card */}
           <div className="brutal-card p-6 sm:p-10 text-center space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
               <Trophy size={32} />
             </div>
 

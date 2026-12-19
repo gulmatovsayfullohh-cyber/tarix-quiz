@@ -14,7 +14,7 @@ type Platform = "kahoot" | "blooket" | "gimkit";
 
 function PlatformGenericIcon({ letter }: { letter: string }) {
   return (
-    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-xl font-black text-[#111111]">
+    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-xl font-black text-white">
       {letter}
     </div>
   );
@@ -78,7 +78,7 @@ export default function ProLeaguePage() {
           ) : !topic ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase text-[#111111]">
+                <span className="rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase text-white">
                   {platform}
                 </span>
                 <button

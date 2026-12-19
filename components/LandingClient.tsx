@@ -71,7 +71,7 @@ export default function LandingClient() {
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
           <div className="space-y-4 text-center md:text-left">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white">
               <Gamepad2 size={14} />
               {dict.nav.quiz}
             </span>
@@ -144,19 +144,19 @@ export default function LandingClient() {
         </div>
       </section>
 
-      {/* 5. FLAME ORANGE CTA SECTION (restyled old yellow section) */}
+      {/* 5. ROYAL PURPLE CTA SECTION (restyled old yellow section) */}
       <section className="flame-cta section-space text-center">
         <div className="site-container">
-          <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-[#111111]">
+          <h2 className="text-[clamp(1.85rem,4vw,2.75rem)] font-black text-white">
             {dict.sections.ctaTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-[56ch] text-base sm:text-lg font-bold text-[#111111]">
+          <p className="mx-auto mt-3 max-w-[56ch] text-base sm:text-lg font-bold text-white">
             {dict.sections.ctaDesc}
           </p>
           <div className="mt-7">
             <Link
               href="/grades"
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-[#111111] bg-white px-8 text-base font-black text-[#111111] shadow-[5px_5px_0_#111111] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-(--line) bg-white px-8 text-base font-black text-white shadow-[5px_5px_0_var(--line)] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
             >
               <Zap size={18} />
               <span>{dict.sections.ctaBtn}</span>

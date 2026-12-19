@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -140,7 +140,7 @@ export default function QuizPage() {
                 <span>{formatTime(elapsedSeconds)}</span>
               </span>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1.5 text-xs font-black text-[#111111]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1.5 text-xs font-black text-white">
                 <Award size={14} />
                 <span>
                   {dict.quiz.score}: {score}
@@ -214,7 +214,7 @@ export default function QuizPage() {
           {/* Explanation */}
           {answered && explanation && (
             <div className="mb-6 rounded-2xl border-[3px] border-(--border) bg-(--bg-muted) p-4 sm:p-5 flex items-start gap-3 animate-fade-in">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--accent) text-[#111111] border-2 border-(--border)">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--accent) text-white border-2 border-(--border)">
                 <Lightbulb size={18} />
               </div>
               <div>

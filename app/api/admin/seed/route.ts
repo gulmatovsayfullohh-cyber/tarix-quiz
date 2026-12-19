@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 import { isAdminServer } from "@/lib/auth";

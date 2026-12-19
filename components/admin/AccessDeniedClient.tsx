@@ -11,7 +11,7 @@ export default function AccessDeniedClient() {
 
   return (
     <div className="brutal-card max-w-md w-full p-8 text-center space-y-5 animate-fade-in">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-[#111111]">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
         <ShieldAlert size={28} />
       </div>
 

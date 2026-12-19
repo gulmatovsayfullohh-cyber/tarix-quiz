@@ -1,4 +1,4 @@
-﻿import Navbar from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AccessDeniedClient from "@/components/admin/AccessDeniedClient";
 import AdminDashboardLoader from "@/components/admin/AdminDashboardLoader";

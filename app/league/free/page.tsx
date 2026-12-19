@@ -169,7 +169,7 @@ export default function FreeLeaguePage() {
               href="https://www.baamboozle.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1.5 text-xs font-black text-[#111111]"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1.5 text-xs font-black text-white"
             >
               <Sparkles size={14} />
               <span>{t.recommendTip}</span>
@@ -190,7 +190,7 @@ export default function FreeLeaguePage() {
                 onClick={() => setMode("bamboozle")}
                 className="brutal-card brutal-card-interactive p-6 text-left space-y-3"
               >
-                <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3 py-1 text-xs font-black text-[#111111]">
+                <span className="inline-block rounded-full border-2 border-(--border) bg-(--accent) px-3 py-1 text-xs font-black text-white">
                   {t.recommendTip}
                 </span>
                 <h2 className="text-2xl font-black">{t.bamboozleCardTitle}</h2>
@@ -318,7 +318,7 @@ export default function FreeLeaguePage() {
                   {/* Live Scoreboard + Question */}
                   <div className="brutal-card p-5 space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="rounded-xl border-2 border-(--border) bg-(--accent) px-4 py-2 text-[#111111] font-black">
+                      <div className="rounded-xl border-2 border-(--border) bg-(--accent) px-4 py-2 text-white font-black">
                         {t.teamA}: {scoreA}
                       </div>
                       <span className="text-xs font-black text-(--text-muted)">
