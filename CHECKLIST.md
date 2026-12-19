@@ -72,3 +72,11 @@
 
 ## Open questions
 - Lighthouse, browser automation and real Supabase cross-device verification are not available in the shared shell yet.
+- Bundle analyzer and Lighthouse CI are not yet configured for before/after budgets.
+
+## Resume exact next steps
+1. Configure an environment-backed Supabase test database and apply both migrations.
+2. Run `npm run migrate` against a real database.
+3. Add Playwright or browser tests for add-question cross-device, Telegram polling, and 360px Ruchnoy flow.
+4. Configure bundle analyzer and Lighthouse budgets in CI.
+5. Add a real 360px screenshot/accessibility pass and tick the remaining QA box.
