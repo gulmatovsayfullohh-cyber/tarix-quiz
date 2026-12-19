@@ -1,0 +1,100 @@
+# Top History Fix and Polish Checklist
+
+Status rule: leave an item unchecked until its stated behavior has direct verification. Record the command, route, screenshot, or external evidence beside the item. Screenshots for visual routes must include 1920x1080, 1366x768, and 390x844.
+
+## 1. Database connection
+- [ ] Keep `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`; prove the service-role key is server-only and never serialized to the browser. Proof: pending.
+- [ ] Update `.env.example` and README with exact Vercel steps: set variables, redeploy, run migrations, press “import base questions”. Proof: pending.
+- [ ] Admin connection banner identifies the missing variable(s) without displaying any variable value. Proof: pending.
+- [ ] Verify a question created on device A appears on device B within seconds. Proof: requires configured production DB and two devices; pending.
+- [ ] Verify quiz, league, and topic pages read database records, not local fallback records. Proof: pending.
+- [ ] Verify a graceful fallback only when the database is unavailable. Proof: pending.
+
+## 2. Quiz screen
+- [ ] Render four large answer buttons in a 2x2 desktop grid and stack them on phones. Proof: pending.
+- [ ] Answer buttons have at least 64px height, 2px `--line` border, `--block` fill, offset shadow, and clear spacing. Proof: pending.
+- [ ] Each answer has an A/B/C/D badge with `--block-strong` fill, bold white text, and spacing from its answer. Proof: pending.
+- [ ] Add hover, focus, pressed, and selected states. Proof: pending.
+- [ ] Support A-D keyboard answers using `event.code`, including Cyrillic/Uzbek layouts. Proof: pending.
+- [ ] After selection, show correct as `--start`, wrong as `#FECACA`, pause briefly, then advance. Proof: pending.
+- [ ] Preserve randomized option order for each attempt. Proof: pending.
+- [ ] Remove excess empty space below the question card and vertically balance the quiz. Proof: pending.
+
+## 3. Team mode — `/league/free`
+- [ ] Make a full-screen projector stage with no page scroll at 1366x768 or 1920x1080. Proof: pending.
+- [ ] Add a centered 3px `--line` vertical divider with small rhombus ornaments at both ends. Proof: pending.
+- [ ] Center a readable question card on the stage and divider axis; use `clamp(24px, 3vw, 44px)` question text. Proof: pending.
+- [ ] Show translated question count, topic, central score (`A 0 : 0 B`), and thin progress bar above/in the center. Proof: pending.
+- [ ] Build Team A and Team B panels with editable names, scores, and four answer buttons each. Proof: pending.
+- [ ] Show the same four answers in a separately shuffled order for each team. Proof: pending.
+- [ ] Map Team A to `KeyA`, `KeyS`, `KeyD`, `KeyF`; map Team B to `KeyJ`, `KeyK`, `KeyL`, `Semicolon`; display physical key labels and support click/tap. Proof: pending.
+- [ ] Measure each response with `performance.now()` from question display. Proof: pending.
+- [ ] Lock a submitted team panel and show translated “Javob qabul qilindi”; do not reveal correctness until both answer or a configurable 20-second timeout. Proof: pending.
+- [ ] Score correct +1; if both correct, faster team receives +2 instead; wrong receives -1 even when faster. Proof: pending.
+- [ ] On reveal, show correct `--start`, wrong `#FECACA`, floating +1/+2/-1 labels, and count scores upward. Proof: pending.
+- [ ] Support Space/Enter to continue after reveal. Proof: pending.
+- [ ] Add final winner/draw screen, CSS-only light celebration, Play again, and Back actions. Proof: pending.
+- [ ] Before play, provide grade → subject → topic picker, question count, and optional team names. Proof: pending.
+- [ ] On mobile, stack team panels and make the divider horizontal. Proof: pending.
+- [ ] Capture stage screenshots at 1920x1080, 1366x768, and 390x844. Proof: pending.
+
+## 4. League flow
+- [ ] Add a shared topic picker before Bamboozle, Our site, and With registration; the selected topic must reach the mode. Proof: pending.
+- [ ] Show “We recommend Bamboozle” only once. Proof: pending.
+- [ ] Correct the Ruchnoy subtitle and provide its own EN/RU/UZ description. Proof: pending.
+- [ ] Translate the Duel tab: EN “Duel”, RU “Дуэль”, UZ “Duel”. Proof: pending.
+
+## 5. Data and routes
+- [ ] Add a script that scans all text columns and seed files for `вЂ`, `Ð`, `Ã`, `Ä`, and `Ñ`, repairs UTF-8/CP1251 mojibake, normalizes apostrophes consistently, and reports changed rows. Proof: pending.
+- [ ] Ensure source files, seeds, and API responses use UTF-8 and correct response `Content-Type`. Proof: pending.
+- [ ] Add an automated test/CI check that fails when suspicious mojibake sequences remain. Proof: pending.
+- [ ] Replace name-based topic URLs with language-independent slug/ID routes such as `/grades/8/uzbekiston-tarixi/<topic-slug>`. Proof: pending.
+- [ ] Add slug columns, migrate existing records, and permanently redirect old URLs (301). Proof: pending.
+- [ ] Verify changing language does not break the current route. Proof: pending.
+- [ ] Verify private-window `/admin` returns Access denied and every admin API independently verifies the server-side session. Proof: pending.
+- [ ] When an admin session is active, show the user's name/avatar menu rather than “Guest”; show Continue to guests. Proof: pending.
+
+## 6. Palette and brand
+- [ ] Restrict brand colors to `--bg #FAF8FF`, `--rhombus #EDE9FE`, `--block #C4B5FD`, `--block-strong #8B5CF6`, `--start #A7F3D0`, `--line #3B3154`, plus wrong-answer `#FECACA`. Proof: pending.
+- [ ] Remove orange, pure black, and pure white from Hero mockups, Solo test, Leagues, Earn (including translated “+10 pts”), and bottom CTA. Proof: pending.
+- [ ] Recolor the “Проверьте свои знания” section heading and “Начать тест” button to the palette; primary CTA uses `--block-strong`, start actions use `--start`. Proof: pending.
+- [ ] Make the background rhombus pattern visible but subtle, approximately 48px tiles, using `--rhombus` on `--bg`. Proof: pending.
+- [ ] Use the navbar SVG mark plus “Top History” wordmark consistently; replace the different square TOP HISTORY footer logo. Proof: pending.
+- [ ] Add `html` scroll padding and section scroll margins so sticky headers do not hide badges or back buttons. Proof: pending.
+- [ ] Capture landing/brand screenshots at 1920x1080, 1366x768, and 390x844. Proof: pending.
+
+## 7. Screen-by-screen polish
+- [ ] Subject cards (`/grades/8`) have equal height and aligned titles; translate “Open topics” instead of “Start solo test”. Proof: pending.
+- [ ] Topic start screen uses a centered card, segmented question-count control limited to available counts plus All, prominent `--start` Start button, and Back link. Proof: pending.
+- [ ] Remove white option cards from the topic start screen. Proof: pending.
+- [ ] Admin filter search input has usable width; translate “All Grades” and every other English leftover. Proof: pending.
+- [ ] When the selected UI language has no questions for a topic, show a small translated notice that questions are currently in Uzbek rather than silently mixing languages. Proof: pending.
+- [ ] Capture subject, topic start, and admin screenshots at 1920x1080, 1366x768, and 390x844. Proof: pending.
+
+## 8. i18n audit
+- [ ] Find and localize all hardcoded UI strings, including “Guest”, “All Grades”, “2 Groups”, “pts”, and “Duel”. Proof: pending.
+- [ ] Add an automated test that every translation key exists in UZ, RU, and EN. Proof: pending.
+- [ ] Add an automated check against hardcoded user-visible UI text. Proof: pending.
+- [ ] Resolve language from the request cookie on the server so first paint uses the correct language without an English Guest flash. Proof: pending.
+
+## 9. Animations and loading states
+- [ ] Use only transform/opacity animations, 150–300ms, `cubic-bezier(.2,.8,.2,1)`, respect reduced motion, avoid animation libraries/layout shifts, use View Transitions with fallback, and limit `will-change` to active animations. Proof: pending.
+- [ ] Add a first-load hero skeleton (after 150ms), thin route-change progress bar, and grade → subject → topic prefetching. Proof: pending.
+- [ ] Add matching subject/topic/topic-start skeletons and staggered fade-in (30ms, maximum 10 items). Proof: pending.
+- [ ] Add quiz loading skeleton, 0.97 answer press, correct pop, 300ms wrong shake, CSS timer transition, and question transition. Proof: pending.
+- [ ] Add results score/accuracy count-up and sequentially rising cards. Proof: pending.
+- [ ] Add team-stage slide-in, locked-panel animation, floating score labels, score count-up, and CSS-only winner celebration. Proof: pending.
+- [ ] Add Ruchnoy one-by-one pair reveal, participant cell transition, connector stroke-dashoffset animation, and PDF preparation skeleton/message. Proof: pending.
+- [ ] Add Telegram waiting screen with CSS torch flame, three clear steps, five-minute token countdown, and Try again. Proof: pending.
+- [ ] Add admin row skeletons, optimistic add/delete with Saved toast, Save-button spinner, and bulk-import progress. Proof: pending.
+- [ ] For requests over one second, show translated “Yuklanmoqda...” with flame animation and cached data first (stale-while-revalidate). Proof: pending.
+- [ ] Use `content-visibility:auto` for long lists, virtualization for admin tables, and no backdrop-filter/blur. Proof: pending.
+
+## 10. Final verification
+- [ ] Verify landing → Continue → quiz across all grades → results. Proof: pending.
+- [ ] Verify every League mode. Proof: pending.
+- [ ] Verify admin question creation and visibility from a second device. Proof: requires configured production DB and two devices; pending.
+- [ ] Run mobile Lighthouse and reach score 90+. Proof: pending.
+- [ ] Confirm no browser console errors or hydration warnings on critical routes. Proof: pending.
+- [ ] Capture required 1920x1080, 1366x768, and 390x844 screenshots for changed screens and record their paths. Proof: pending.
+- [ ] Re-read this complete checklist and list any blocked items/open questions without marking them done. Proof: pending.
