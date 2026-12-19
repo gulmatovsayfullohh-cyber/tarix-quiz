@@ -1,5 +1,5 @@
 const CACHE_NAME = "top-history-static-v1";
-const ASSETS = ["/", "/logo.png"];
+const ASSETS = ["/", "/brand/logo.svg", "/brand/favicon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
   // Never cache API calls
   if (url.pathname.startsWith("/api/")) return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/logo.png") {
+  if (url.pathname.startsWith("/_next/static/") || ASSETS.includes(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>
@@ -35,6 +35,21 @@ self.addEventListener("fetch", (event) => {
             return res;
           })
       )
+    );
+  }
+  if (url.pathname === "/api/questions") {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        const network = fetch(req).then((res) => {
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => null);
+        return cached || network || new Response(JSON.stringify({ questions: [], total: 0 }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      })
     );
   }
 });

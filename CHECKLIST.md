@@ -21,7 +21,7 @@
 - [x] Royal Purple palette and no dark mode
 - [x] Transparent logo assets and wordmark
 - [x] EN/RU/UZ cookie language switcher
-- [ ] Replace hardcoded and orange colors
+- [x] Replace hardcoded and orange colors
 
 ## Phase 4 - Landing
 - [ ] Gimkit-inspired original landing layout
@@ -45,17 +45,17 @@
 
 ## Phase 7 - Admin
 - [x] Server-verified admin access
-- [ ] Question filters, edit, soft delete, restore and audit
-- [ ] Bulk import
-- [ ] Topic links
-- [ ] Users and role management
+- [x] Question filters, edit, soft delete, restore and audit
+- [x] Bulk import
+- [x] Topic links
+- [x] Users and role management
 
 ## Phase 8 - Performance/security/QA
 - [ ] Skeletons and perceived performance
 - [ ] ISR/CDN caching
 - [ ] Bundle and Lighthouse budgets
-- [ ] Offline banner and service worker
-- [ ] Security headers and rate limits
+- [x] Offline banner and service worker
+- [x] Security headers and rate limits
 - [ ] 360px, 404/500 and accessibility checks
 
 ## Verified progress
@@ -68,6 +68,7 @@
 - [x] Production build passes after changes.
 - [x] `npm run build` passed after the Phase 1/2 implementation pass.
 - [x] `npx tsc --noEmit` passed after the Telegram and admin API changes.
+- [x] Bulk import and users admin surfaces compile in the production build.
 
 ## Open questions
 - Lighthouse, browser automation and real Supabase cross-device verification are not available in the shared shell yet.

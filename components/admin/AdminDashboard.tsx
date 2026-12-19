@@ -224,6 +224,8 @@ export default function AdminDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <a href="/admin/bulk" className="btn-ghost min-h-11 px-3.5 text-xs">Bulk import</a>
+          <a href="/admin/users" className="btn-ghost min-h-11 px-3.5 text-xs">Users</a>
           <button type="button" onClick={handleSeed} className="btn-ghost min-h-11 px-3.5 text-xs">
             <CloudUpload size={15} />
             <span>{t.syncLocal}</span>
@@ -255,7 +257,7 @@ export default function AdminDashboard() {
       </div>
 
       {!dbConfigured && (
-        <div className="rounded-2xl border-[3px] border-(--border) bg-(--accent) p-4 text-xs sm:text-sm font-black text-[#111111] flex items-center gap-3">
+        <div className="rounded-2xl border-[3px] border-(--border) bg-(--accent) p-4 text-xs sm:text-sm font-black text-white flex items-center gap-3">
           <AlertTriangle size={20} className="shrink-0" />
           <span>{t.dbNotConfigured}</span>
         </div>
@@ -279,7 +281,7 @@ export default function AdminDashboard() {
           onClick={() => setTab("questions")}
           className={`min-h-11 rounded-xl border-[2.5px] border-(--border) px-5 text-sm font-black ${
             tab === "questions"
-              ? "bg-(--accent) text-[#111111]"
+              ? "bg-(--accent) text-white"
               : "bg-(--bg-elevated) text-(--text)"
           }`}
         >
@@ -290,7 +292,7 @@ export default function AdminDashboard() {
           onClick={() => setTab("topics")}
           className={`min-h-11 rounded-xl border-[2.5px] border-(--border) px-5 text-sm font-black ${
             tab === "topics"
-              ? "bg-(--accent) text-[#111111]"
+              ? "bg-(--accent) text-white"
               : "bg-(--bg-elevated) text-(--text)"
           }`}
         >
@@ -341,7 +343,7 @@ export default function AdminDashboard() {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap gap-1.5 text-[11px] font-black">
-                    <span className="rounded-md bg-(--accent) px-2 py-0.5 text-[#111111]">
+                    <span className="rounded-md bg-(--accent) px-2 py-0.5 text-white">
                       {q.sinf || 8} {dict.quizFlow.gradeLabel}
                     </span>
                     <span className="rounded-md bg-(--bg-muted) px-2 py-0.5 text-(--text)">
@@ -394,7 +396,7 @@ export default function AdminDashboard() {
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap gap-1.5 text-[11px] font-black">
-                  <span className="rounded-md bg-(--accent) px-2 py-0.5 text-[#111111]">
+                  <span className="rounded-md bg-(--accent) px-2 py-0.5 text-white">
                     {item.grade} {dict.quizFlow.gradeLabel}
                   </span>
                   <span className="rounded-md bg-(--bg-muted) px-2 py-0.5">

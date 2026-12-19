@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { isAdminServer } from "@/lib/auth";
@@ -82,6 +82,36 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
+  if (body?.action === "restore" && typeof body.id === "string") {
+    const { data, error } = await supabaseAdmin
+      .from("questions")
+      .update({ deleted_at: null, status: "published", updated_at: new Date().toISOString() })
+      .eq("id", body.id)
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await supabaseAdmin.from("audit_log").insert({ action: "restored", entity_type: "question", entity_id: body.id });
+    revalidatePath("/grades");
+    revalidateTag("public-questions", "default");
+    return NextResponse.json({ success: true, question: data });
+  }
+  if (body?.action === "duplicate" && typeof body.id === "string") {
+    const { data: source, error: sourceError } = await supabaseAdmin
+      .from("questions")
+      .select("*")
+      .eq("id", body.id)
+      .single();
+    if (sourceError || !source) return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    const { id: _id, created_at: _created, updated_at: _updated, deleted_at: _deleted, ...copy } = source;
+    const { data, error } = await supabaseAdmin
+      .from("questions")
+      .insert({ ...copy, savol: `${copy.savol} (copy)`, status: "draft", deleted_at: null })
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await supabaseAdmin.from("audit_log").insert({ action: "duplicated", entity_type: "question", entity_id: String(data.id) });
+    return NextResponse.json({ success: true, question: data });
+  }
   const parsed = QuestionSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
