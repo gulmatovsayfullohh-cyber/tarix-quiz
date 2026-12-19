@@ -12,6 +12,7 @@
     "delete-webhook": "node scripts/delete-telegram-webhook.mjs",
     "test:e2e": "playwright test",
     "test:validation": "node --experimental-strip-types --test lib/question-validation.test.mjs",
+    "test:i18n": "node --experimental-strip-types --test lib/i18n.test.mjs",
     "test:ruchnoy": "node --test lib/ruchnoy.test.mjs",
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "lighthouse": "lighthouse http://127.0.0.1:3000 --chrome-flags=\"--headless --no-sandbox\" --preset=perf --form-factor=mobile --only-categories=performance --output=json --output-path=.lighthouse/report.json",

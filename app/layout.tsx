@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "@fontsource-variable/nunito";
 import "./globals.css";
 import PwaRegister from "@/components/PwaRegister";
+import { SettingsProvider } from "@/lib/settings-store";
+import type { Lang } from "@/types";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://visola-psi.vercel.app"),
@@ -28,16 +31,24 @@ export const viewport: Viewport = {
   themeColor: "#FAF8FF",
 };
 
-export default function RootLayout({
+function isLang(value: string | undefined): value is Lang {
+  return value === "en" || value === "ru" || value === "uz";
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const langCookie = (await cookies()).get("app_lang")?.value;
+  const initialLang = isLang(langCookie) ? langCookie : null;
   return (
-    <html lang="en">
+    <html lang={initialLang || "en"}>
       <body className="antialiased">
-        <PwaRegister />
-        {children}
+        <SettingsProvider initialLang={initialLang}>
+          <PwaRegister />
+          {children}
+        </SettingsProvider>
       </body>
     </html>
   );

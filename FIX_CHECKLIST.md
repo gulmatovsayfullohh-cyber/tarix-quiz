@@ -73,9 +73,9 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 
 ## 8. i18n audit
 - [ ] Find and localize all hardcoded UI strings, including “Guest”, “All Grades”, “2 Groups”, “pts”, and “Duel”. Proof: pending.
-- [ ] Add an automated test that every translation key exists in UZ, RU, and EN. Proof: pending.
+- [x] Add an automated test that every translation key exists in UZ, RU, and EN. Proof: `npm run test:i18n` passes; compares nested key paths for all three locale dictionaries.
 - [ ] Add an automated check against hardcoded user-visible UI text. Proof: pending.
-- [ ] Resolve language from the request cookie on the server so first paint uses the correct language without an English Guest flash. Proof: pending.
+- [x] Resolve language from the request cookie on the server so first paint uses the correct language without an English Guest flash. Proof: Playwright `language-cookie.spec.ts` verifies the raw first HTTP response has `lang="ru"` and Russian UI text, with no English Guest label.
 
 ## 9. Animations and loading states
 - [ ] Use only transform/opacity animations, 150–300ms, `cubic-bezier(.2,.8,.2,1)`, respect reduced motion, avoid animation libraries/layout shifts, use View Transitions with fallback, and limit `will-change` to active animations. Proof: pending.
