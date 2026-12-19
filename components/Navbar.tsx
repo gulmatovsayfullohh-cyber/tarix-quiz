@@ -72,8 +72,8 @@ export default function Navbar() {
                 src="/brand/logo.svg"
                 alt="Top History logo"
                 width={44}
-                height={64}
-                className="h-full w-auto object-contain"
+                height={44}
+                className="h-11 w-11 object-contain"
                 priority
               />
             </span>

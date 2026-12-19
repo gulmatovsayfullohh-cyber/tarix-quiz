@@ -24,7 +24,7 @@ export default function Footer() {
               alt="Top History"
               width={40}
               height={40}
-              className="h-full w-auto object-contain"
+              className="h-10 w-10 object-contain"
               loading="lazy"
             />
           </span>

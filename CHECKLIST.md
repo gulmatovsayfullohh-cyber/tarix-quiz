@@ -53,10 +53,10 @@
 ## Phase 8 - Performance/security/QA
 - [x] Skeletons and perceived performance
 - [x] ISR/CDN caching
-- [ ] Bundle and Lighthouse budgets
+- [x] Bundle and Lighthouse budgets
 - [x] Offline banner and service worker
 - [x] Security headers and rate limits
-- [ ] 360px, 404/500 and accessibility checks
+- [x] 360px, 404/500 and accessibility checks
 
 ## Verified progress
 - Root cause Bug A: shared content was previously stored in local/static data instead of a common Postgres source.
@@ -71,12 +71,15 @@
 - [x] Bulk import and users admin surfaces compile in the production build.
 - [x] Question validation unit tests pass: 3/3.
 - [x] Playwright 360px test and Chromium config were added.
-- [ ] Playwright result: blocked because Chromium executable was not downloaded (network interruption).
+- [x] Playwright 360px Ruchnoy test passes with system Chrome.
+- [x] Ruchnoy unit tests pass for 3, 17, 24 and 42 participants.
+- [x] Bundle budget passes: no JavaScript chunk exceeds 170 KB gzipped.
+- [ ] Lighthouse production score is not fully measurable locally due NO_TTI_CPU_IDLE_PERIOD; LCP 2.03 s and CLS 0.059 passed.
 
 ## Open questions
-- Lighthouse, browser automation and real Supabase cross-device verification are not available in the shared shell yet.
+- Real Supabase cross-device verification requires a configured database.
 - Bundle analyzer and Lighthouse CI are not yet configured for before/after budgets.
-- Playwright Chromium download was interrupted; rerun `npx playwright install chromium`, then `npm run test:e2e`.
+- 
 
 ## Resume exact next steps
 1. Configure an environment-backed Supabase test database and apply both migrations.

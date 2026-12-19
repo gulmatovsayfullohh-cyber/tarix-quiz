@@ -18,7 +18,7 @@ function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-function nextPowerOfTwo(value: number) {
+export function nextPowerOfTwo(value: number) {
   return value <= 1 ? 1 : 2 ** Math.ceil(Math.log2(value));
 }
 
