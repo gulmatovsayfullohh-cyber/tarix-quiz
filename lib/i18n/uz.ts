@@ -102,7 +102,7 @@ export const uz = {
     modes: {
       ruchnoyTitle: "Ruchnoy",
       ruchnoyBadge: "O'qituvchi bilan",
-      ruchnoyDesc: "Sinfda og'zaki savol-javob uchun turnir jadvali va baraban tizimi.",
+      ruchnoyDesc: "Sinfda og'zaki savol-javob uchun turnir jadvali.",
       freeTitle: "Ro'yxatdan o'tishsiz",
       freeBadge: "Tezkor o'yin",
       freeDesc: "Bitta ekranda Bamboozle yoki 2 guruhli tezkor bellashuv o'tkazing.",
@@ -160,7 +160,7 @@ export const uz = {
       bamboozleCardTitle: "Bamboozle",
       bamboozleCardDesc: "Tanlangan mavzu uchun admin biriktirgan Bamboozle o'yinini oching.",
       siteCardTitle: "Saytimizning o'zida",
-      siteCardDesc: "Bitta proyektor yoki telefonda 2 guruhga bo'linib bellashing.",
+      siteCardDesc: "Bitta proyektorda 2 guruhga bo'linib bellashing.",
       noLink: "Bu mavzu uchun hali havola qo'shilmagan.",
       openTopicLink: "Bamboozle havolasini ochish",
       selectTopicFirst: "Sinf, fan va mavzuni tanlang",

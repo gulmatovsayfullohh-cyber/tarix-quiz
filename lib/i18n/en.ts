@@ -102,7 +102,7 @@ export const en = {
     modes: {
       ruchnoyTitle: "Ruchnoy",
       ruchnoyBadge: "Teacher-led",
-      ruchnoyDesc: "Oral classroom championship with a tournament bracket and spin wheel.",
+      ruchnoyDesc: "Oral classroom championship with a tournament bracket.",
       freeTitle: "Without registration",
       freeBadge: "Quick play",
       freeDesc: "Play on one shared screen with Bamboozle or our 2-group split duel.",
@@ -160,7 +160,7 @@ export const en = {
       bamboozleCardTitle: "Bamboozle",
       bamboozleCardDesc: "Open the curated Bamboozle game link attached to your chosen topic.",
       siteCardTitle: "Our site itself",
-      siteCardDesc: "Split-screen 2-group battle on one shared projector or phone.",
+      siteCardDesc: "Split into 2 groups and compete on one projector.",
       noLink: "No link has been added for this topic yet.",
       openTopicLink: "Open Bamboozle Link",
       selectTopicFirst: "Select grade, subject and topic",

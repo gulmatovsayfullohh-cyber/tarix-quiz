@@ -7,11 +7,10 @@ import Footer from "@/components/Footer";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 
-function WheelGenericIcon() {
+function RuchnoyGenericIcon() {
   return (
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+      <path d="M4 5h16M7 5v4h10V5M12 9v5M7 14h10M7 14v5M17 14v5" />
     </svg>
   );
 }
@@ -44,7 +43,7 @@ export default function LeagueHubPage() {
       title: dict.league.modes.ruchnoyTitle,
       badge: dict.league.modes.ruchnoyBadge,
       desc: dict.league.modes.ruchnoyDesc,
-      icon: <WheelGenericIcon />,
+      icon: <RuchnoyGenericIcon />,
     },
     {
       href: "/league/free",

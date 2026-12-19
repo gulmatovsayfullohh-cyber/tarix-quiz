@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Smartphone } from "lucide-react";
+import { ArrowLeft, ExternalLink, Laptop } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopicPicker from "@/components/league/TopicPicker";
@@ -53,7 +53,7 @@ export default function ProLeaguePage() {
           </div>
 
           <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-(--text)">
-            <Smartphone size={18} className="shrink-0 text-(--accent)" />
+            <Laptop size={18} className="shrink-0 text-(--accent)" />
             <span>{t.deviceNote}</span>
           </div>
 

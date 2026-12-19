@@ -7,12 +7,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Interactive history quiz and classroom league platform for school students.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ff5a1f",
+    background_color: "#FAF8FF",
+    theme_color: "#8B5CF6",
     icons: [
       {
-        src: "/logo.png",
-        sizes: "332x534",
+        src: "/brand/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
       },
     ],

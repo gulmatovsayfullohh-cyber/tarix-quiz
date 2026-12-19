@@ -9,9 +9,6 @@ import { getDict } from "@/lib/i18n";
 import type { Lang } from "@/types";
 import ContinueModal from "./ContinueModal";
 
-const LOGO_BLUR =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAHCAYAAAAvZezQAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAPElEQVR4nGNgYGD4z8DAwMDAxMDAwMDMwMDgwMDw/z8DAwMjAwPDfwYGhv8MDAz/GRgY/jMwMPxnYAAAzbQHB9gK7cUAAAAASUVORK5CYII=";
-
 export default function Navbar() {
   const { lang, setLang } = useSettingsStore();
   const dict = getDict(lang);
@@ -70,20 +67,18 @@ export default function Navbar() {
             aria-label="Top History"
             className="flex min-h-11 items-center gap-2.5 shrink-0"
           >
-            <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-(--border) bg-white p-1 overflow-hidden shadow-[3px_3px_0_var(--shadow-color)]">
+            <span className="flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden">
               <Image
-                src="/logo.png"
+                src="/brand/logo.svg"
                 alt="Top History logo"
                 width={44}
-                height={70}
-                placeholder="blur"
-                blurDataURL={LOGO_BLUR}
+                height={64}
                 className="h-full w-auto object-contain"
                 priority
               />
             </span>
-            <span className="hidden text-xl font-black tracking-tight text-(--text) sm:inline-block">
-              Top <span className="text-(--accent)">History</span>
+            <span className="hidden text-xl font-black text-(--line) sm:inline-block">
+              Top History
             </span>
           </Link>
 
@@ -108,7 +103,7 @@ export default function Navbar() {
                 onClick={() => setLangOpen((o) => !o)}
                 aria-expanded={langOpen}
                 aria-label="Select language"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[2.5px] border-(--border) bg-white px-3.5 text-sm font-black text-[#111111] shadow-[2px_2px_0_var(--shadow-color)] transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--block) px-3.5 text-sm font-black text-(--line) shadow-[2px_2px_0_var(--shadow-color)]"
               >
                 <Globe size={17} />
                 <span>{lang.toUpperCase()}</span>

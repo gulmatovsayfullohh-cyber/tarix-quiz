@@ -1,790 +1,313 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  HelpCircle,
-  RotateCcw,
-  Trophy,
-  Undo2,
-  UserMinus,
-  X,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, HelpCircle, RotateCcw, Trophy, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 
-const STORAGE_KEY = "top_history_ruchnoy_v1";
+type Match = { a: string | null; b: string | null };
+type Stats = { played: number; wins: number; losses: number };
 
-interface BracketBlock {
-  r1: (string | null)[]; // 12 slots
-  r2: (string | null)[]; // 6 slots
-  r3: (string | null)[]; // 3 slots
-  champion: string | null; // 1 slot
-}
-
-interface RuchnoyState {
-  started: boolean;
-  blocks: BracketBlock[];
-  wheelItems: string[];
-  losers: string[];
-  losersWheel: string[];
-  pickedPair: [string, string] | null;
-  pickedSingleLoser: string | null;
-  secondChanceWinners: string[];
-  mode: "main" | "losers";
-}
-
-function createEmptyBlock(): BracketBlock {
-  return {
-    r1: Array(12).fill(null),
-    r2: Array(6).fill(null),
-    r3: Array(3).fill(null),
-    champion: null,
-  };
-}
-
-function buildInitialState(students: string[]): RuchnoyState {
-  const numBlocks = Math.max(1, Math.ceil(students.length / 12));
-  const blocks: BracketBlock[] = [];
-  for (let b = 0; b < numBlocks; b++) {
-    const block = createEmptyBlock();
-    for (let i = 0; i < 12; i++) {
-      const idx = b * 12 + i;
-      if (idx < students.length) {
-        block.r1[i] = students[idx];
-      }
-    }
-    // Auto-advance byes when a pair has only 1 student in r1
-    for (let p = 0; p < 6; p++) {
-      const a = block.r1[p * 2];
-      const c = block.r1[p * 2 + 1];
-      if (a && !c) {
-        block.r2[p] = a;
-      }
-    }
-    blocks.push(block);
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-
-  // Wheel only contains students who actually have an opponent in r1 (or all students if teacher spins)
-  return {
-    started: true,
-    blocks,
-    wheelItems: [...students],
-    losers: [],
-    losersWheel: [],
-    pickedPair: null,
-    pickedSingleLoser: null,
-    secondChanceWinners: [],
-    mode: "main",
-  };
+  return copy;
 }
 
-function placeWinnerInBracket(blocks: BracketBlock[], winner: string): BracketBlock[] {
-  const next = blocks.map((b) => ({
-    r1: [...b.r1],
-    r2: [...b.r2],
-    r3: [...b.r3],
-    champion: b.champion,
-  }));
-
-  for (const block of next) {
-    // Check if winner is in r1 and r2 has an open slot
-    const r1Idx = block.r1.indexOf(winner);
-    if (r1Idx !== -1) {
-      const r2Slot = Math.floor(r1Idx / 2);
-      if (!block.r2[r2Slot]) {
-        block.r2[r2Slot] = winner;
-        return next;
-      }
-    }
-    // Check if winner is in r2 and r3 has an open slot
-    const r2Idx = block.r2.indexOf(winner);
-    if (r2Idx !== -1) {
-      const r3Slot = Math.floor(r2Idx / 2);
-      if (!block.r3[r3Slot]) {
-        block.r3[r3Slot] = winner;
-        return next;
-      }
-    }
-    // Check if winner is in r3 and champion is open
-    if (block.r3.includes(winner) && !block.champion) {
-      block.champion = winner;
-      return next;
-    }
-    // Otherwise fill first available r2 -> r3 -> champion slot
-    const emptyR2 = block.r2.findIndex((x) => !x);
-    if (emptyR2 !== -1) {
-      block.r2[emptyR2] = winner;
-      return next;
-    }
-    const emptyR3 = block.r3.findIndex((x) => !x);
-    if (emptyR3 !== -1) {
-      block.r3[emptyR3] = winner;
-      return next;
-    }
-    if (!block.champion) {
-      block.champion = winner;
-      return next;
-    }
-  }
-  return next;
+function nextPowerOfTwo(value: number) {
+  return value <= 1 ? 1 : 2 ** Math.ceil(Math.log2(value));
 }
-
-const WHEEL_COLORS = ["#FF5A1F", "#FFFFFF", "#FF8A3D", "#F3F4F6"];
 
 export default function RuchnoyClient() {
   const { lang } = useSettingsStore();
   const dict = getDict(lang);
-  const t = dict.league.ruchnoy;
+  const uz = lang === "uz";
+  const ru = lang === "ru";
 
-  const [studentCount, setStudentCount] = useState(12);
-  const [namesText, setNamesText] = useState("");
-  const [state, setState] = useState<RuchnoyState | null>(null);
-  const [history, setHistory] = useState<RuchnoyState[]>([]);
-  const [rotation, setRotation] = useState(0);
-  const [spinning, setSpinning] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
-  const [absentInput, setAbsentInput] = useState("");
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setState(JSON.parse(saved));
-      }
-    } catch {}
-  }, []);
+  const [names, setNames] = useState("");
+  const [count, setCount] = useState(12);
+  const [participants, setParticipants] = useState<string[]>([]);
+  const [pairs, setPairs] = useState<[string, string][]>([]);
+  const [losers, setLosers] = useState<string[]>([]);
+  const [duelIndex, setDuelIndex] = useState(0);
+  const [questionCount, setQuestionCount] = useState(1);
+  const [stats, setStats] = useState<Record<string, Stats>>({});
+  const [rounds, setRounds] = useState<Match[][]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<"draw" | "bracket" | "duel" | "table">("draw");
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
-    if (!state) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
-  }, [state]);
+    const confirmLeave = (event: BeforeUnloadEvent) => {
+      if (!participants.length) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", confirmLeave);
+    return () => window.removeEventListener("beforeunload", confirmLeave);
+  }, [participants.length]);
 
-  const activeWheel = useMemo(() => {
-    if (!state) return [];
-    return state.mode === "main" ? state.wheelItems : state.losersWheel;
-  }, [state]);
+  const liveCount = useMemo(() => {
+    const typed = names.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+    return typed.length || (count > 0 ? count : 0);
+  }, [names, count]);
 
-  const handleStart = (e: React.FormEvent) => {
-    e.preventDefault();
-    const lines = namesText
-      .split(/\r?\n/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const count = Math.max(2, Math.min(60, studentCount));
-    const students =
-      lines.length >= 2
-        ? lines.slice(0, 60)
-        : Array.from({ length: count }, (_, i) => String(i + 1));
-    setHistory([]);
-    setState(buildInitialState(students));
-  };
+  const createSession = () => {
+    let list = names.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+    if (!list.length) list = Array.from({ length: Math.max(2, count) }, (_, index) => String(index + 1));
+    list = shuffle(list);
+    if (!list.length) return;
 
-  const pushHistory = (prev: RuchnoyState) => {
-    setHistory((h) => [...h.slice(-20), prev]);
-  };
-
-  const handleSpin = () => {
-    if (!state || spinning || activeWheel.length === 0) return;
-    if (state.mode === "main" && state.pickedPair) return;
-    if (state.mode === "losers" && state.pickedSingleLoser) return;
-
-    setSpinning(true);
-    const extraSpins = 1440 + Math.floor(Math.random() * 720);
-    setRotation((r) => r + extraSpins);
-
-    setTimeout(() => {
-      setSpinning(false);
-      if (state.mode === "main") {
-        if (state.wheelItems.length === 1) {
-          const solo = state.wheelItems[0];
-          pushHistory(state);
-          setState({
-            ...state,
-            blocks: placeWinnerInBracket(state.blocks, solo),
-            wheelItems: [],
-          });
-          return;
-        }
-        const pool = [...state.wheelItems];
-        const idxA = Math.floor(Math.random() * pool.length);
-        const a = pool.splice(idxA, 1)[0];
-        const idxB = Math.floor(Math.random() * pool.length);
-        const b = pool.splice(idxB, 1)[0];
-        pushHistory(state);
-        setState({
-          ...state,
-          pickedPair: [a, b],
-        });
-      } else {
-        const idx = Math.floor(Math.random() * state.losersWheel.length);
-        const picked = state.losersWheel[idx];
-        pushHistory(state);
-        setState({
-          ...state,
-          pickedSingleLoser: picked,
-        });
-      }
-    }, 1100);
-  };
-
-  const resolveDuel = (outcome: "A" | "B" | "BOTH_LOST") => {
-    if (!state || !state.pickedPair) return;
-    pushHistory(state);
-    const [a, b] = state.pickedPair;
-    const remainingWheel = state.wheelItems.filter((x) => x !== a && x !== b);
-    let nextBlocks = state.blocks;
-    const nextLosers = [...state.losers];
-    const nextLosersWheel = [...state.losersWheel];
-
-    if (outcome === "A") {
-      nextBlocks = placeWinnerInBracket(nextBlocks, a);
-      nextLosers.push(b);
-      nextLosersWheel.push(b);
-    } else if (outcome === "B") {
-      nextBlocks = placeWinnerInBracket(nextBlocks, b);
-      nextLosers.push(a);
-      nextLosersWheel.push(a);
-    } else {
-      nextLosers.push(a, b);
-      nextLosersWheel.push(a, b);
+    const slots = nextPowerOfTwo(list.length);
+    const seeded: Array<string | null> = [...list, ...Array(slots - list.length).fill(null)];
+    const first: Match[] = [];
+    for (let i = 0; i < seeded.length; i += 2) first.push({ a: seeded[i] ?? null, b: seeded[i + 1] ?? null });
+    const generated: Match[][] = [first];
+    const roundCount = Math.ceil(Math.log2(slots));
+    for (let round = 1; round < roundCount; round += 1) {
+      generated.push(Array.from({ length: slots / 2 ** (round + 1) }, () => ({ a: null, b: null })));
     }
 
-    setState({
-      ...state,
-      blocks: nextBlocks,
-      wheelItems: remainingWheel,
-      losers: nextLosers,
-      losersWheel: nextLosersWheel,
-      pickedPair: null,
+    first.forEach((match, index) => {
+      const bye = match.a && !match.b ? match.a : !match.a && match.b ? match.b : null;
+      if (bye && generated[1]) {
+        generated[1][Math.floor(index / 2)][index % 2 === 0 ? "a" : "b"] = bye;
+      }
+    });
+
+    setParticipants(list);
+    setPairs(first.filter((match) => match.a && match.b).map((match) => [match.a as string, match.b as string]));
+    setLosers([]);
+    setDuelIndex(0);
+    setQuestionCount(1);
+    setStats(Object.fromEntries(list.map((name) => [name, { played: 0, wins: 0, losses: 0 }])));
+    setRounds(generated);
+    setSelected(null);
+    setTab("bracket");
+  };
+
+  const resetSession = () => {
+    setParticipants([]); setPairs([]); setLosers([]); setStats({});
+    setRounds([]); setNames(""); setCount(12); setSelected(null);
+    setDuelIndex(0); setQuestionCount(1); setTab("draw");
+  };
+
+  const advanceSelected = () => {
+    if (!selected) return;
+    setRounds((current) => {
+      const next = current.map((round) => round.map((match) => ({ ...match })));
+      let fromRound = -1;
+      let fromMatch = -1;
+      for (let r = 0; r < next.length; r += 1) {
+        for (let m = 0; m < next[r].length; m += 1) {
+          if (next[r][m].a === selected || next[r][m].b === selected) {
+            fromRound = r; fromMatch = m;
+            r = next.length; break;
+          }
+        }
+      }
+      if (fromRound < 0 || fromRound >= next.length - 1) return current;
+      const targetMatch = Math.floor(fromMatch / 2);
+      const slot = fromMatch % 2 === 0 ? "a" : "b";
+      next[fromRound + 1][targetMatch][slot] = selected;
+      setSelected(null);
+      return next;
     });
   };
 
-  const resolveLoserSecondChance = (won: boolean) => {
-    if (!state || !state.pickedSingleLoser) return;
-    pushHistory(state);
-    const picked = state.pickedSingleLoser;
-    setState({
-      ...state,
-      losersWheel: state.losersWheel.filter((x) => x !== picked),
-      secondChanceWinners: won
-        ? [...state.secondChanceWinners, picked]
-        : state.secondChanceWinners,
-      pickedSingleLoser: null,
+  const finishDuel = (result: "a" | "b" | "none") => {
+    const pair = pairs[duelIndex];
+    if (!pair) return;
+    const [a, b] = pair;
+    setStats((old) => {
+      const copy = { ...old };
+      if (result === "none") {
+        copy[a] = { ...copy[a], played: copy[a].played + 1, losses: copy[a].losses + 1 };
+        copy[b] = { ...copy[b], played: copy[b].played + 1, losses: copy[b].losses + 1 };
+      } else {
+        const winner = result === "a" ? a : b;
+        const loser = result === "a" ? b : a;
+        copy[winner] = { ...copy[winner], played: copy[winner].played + 1, wins: copy[winner].wins + 1 };
+        copy[loser] = { ...copy[loser], played: copy[loser].played + 1, losses: copy[loser].losses + 1 };
+      }
+      return copy;
     });
+    if (result === "none") setLosers((old) => [...new Set([...old, a, b])]);
+    else setLosers((old) => [...new Set([...old, result === "a" ? b : a])]);
+    setDuelIndex((index) => index + 1);
+    setQuestionCount(1);
   };
 
-  const handleRemoveAbsent = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!state || !absentInput.trim()) return;
-    const target = absentInput.trim();
-    pushHistory(state);
-    setState({
-      ...state,
-      wheelItems: state.wheelItems.filter((x) => x !== target),
-      losersWheel: state.losersWheel.filter((x) => x !== target),
-    });
-    setAbsentInput("");
+  const redrawLosers = () => {
+    const shuffled = shuffle(losers);
+    setPairs(Array.from({ length: Math.floor(shuffled.length / 2) }, (_, index) =>
+      [shuffled[index * 2], shuffled[index * 2 + 1]] as [string, string]
+    ));
+    setDuelIndex(0);
   };
 
-  const handleUndo = () => {
-    if (history.length === 0) return;
-    const prev = history[history.length - 1];
-    setHistory((h) => h.slice(0, -1));
-    setState(prev);
-  };
+  const rows = useMemo(() => participants.map((name, index) => {
+    const value = stats[name] ?? { played: 0, wins: 0, losses: 0 };
+    const status = losers.includes(name)
+      ? (uz ? "Chiqib ketdi" : ru ? "Выбыл" : "Eliminated")
+      : index === 0
+        ? (uz ? "Chempion" : ru ? "Чемпион" : "Champion")
+        : (uz ? "O'yinda" : ru ? "В игре" : "In play");
+    return { name, rank: index + 1, ...value, score: value.wins * 3, status };
+  }), [participants, stats, losers, uz, ru]);
 
-  const handleReset = () => {
-    setState(null);
-    setHistory([]);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {}
+  const livePair = pairs[duelIndex];
+  const labels = {
+    draw: uz ? "Qura" : ru ? "Жеребьевка" : "Draw",
+    bracket: uz ? "Setka" : ru ? "Сетка" : "Bracket",
+    duel: "Duel",
+    table: uz ? "Jadval" : ru ? "Таблица" : "Table",
   };
 
   return (
     <div className="site-container max-w-6xl">
-      <div className="mb-6 flex items-center justify-between gap-3 flex-wrap">
-        <Link href="/league" className="btn-ghost min-h-11 px-4 text-xs">
-          <ArrowLeft size={14} />
-          <span>{dict.league.backLeagues}</span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setRulesOpen(true)}
-            className="btn-ghost min-h-11 px-4 text-xs"
-          >
-            <HelpCircle size={15} />
-            <span>{t.howItWorks}</span>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/league" className="btn-ghost min-h-11 px-4 text-sm"><ArrowLeft size={16} />{dict.league.backLeagues}</Link>
+        <div className="flex gap-2">
+          <button type="button" className="btn-ghost min-h-11 px-4 text-sm" onClick={() => setHelpOpen(true)}>
+            <HelpCircle size={16} />{uz ? "Qanday ishlaydi?" : ru ? "Как это работает?" : "How it works"}
           </button>
-          {state && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="btn-ghost min-h-11 px-4 text-xs"
-            >
-              <RotateCcw size={15} />
-              <span>{t.resetBtn}</span>
-            </button>
-          )}
+          <button type="button" className="btn-ghost min-h-11 px-4 text-sm" onClick={resetSession}>
+            <RotateCcw size={16} />{uz ? "Yangi seans" : ru ? "Новая сессия" : "New session"}
+          </button>
         </div>
       </div>
 
-      {!state ? (
-        <form
-          onSubmit={handleStart}
-          className="brutal-card max-w-xl mx-auto p-6 sm:p-8 space-y-5"
-        >
-          <h1 className="text-2xl sm:text-3xl font-black text-(--text)">
-            {t.setupTitle}
-          </h1>
+      <aside className="mb-6 rounded-[18px] border-2 border-(--line) bg-(--block) p-5 shadow-[4px_4px_0_var(--line)]">
+        <span className="rounded-full border-2 border-(--line) px-3 py-1 text-xs font-black">2 Groups</span>
+        <h2 className="mt-3 text-xl">{uz ? "Saytimizning o'zida" : ru ? "На нашем сайте" : "On our site"}</h2>
+        <p className="mt-2">{uz ? "Bitta proyektorda 2 guruhga bo'linib bellashing." : ru ? "Разделитесь на 2 группы и соревнуйтесь на одном проекторе." : "Split into 2 groups and compete on one projector."}</p>
+      </aside>
 
-          <div>
-            <label className="block text-sm font-extrabold text-(--text) mb-2">
-              {t.studentCountLabel}
-            </label>
-            <input
-              type="number"
-              min={2}
-              max={60}
-              value={studentCount}
-              onChange={(e) => setStudentCount(Number(e.target.value))}
-              className="modern-input"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-extrabold text-(--text) mb-2">
-              {t.namesLabel}
-            </label>
-            <textarea
-              rows={4}
-              value={namesText}
-              onChange={(e) => setNamesText(e.target.value)}
-              placeholder={t.namesPlaceholder}
-              className="modern-input py-3 h-auto"
-            />
-          </div>
-
-          <button type="submit" className="btn-primary w-full">
-            {t.startTournament}
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Ruchnoy steps">
+        {(["draw", "bracket", "duel", "table"] as const).map((item) => (
+          <button key={item} type="button" onClick={() => setTab(item)} className={`min-h-12 rounded-[14px] border-2 border-(--line) px-3 font-black shadow-[3px_3px_0_var(--line)] ${tab === item ? "bg-(--block-strong) text-white" : "bg-(--block) text-(--line)"}`}>
+            {labels[item]}
           </button>
-        </form>
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[360px_1fr] items-start">
-          {/* LEFT: SPIN WHEEL & CONTROLS */}
-          <div className="brutal-card p-5 space-y-5">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setState({ ...state, mode: "main" })}
-                className={`flex-1 min-h-11 rounded-xl border-2 border-(--border) text-xs font-black ${
-                  state.mode === "main"
-                    ? "bg-(--accent) text-[#111111]"
-                    : "bg-(--bg-muted) text-(--text)"
-                }`}
-              >
-                {t.mainWheel} ({state.wheelItems.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setState({ ...state, mode: "losers" })}
-                className={`flex-1 min-h-11 rounded-xl border-2 border-(--border) text-xs font-black ${
-                  state.mode === "losers"
-                    ? "bg-(--accent) text-[#111111]"
-                    : "bg-(--bg-muted) text-(--text)"
-                }`}
-              >
-                {t.losersWheel} ({state.losersWheel.length})
-              </button>
-            </div>
+        ))}
+      </nav>
 
-            {/* Pure SVG Spin Wheel */}
-            <div className="relative mx-auto w-64 h-64 flex items-center justify-center">
-              {/* Pointer */}
-              <div
-                className="absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-10 border-r-10 border-t-16 border-l-transparent border-r-transparent border-t-(--border)"
-                aria-hidden="true"
-              />
-              <svg
-                viewBox="0 0 200 200"
-                className="w-full h-full drop-shadow-[4px_4px_0_var(--shadow-color)]"
-                style={{
-                  transform: `rotate(${rotation}deg)`,
-                  transition: "transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                }}
-              >
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="95"
-                  fill="var(--bg-elevated)"
-                  stroke="var(--border)"
-                  strokeWidth="6"
-                />
-                {activeWheel.length === 0 ? (
-                  <text
-                    x="100"
-                    y="105"
-                    textAnchor="middle"
-                    fontSize="14"
-                    fontWeight="900"
-                    fill="var(--text-muted)"
-                  >
-                    0
-                  </text>
-                ) : activeWheel.length === 1 ? (
-                  <>
-                    <circle cx="100" cy="100" r="89" fill="#FF5A1F" />
-                    <text
-                      x="100"
-                      y="106"
-                      textAnchor="middle"
-                      fontSize="20"
-                      fontWeight="900"
-                      fill="#111111"
-                    >
-                      {activeWheel[0]}
-                    </text>
-                  </>
-                ) : (
-                  activeWheel.map((label, idx) => {
-                    const count = activeWheel.length;
-                    const angle = (2 * Math.PI) / count;
-                    const startAngle = idx * angle - Math.PI / 2;
-                    const endAngle = startAngle + angle;
-                    const x1 = 100 + 90 * Math.cos(startAngle);
-                    const y1 = 100 + 90 * Math.sin(startAngle);
-                    const x2 = 100 + 90 * Math.cos(endAngle);
-                    const y2 = 100 + 90 * Math.sin(endAngle);
-                    const largeArc = angle > Math.PI ? 1 : 0;
-                    const midAngle = startAngle + angle / 2;
-                    const tx = 100 + 62 * Math.cos(midAngle);
-                    const ty = 100 + 62 * Math.sin(midAngle);
-                    const color = WHEEL_COLORS[idx % WHEEL_COLORS.length];
-
-                    return (
-                      <g key={`${label}-${idx}`}>
-                        <path
-                          d={`M100,100 L${x1},${y1} A90,90 0 ${largeArc},1 ${x2},${y2} Z`}
-                          fill={color}
-                          stroke="#111111"
-                          strokeWidth="2"
-                        />
-                        <text
-                          x={tx}
-                          y={ty}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize={count > 16 ? "9" : "12"}
-                          fontWeight="900"
-                          fill="#111111"
-                        >
-                          {label.slice(0, 6)}
-                        </text>
-                      </g>
-                    );
-                  })
-                )}
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="16"
-                  fill="#FFFFFF"
-                  stroke="#111111"
-                  strokeWidth="4"
-                />
-              </svg>
-            </div>
-
-            <button
-              type="button"
-              disabled={
-                spinning ||
-                activeWheel.length === 0 ||
-                Boolean(state.pickedPair) ||
-                Boolean(state.pickedSingleLoser)
-              }
-              onClick={handleSpin}
-              className="btn-primary w-full"
-            >
-              {spinning
-                ? t.spinning
-                : state.mode === "main"
-                ? t.spinBtn
-                : t.pickOneLoser}
+      {tab === "draw" && (
+        <section className="brutal-card mt-6 p-5 sm:p-7">
+          <div className="grid gap-5 md:grid-cols-2">
+            <label className="font-black">{uz ? "Ismlar (har qatorda bitta)" : ru ? "Имена (по одному в строке)" : "Names (one per line)"}
+              <textarea rows={7} value={names} onChange={(event) => setNames(event.target.value)} className="modern-input mt-2 h-auto py-3" />
+            </label>
+            <label className="font-black">{uz ? "Yoki ishtirokchilar soni" : ru ? "Или количество участников" : "Or participant count"}
+              <input type="number" min={2} max={256} value={count} onChange={(event) => setCount(Number(event.target.value))} className="modern-input mt-2" />
+            </label>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <span className="rounded-full border-2 border-(--line) bg-(--rhombus) px-4 py-2 text-sm font-black">{liveCount} {uz ? "ishtirokchi" : ru ? "участников" : "participants"}</span>
+            <button type="button" onClick={createSession} className="btn-primary" style={{ background: "var(--start)", color: "var(--line)" }}>
+              {uz ? "Qura tashlash" : ru ? "Провести жеребьевку" : "Draw"}
             </button>
-
-            {/* Current Duel Box (Main Mode) */}
-            {state.mode === "main" && state.pickedPair && (
-              <div className="rounded-2xl border-[3px] border-(--border) bg-(--bg-muted) p-4 space-y-3">
-                <p className="text-xs font-black uppercase text-center text-(--text-muted)">
-                  {t.duelTitle}
-                </p>
-                <div className="flex items-center justify-center gap-3 text-lg font-black">
-                  <span className="rounded-xl border-2 border-(--border) bg-(--accent) px-4 py-2 text-[#111111]">
-                    A: {state.pickedPair[0]}
-                  </span>
-                  <span>VS</span>
-                  <span className="rounded-xl border-2 border-(--border) bg-(--bg-elevated) px-4 py-2 text-(--text)">
-                    B: {state.pickedPair[1]}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => resolveDuel("A")}
-                    className="min-h-11 rounded-xl border-2 border-(--border) bg-(--accent) text-xs font-black text-[#111111]"
-                  >
-                    {t.aWon}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => resolveDuel("B")}
-                    className="min-h-11 rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-xs font-black text-(--text)"
-                  >
-                    {t.bWon}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => resolveDuel("BOTH_LOST")}
-                    className="min-h-11 rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-xs font-black text-(--danger)"
-                  >
-                    {t.bothLost}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Losers Second Chance Pick */}
-            {state.mode === "losers" && state.pickedSingleLoser && (
-              <div className="rounded-2xl border-[3px] border-(--border) bg-(--bg-muted) p-4 space-y-3 text-center">
-                <div className="text-xl font-black text-(--text)">
-                  {state.pickedSingleLoser}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => resolveLoserSecondChance(true)}
-                    className="min-h-11 rounded-xl border-2 border-(--border) bg-(--accent) text-xs font-black text-[#111111]"
-                  >
-                    {t.winnerLabel} ✓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => resolveLoserSecondChance(false)}
-                    className="min-h-11 rounded-xl border-2 border-(--border) bg-(--bg-elevated) text-xs font-black text-(--text)"
-                  >
-                    {t.close}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Undo & Remove Absent */}
-            <div className="space-y-3 pt-2 border-t-2 border-(--border)">
-              <button
-                type="button"
-                disabled={history.length === 0}
-                onClick={handleUndo}
-                className="btn-ghost w-full min-h-11 text-xs"
-              >
-                <Undo2 size={14} />
-                <span>{t.undoBtn}</span>
-              </button>
-
-              <form onSubmit={handleRemoveAbsent} className="flex gap-2">
-                <input
-                  type="text"
-                  value={absentInput}
-                  onChange={(e) => setAbsentInput(e.target.value)}
-                  placeholder={t.absentLabel}
-                  className="modern-input min-h-11 text-xs"
-                />
-                <button
-                  type="submit"
-                  className="btn-ghost min-h-11 px-3 text-xs shrink-0"
-                  title={t.removeBtn}
-                >
-                  <UserMinus size={15} />
-                </button>
-              </form>
-            </div>
           </div>
-
-          {/* RIGHT: 12-6-3-1 TREE BRACKET */}
-          <div className="space-y-6">
-            {state.blocks.map((block, bIdx) => (
-              <div key={bIdx} className="brutal-card p-5 overflow-x-auto">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-black uppercase tracking-wider text-(--text-muted)">
-                    {t.blockLabel} #{bIdx + 1}
-                  </h2>
-                  {block.champion && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3 py-1 text-xs font-black text-[#111111]">
-                      <Trophy size={14} />
-                      {t.champion}: {block.champion}
-                    </span>
-                  )}
-                </div>
-
-                {/* 12 -> 6 -> 3 -> 1 Tree Layout */}
-                <div className="min-w-[680px] space-y-5">
-                  {/* Top: 1 Champion */}
-                  <div className="flex justify-center">
-                    <div className="w-44 h-12 rounded-xl border-[3px] border-(--border) bg-(--accent) text-[#111111] flex items-center justify-center font-black text-sm">
-                      {block.champion ? `🏆 ${block.champion}` : t.champion}
-                    </div>
-                  </div>
-
-                  {/* Connector SVG 1 -> 3 */}
-                  <svg viewBox="0 0 600 28" className="w-full h-7" aria-hidden="true">
-                    <path
-                      d="M300 0 C300 18, 100 6, 100 28 M300 0 L300 28 M300 0 C300 18, 500 6, 500 28"
-                      fill="none"
-                      stroke="var(--border)"
-                      strokeWidth="2.5"
-                    />
-                  </svg>
-
-                  {/* Row 2: 3 Boxes */}
-                  <div className="grid grid-cols-3 gap-6">
-                    {block.r3.map((cell, i) => (
-                      <div
-                        key={i}
-                        className="h-11 rounded-xl border-[2.5px] border-(--border) bg-(--bg-muted) flex items-center justify-center font-extrabold text-sm"
-                      >
-                        {cell || "—"}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Connector SVG 3 -> 6 */}
-                  <svg viewBox="0 0 600 24" className="w-full h-6" aria-hidden="true">
-                    {[100, 300, 500].map((cx) => (
-                      <path
-                        key={cx}
-                        d={`M${cx} 0 L${cx - 50} 24 M${cx} 0 L${cx + 50} 24`}
-                        fill="none"
-                        stroke="var(--border)"
-                        strokeWidth="2"
-                      />
-                    ))}
-                  </svg>
-
-                  {/* Row 3: 6 Boxes */}
-                  <div className="grid grid-cols-6 gap-3">
-                    {block.r2.map((cell, i) => (
-                      <div
-                        key={i}
-                        className="h-10 rounded-xl border-2 border-(--border) bg-(--bg-muted) flex items-center justify-center font-extrabold text-xs"
-                      >
-                        {cell || "—"}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Connector SVG 6 -> 12 */}
-                  <svg viewBox="0 0 600 22" className="w-full h-5" aria-hidden="true">
-                    {[50, 150, 250, 350, 450, 550].map((cx) => (
-                      <path
-                        key={cx}
-                        d={`M${cx} 0 L${cx - 24} 22 M${cx} 0 L${cx + 24} 22`}
-                        fill="none"
-                        stroke="var(--border)"
-                        strokeWidth="2"
-                      />
-                    ))}
-                  </svg>
-
-                  {/* Bottom Row: 12 Boxes */}
-                  <div className="grid grid-cols-12 gap-1.5">
-                    {block.r1.map((cell, i) => (
-                      <div
-                        key={i}
-                        className="h-10 rounded-lg border-2 border-(--border) bg-(--bg-elevated) flex items-center justify-center font-black text-xs px-1 truncate"
-                        title={cell || ""}
-                      >
-                        {cell || "—"}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            {/* Losers & Second-Chance List */}
-            {state.losers.length > 0 && (
-              <div className="brutal-card p-5 space-y-3">
-                <h3 className="text-sm font-black text-(--text)">
-                  {t.losersList} ({state.losers.length})
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {state.losers.map((item, idx) => (
-                    <span
-                      key={`${item}-${idx}`}
-                      className="rounded-lg border-2 border-(--border) bg-(--bg-muted) px-3 py-1 text-xs font-extrabold"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-                {state.secondChanceWinners.length > 0 && (
-                  <div className="pt-2 border-t-2 border-(--border)">
-                    <p className="text-xs font-black text-(--success) mb-1.5">
-                      {t.secondChanceWinner}:
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {state.secondChanceWinners.map((w, i) => (
-                        <span
-                          key={i}
-                          className="rounded-lg border-2 border-(--border) bg-(--accent) px-3 py-1 text-xs font-black text-[#111111]"
-                        >
-                          ★ {w}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        </section>
       )}
 
-      {/* How does it work Modal */}
-      {rulesOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="brutal-card max-w-md w-full p-6 space-y-4 relative animate-fade-in">
-            <button
-              type="button"
-              onClick={() => setRulesOpen(false)}
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-muted)"
-            >
-              <X size={18} />
-            </button>
-            <h2 className="text-xl font-black text-(--text)">{t.rulesTitle}</h2>
-            <ul className="space-y-2.5 text-sm font-semibold text-(--text-muted)">
-              {t.rulesSteps.map((step, i) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => setRulesOpen(false)}
-              className="btn-primary w-full"
-            >
-              {t.close}
-            </button>
+      {tab === "bracket" && (
+        <section className="brutal-card mt-6 p-4 sm:p-6">
+          {!rounds.length ? (
+            <p className="font-bold">{uz ? "Avval ishtirokchilarni kiriting." : ru ? "Сначала добавьте участников." : "Add participants first."}</p>
+          ) : (
+            <>
+              <div className="mb-5 flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {rounds.flatMap((round, r) => round.flatMap((match, m) =>
+                    [match.a, match.b].filter((name): name is string => Boolean(name)).map((name) => (
+                      <button key={`${r}-${m}-${name}`} type="button" onClick={() => setSelected(name)} className={`min-h-11 rounded-xl border-2 border-(--line) px-3 font-black ${selected === name ? "bg-(--start)" : "bg-(--block)"}`}>{name}</button>
+                    ))
+                  ))}
+                </div>
+                <button type="button" disabled={!selected} onClick={advanceSelected} className="btn-primary">
+                  {uz ? "Keyingi bosqichga o'tkazish" : ru ? "Перевести в следующий раунд" : "Advance"}
+                </button>
+              </div>
+              <div className="overflow-x-auto pb-4">
+                <div className="flex min-w-max items-center gap-8">
+                  {rounds.map((round, roundIndex) => (
+                    <div key={roundIndex} className="flex min-h-44 flex-col justify-around gap-5" style={{ minHeight: `${Math.max(round.length * 92, 180)}px` }}>
+                      <strong className="text-center">{uz ? `${roundIndex + 1}-tur` : ru ? `${roundIndex + 1}-й тур` : `Round ${roundIndex + 1}`}</strong>
+                      {round.map((match, matchIndex) => (
+                        <div key={matchIndex} className="w-44 rounded-[14px] border-2 border-(--line) bg-(--block) p-3 shadow-[3px_3px_0_var(--line)]">
+                          <button type="button" onClick={() => match.a && setSelected(match.a)} className="block w-full text-left font-black">{match.a || "—"}</button>
+                          <hr className="my-2 border-(--line)" />
+                          <button type="button" onClick={() => match.b && setSelected(match.b)} className="block w-full text-left font-black">{match.b || "—"}</button>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                  <div className="w-44 rounded-[14px] border-2 border-(--line) bg-(--start) p-4 text-center font-black">
+                    <Trophy className="mx-auto mb-2" size={24} />
+                    {rounds.at(-1)?.[0]?.a || (uz ? "Chempion" : ru ? "Чемпион" : "Champion")}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {tab === "duel" && (
+        <section className="brutal-card mt-6 p-5 text-center sm:p-7">
+          {livePair ? (
+            <>
+              <span className="rounded-full border-2 border-(--line) bg-(--rhombus) px-3 py-1 text-sm font-black">{uz ? "Savol" : ru ? "Вопрос" : "Question"} {questionCount}/3</span>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-[14px] border-2 border-(--line) bg-(--block) p-8 text-2xl font-black">A · {livePair[0]}</div>
+                <div className="rounded-[14px] border-2 border-(--line) bg-(--block) p-8 text-2xl font-black">B · {livePair[1]}</div>
+              </div>
+              <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+                <button type="button" className="btn-primary" onClick={() => finishDuel("a")}>A {uz ? "yutdi" : ru ? "выиграл" : "won"}</button>
+                <button type="button" className="btn-primary" onClick={() => finishDuel("b")}>B {uz ? "yutdi" : ru ? "выиграл" : "won"}</button>
+                <button type="button" className="btn-ghost" onClick={() => finishDuel("none")}>{uz ? "Ikkalasi ham yutqazdi" : ru ? "Оба проиграли" : "Both lost"}</button>
+              </div>
+              {questionCount < 3 && <button type="button" className="btn-ghost mt-4" onClick={() => setQuestionCount((value) => value + 1)}>{questionCount}/3</button>}
+            </>
+          ) : <p className="font-bold">{uz ? "Joriy juftlik tugadi." : ru ? "Текущие пары завершены." : "Current pairs are complete."}</p>}
+          {losers.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <span className="font-black">{uz ? "Yutqazganlar:" : ru ? "Проигравшие:" : "Losers:"} {losers.join(", ")}</span>
+              <button type="button" className="btn-ghost" onClick={redrawLosers}>{uz ? "Yutqazganlarni qayta qur'a qiling" : ru ? "Перепровести проигравших" : "Redraw losers"}</button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === "table" && (
+        <section className="brutal-card mt-6 overflow-x-auto p-4">
+          <div className="mb-4 flex justify-end no-print">
+            <button type="button" className="btn-primary" onClick={() => window.print()}>{uz ? "PDF yuklab olish" : ru ? "Скачать PDF" : "Download PDF"}</button>
+          </div>
+          <table className="w-full min-w-[700px] border-collapse text-left">
+            <thead><tr>{["#", uz ? "Ishtirokchi" : ru ? "Участник" : "Participant", uz ? "O'ynadi" : ru ? "Игр" : "Played", uz ? "G'alaba" : ru ? "Победы" : "Wins", uz ? "Mag'lubiyat" : ru ? "Поражения" : "Losses", "Score", "Status"].map((head) => <th key={head} className="border-b-2 border-(--line) p-3">{head}</th>)}</tr></thead>
+            <tbody>{rows.map((row) => (
+              <tr key={row.name}><td className="border-b border-(--line) p-3">{row.rank}</td><td className="border-b border-(--line) p-3 font-black">{row.name}</td><td className="border-b border-(--line) p-3">{row.played}</td><td className="border-b border-(--line) p-3">{row.wins}</td><td className="border-b border-(--line) p-3">{row.losses}</td><td className="border-b border-(--line) p-3">{row.score}</td><td className="border-b border-(--line) p-3">{row.status}</td></tr>
+            ))}</tbody>
+          </table>
+        </section>
+      )}
+
+      {helpOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--line)/60 p-4" role="dialog" aria-modal="true">
+          <div className="brutal-card max-w-md p-6">
+            <button type="button" onClick={() => setHelpOpen(false)} className="float-right flex h-10 w-10 items-center justify-center rounded-xl border-2 border-(--line) bg-(--block)" aria-label="Close"><X size={18} /></button>
+            <h2 className="text-xl">{uz ? "Qanday ishlaydi?" : ru ? "Как это работает?" : "How it works"}</h2>
+            <ol className="mt-4 grid list-decimal gap-2 pl-5 text-sm">
+              {(uz ? ["Ismlar yoki son kiriting.", "Qura tashlang.", "Setka yoki Duelda g'olibni tanlang.", "Jadvalni kuzating va PDF saqlang."]
+                : ru ? ["Введите имена или количество.", "Проведите жеребьевку.", "Выберите победителя в сетке или дуэли.", "Следите за таблицей и сохраните PDF."]
+                : ["Enter names or a participant count.", "Draw the pairs.", "Advance the winner in bracket or duel.", "Follow the table and save PDF."]).map((step) => <li key={step}>{step}</li>)}
+            </ol>
           </div>
         </div>
       )}

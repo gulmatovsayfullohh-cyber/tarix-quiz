@@ -102,7 +102,7 @@ export const ru = {
     modes: {
       ruchnoyTitle: "Ручной (Ruchnoy)",
       ruchnoyBadge: "С учителем",
-      ruchnoyDesc: "Устный турнир в классе с турнирной сеткой и колесом выбора.",
+      ruchnoyDesc: "Устный турнир в классе с турнирной сеткой.",
       freeTitle: "Без регистрации",
       freeBadge: "Быстрая игра",
       freeDesc: "Играйте на одном экране через Bamboozle или нашу дуэль 2 команд.",
@@ -160,7 +160,7 @@ export const ru = {
       bamboozleCardTitle: "Bamboozle",
       bamboozleCardDesc: "Откройте игру Bamboozle, прикреплённую к выбранной теме.",
       siteCardTitle: "Наш сайт",
-      siteCardDesc: "Разделённый экран для 2 команд на одном проекторе или телефоне.",
+      siteCardDesc: "Разделитесь на 2 команды и соревнуйтесь на одном проекторе.",
       noLink: "Ссылка для этой темы ещё не добавлена.",
       openTopicLink: "Открыть ссылку Bamboozle",
       selectTopicFirst: "Выберите класс, предмет и тему",
