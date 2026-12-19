@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { isAdminServer } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
+import { getCurrentUserSession } from "@/lib/auth";
 
 const ResultSchema = z.object({
   fan: z.string().min(1).max(120),
@@ -33,6 +34,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const session = await getCurrentUserSession(req);
+  if (!session || session.type !== "telegram") {
+    return NextResponse.json({ success: true, stored: false, reason: "guest" });
+  }
   const body = await req.json().catch(() => null);
   const parsed = ResultSchema.safeParse(body);
   if (!parsed.success) {

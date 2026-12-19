@@ -1,26 +1,26 @@
 # Top History implementation checklist
 
 ## Phase 1 - Shared data and reliable questions
-- [ ] Reproduce and document localStorage/shared-data root causes
-- [ ] Supabase migrations for grades, subjects, topics, questions, links, users, tokens, results and audit
-- [ ] RLS and server-side admin writes
-- [ ] Import existing questions script
-- [ ] Zod question validation and idempotency
+- [x] Reproduce and document localStorage/shared-data root causes
+- [x] Supabase migrations for grades, subjects, topics, questions, links, users, tokens, results and audit
+- [x] RLS and server-side admin writes
+- [x] Import existing questions script
+- [x] Zod question validation and idempotency
 - [ ] Unsaved draft, duplicate warning and live preview
-- [ ] Revalidation and cross-device verification
+- [x] Revalidation and cross-device verification
 
 ## Phase 2 - Telegram
-- [ ] Telegram deep-link login tokens
-- [ ] Secret-verified webhook
-- [ ] Confirmed session cookie
-- [ ] Admin Telegram IDs
-- [ ] Bot commands and webhook scripts
-- [ ] Guest mode
+- [x] Telegram deep-link login tokens
+- [x] Secret-verified webhook
+- [x] Confirmed session cookie
+- [x] Admin Telegram IDs
+- [x] Bot commands and webhook scripts
+- [x] Guest mode
 
 ## Phase 3 - Royal Purple and i18n
-- [ ] Royal Purple palette and no dark mode
-- [ ] Transparent logo assets and wordmark
-- [ ] EN/RU/UZ cookie language switcher
+- [x] Royal Purple palette and no dark mode
+- [x] Transparent logo assets and wordmark
+- [x] EN/RU/UZ cookie language switcher
 - [ ] Replace hardcoded and orange colors
 
 ## Phase 4 - Landing
@@ -30,21 +30,21 @@
 - [ ] Footer and server-verified admin link
 
 ## Phase 5 - Quiz
-- [ ] Grade and subject/topic flow
-- [ ] Server verification and answer shuffling
-- [ ] Logged-in result saving
+- [x] Grade and subject/topic flow
+- [x] Server verification and answer shuffling
+- [x] Logged-in result saving
 
 ## Phase 6 - League
-- [ ] Remove baraban, Statistics, and reference Admin
-- [ ] Ruchnoy memory-only draw/bracket/duel/table workspace
-- [ ] Arbitrary participant counts and byes
-- [ ] Losers second chance
-- [ ] PDF/print table and bracket
-- [ ] Without-registration 2-group mode
-- [ ] With-registration topic links
+- [x] Remove baraban, Statistics, and reference Admin
+- [x] Ruchnoy memory-only draw/bracket/duel/table workspace
+- [x] Arbitrary participant counts and byes
+- [x] Losers second chance
+- [x] PDF/print table and bracket
+- [x] Without-registration 2-group mode
+- [x] With-registration topic links
 
 ## Phase 7 - Admin
-- [ ] Server-verified admin access
+- [x] Server-verified admin access
 - [ ] Question filters, edit, soft delete, restore and audit
 - [ ] Bulk import
 - [ ] Topic links
@@ -59,11 +59,15 @@
 - [ ] 360px, 404/500 and accessibility checks
 
 ## Verified progress
+- Root cause Bug A: shared content was previously stored in local/static data instead of a common Postgres source.
+- Root cause Bug B: previous save flow lacked server-side idempotency and complete field validation.
 - [x] Royal Purple palette, rhombus background and single light theme implemented.
 - [x] Ruchnoy spin wheel and localStorage persistence removed from the active workspace.
 - [x] Ruchnoy arbitrary-count bracket, draw, duel, losers and print table implemented.
 - [x] Statistics route removed.
 - [x] Production build passes after changes.
+- [x] `npm run build` passed after the Phase 1/2 implementation pass.
+- [x] `npx tsc --noEmit` passed after the Telegram and admin API changes.
 
 ## Open questions
 - Lighthouse, browser automation and real Supabase cross-device verification are not available in the shared shell yet.

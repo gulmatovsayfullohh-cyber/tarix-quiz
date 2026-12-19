@@ -23,6 +23,8 @@ export interface Question {
   izoh: string;
   sinf?: number;
   lang?: Lang;
+  status?: "draft" | "published";
+  deleted_at?: string | null;
   isLocal?: boolean;
 }
 

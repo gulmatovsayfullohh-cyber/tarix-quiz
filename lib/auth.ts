@@ -22,6 +22,21 @@ export function verifyAdminToken(submitted: string): boolean {
 }
 
 export async function isAdminServer(req?: NextRequest): Promise<boolean> {
+  const userSession = await getCurrentUserSession(req);
+  if (userSession?.role === "admin") return true;
+
+  const adminTelegramIds = (process.env.ADMIN_TELEGRAM_IDS || "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  if (
+    userSession?.type === "telegram" &&
+    userSession.telegramId &&
+    adminTelegramIds.includes(userSession.telegramId)
+  ) {
+    return true;
+  }
+
   const expected = (process.env.ADMIN_TOKEN ?? "").trim();
   if (!expected) return false;
 

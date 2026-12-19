@@ -96,6 +96,8 @@ async function main() {
       izoh: q.izoh || "",
       sinf: Number(q.sinf || 8),
       lang: q.lang || "uz",
+      status: "published",
+      deleted_at: null,
     }));
 
   if (toInsert.length === 0) {

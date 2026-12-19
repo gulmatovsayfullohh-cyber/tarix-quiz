@@ -19,8 +19,8 @@ export const AdminQuestionSchema = z.object({
   ),
   javob: z.number().int().min(0).max(3),
   izoh: z.string().trim().max(500),
-  sinf: z.number().int().min(8).max(11),
-  language: z.enum(["uz", "ru"]),
+  sinf: z.number().int().min(5).max(11),
+  language: z.enum(["uz", "ru", "en"]),
   status: z.enum(["draft", "published"]),
   idempotencyKey: z.uuid(),
 });

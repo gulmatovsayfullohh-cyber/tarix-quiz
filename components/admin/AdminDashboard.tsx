@@ -53,6 +53,7 @@ export default function AdminDashboard() {
   const [gradeFilter, setGradeFilter] = useState<number | "ALL">("ALL");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [qModal, setQModal] = useState<{ open: boolean; q: Question }>({
     open: false,
@@ -112,21 +113,35 @@ export default function AdminDashboard() {
 
   const saveQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
     setError("");
     const q = qModal.q;
     const method = q.id && !q.id.startsWith("local-") ? "PUT" : "POST";
+    const idempotencyKey = crypto.randomUUID();
     const res = await fetch("/api/admin/questions", {
       method,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(q),
+      body: JSON.stringify({ ...q, idempotencyKey }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setError(data.error || "Save failed");
+      setSaving(false);
       return;
     }
-    setQModal({ open: false, q: { ...EMPTY_Q, variantlar: ["", "", "", ""] } });
+    setQModal({
+      open: true,
+      q: {
+        ...qModal.q,
+        savol: "",
+        variantlar: ["", "", "", ""],
+        javob: 0,
+        izoh: "",
+      },
+    });
     flashSuccess("Saved!");
+    setSaving(false);
     await loadData();
   };
 
@@ -582,8 +597,8 @@ export default function AdminDashboard() {
               >
                 {t.cancel}
               </button>
-              <button type="submit" className="btn-primary">
-                {t.save}
+              <button type="submit" className="btn-primary" disabled={saving}>
+                {saving ? "Yuklanmoqda..." : t.save}
               </button>
             </div>
           </form>

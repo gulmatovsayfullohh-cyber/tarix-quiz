@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
@@ -21,21 +21,54 @@ export default function ContinueModal({
   const dict = getDict(lang);
   const [guestNotice, setGuestNotice] = useState(false);
   const [loading, setLoading] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [open]);
 
   if (!open) return null;
 
   const botUsername = process.env.NEXT_PUBLIC_BOT_USERNAME || "";
-  const telegramToken =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID().slice(0, 12)
-      : "start";
-
-  const handleTelegramClick = () => {
+  const handleTelegramClick = async () => {
     if (!botUsername || botUsername.includes("placeholder")) {
       setGuestNotice(true);
       return;
     }
-    window.open(`https://t.me/${botUsername}?start=${telegramToken}`, "_blank", "noopener,noreferrer");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/telegram", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode: "telegram", language: lang }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token || !data.url) throw new Error(data.error || "Login failed");
+      window.open(data.url, "_blank", "noopener,noreferrer");
+
+      let attempts = 0;
+      pollRef.current = setInterval(async () => {
+        attempts += 1;
+        if (attempts > 90) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          return;
+        }
+        const statusRes = await fetch(`/api/auth/status?token=${encodeURIComponent(data.token)}`, { cache: "no-store" });
+        const status = await statusRes.json();
+        if (status.status === "confirmed") {
+          if (pollRef.current) clearInterval(pollRef.current);
+          onSessionUpdated?.();
+          onClose();
+        }
+      }, 2000);
+    } catch {
+      setGuestNotice(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGuestContinue = async () => {

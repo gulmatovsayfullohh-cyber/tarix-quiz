@@ -5,19 +5,27 @@ import { isAdminServer } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
 const QuestionSchema = z.object({
   id: z.string().optional(),
+  idempotencyKey: z.string().uuid().optional(),
   fan: z.string().trim().min(1).max(120),
   mavzu: z.string().trim().min(1).max(200),
-  savol: z.string().trim().min(1).max(1000),
-  variantlar: z.array(z.string().trim().min(1).max(300)).length(4),
+  savol: z.string().trim().min(10).max(2000),
+  variantlar: z.array(z.string().trim().min(1).max(300)).length(4).superRefine((answers, context) => {
+    const normalized = answers.map((answer) => answer.normalize("NFC").trim().toLocaleLowerCase().replace(/\s+/g, " "));
+    if (new Set(normalized).size !== 4) {
+      context.addIssue({ code: "custom", message: "Answers must be different" });
+    }
+  }),
   javob: z.number().int().min(0).max(3),
   izoh: z.string().trim().max(1000).optional().default(""),
   sinf: z.number().int().min(5).max(11).default(8),
   lang: z.enum(["uz", "ru", "en"]).optional().default("uz"),
+  status: z.enum(["draft", "published"]).optional().default("published"),
 });
 
 export async function GET(req: NextRequest) {
@@ -82,7 +90,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { id: _id, ...payload } = parsed.data;
+  const { id: _id, idempotencyKey, ...payload } = parsed.data;
+
+  if (idempotencyKey) {
+    const { data: existing } = await supabaseAdmin
+      .from("admin_question_idempotency")
+      .select("question_id")
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+    if (existing?.question_id) {
+      const { data: existingQuestion } = await supabaseAdmin
+        .from("questions")
+        .select("*")
+        .eq("id", existing.question_id)
+        .maybeSingle();
+      return NextResponse.json({ success: true, question: existingQuestion, duplicatePrevented: true });
+    }
+  }
 
   // Ensure topic exists in topics table
   const { data: topicRow } = await supabaseAdmin
@@ -100,13 +124,31 @@ export async function POST(req: NextRequest) {
 
   const { data, error } = await supabaseAdmin
     .from("questions")
-    .insert([{ ...payload, topic_id: topicRow?.id || null }])
+    .insert([{
+      ...payload,
+      topic_id: topicRow?.id || null,
+      language: payload.lang,
+    }])
     .select()
     .single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  if (idempotencyKey && data?.id) {
+    await supabaseAdmin.from("admin_question_idempotency").insert({
+      idempotency_key: idempotencyKey,
+      question_id: String(data.id),
+    });
+  }
+  await supabaseAdmin.from("audit_log").insert({
+    action: "created",
+    entity_type: "question",
+    entity_id: String(data?.id || ""),
+  });
+  revalidatePath("/grades");
+  revalidatePath("/quiz");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true, question: data });
 }
 
@@ -132,6 +174,7 @@ export async function PUT(req: NextRequest) {
   }
 
   const { id, ...rest } = parsed.data;
+  await supabaseAdmin.from("questions").update({ updated_at: new Date().toISOString() }).eq("id", id);
   const { data, error } = await supabaseAdmin
     .from("questions")
     .update(rest)
@@ -142,6 +185,9 @@ export async function PUT(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  revalidatePath("/grades");
+  revalidatePath("/quiz");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true, question: data });
 }
 
@@ -164,11 +210,14 @@ export async function DELETE(req: NextRequest) {
 
   const { error } = await supabaseAdmin
     .from("questions")
-    .delete()
+    .update({ deleted_at: new Date().toISOString(), status: "draft" })
     .eq("id", parsed.data.id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  revalidatePath("/grades");
+  revalidatePath("/quiz");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true });
 }

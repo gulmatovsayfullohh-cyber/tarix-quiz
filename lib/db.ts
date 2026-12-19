@@ -137,7 +137,9 @@ export async function getPublicQuestionsByTopic(params: {
       const { data, error } = await supabaseAdmin
         .from("questions")
         .select("id, fan, mavzu, savol, variantlar, sinf, lang")
-        .eq("sinf", params.grade);
+        .eq("sinf", params.grade)
+        .eq("status", "published")
+        .is("deleted_at", null);
 
       if (!error && Array.isArray(data) && data.length > 0) {
         const matched = data.filter(
