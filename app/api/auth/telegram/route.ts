@@ -17,11 +17,17 @@ const AuthBodySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  if (process.env.AUTH_ENABLED !== "true") {
+    return NextResponse.json({ session: null, authEnabled: false });
+  }
   const session = await getCurrentUserSession(req);
   return NextResponse.json({ session });
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.AUTH_ENABLED !== "true") {
+    return NextResponse.json({ error: "Authentication is disabled" }, { status: 404 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = AuthBodySchema.safeParse(body);
   if (!parsed.success) {

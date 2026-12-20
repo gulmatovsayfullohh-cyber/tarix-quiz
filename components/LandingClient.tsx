@@ -12,7 +12,12 @@ import {
   LeaguesIllustrationSvg,
   SoloQuizPhoneSvg,
 } from "./Illustrations";
-import ContinueModal from "./ContinueModal";
+import dynamic from "next/dynamic";
+import { AUTH_ENABLED } from "@/lib/feature-flags";
+
+const AuthContinueModal = dynamic(() => import("./ContinueModal"), {
+  ssr: false,
+});
 
 export default function LandingClient() {
   const { lang } = useSettingsStore();
@@ -45,14 +50,21 @@ export default function LandingClient() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setContinueOpen(true)}
-                  className="btn-primary px-8 text-base"
-                >
-                  <span>{dict.hero.continueBtn}</span>
-                  <ArrowRight size={18} />
-                </button>
+                {AUTH_ENABLED ? (
+                  <button
+                    type="button"
+                    onClick={() => setContinueOpen(true)}
+                    className="btn-primary px-8 text-base"
+                  >
+                    <span>{dict.hero.continueBtn}</span>
+                    <ArrowRight size={18} />
+                  </button>
+                ) : (
+                  <Link href="/grades" className="btn-primary px-8 text-base">
+                    <span>{dict.hero.continueBtn}</span>
+                    <ArrowRight size={18} />
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -165,10 +177,12 @@ export default function LandingClient() {
         </div>
       </section>
 
-      <ContinueModal
-        open={continueOpen}
-        onClose={() => setContinueOpen(false)}
-      />
+      {AUTH_ENABLED && (
+        <AuthContinueModal
+          open={continueOpen}
+          onClose={() => setContinueOpen(false)}
+        />
+      )}
     </>
   );
 }

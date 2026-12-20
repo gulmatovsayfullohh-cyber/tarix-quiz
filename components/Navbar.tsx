@@ -7,7 +7,12 @@ import { Globe, Menu, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import type { Lang } from "@/types";
-import ContinueModal from "./ContinueModal";
+import { AUTH_ENABLED } from "@/lib/feature-flags";
+import dynamic from "next/dynamic";
+
+const AuthContinueModal = dynamic(() => import("./ContinueModal"), {
+  ssr: false,
+});
 
 export default function Navbar() {
   const { lang, setLang } = useSettingsStore();
@@ -19,6 +24,7 @@ export default function Navbar() {
   const langRef = useRef<HTMLDivElement>(null);
 
   const loadSession = () => {
+    if (!AUTH_ENABLED) return;
     fetch("/api/auth/telegram")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -132,13 +138,22 @@ export default function Navbar() {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setContinueOpen(true)}
-              className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
-            >
-              {sessionLabel ? sessionLabel : dict.nav.continueBtn}
-            </button>
+            {AUTH_ENABLED ? (
+              <button
+                type="button"
+                onClick={() => setContinueOpen(true)}
+                className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
+              >
+                {sessionLabel ? sessionLabel : dict.nav.continueBtn}
+              </button>
+            ) : (
+              <Link
+                href="/grades"
+                className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
+              >
+                {dict.nav.continueBtn}
+              </Link>
+            )}
 
             <button
               type="button"
@@ -177,11 +192,13 @@ export default function Navbar() {
         )}
       </header>
 
-      <ContinueModal
-        open={continueOpen}
-        onClose={() => setContinueOpen(false)}
-        onSessionUpdated={loadSession}
-      />
+      {AUTH_ENABLED && (
+        <AuthContinueModal
+          open={continueOpen}
+          onClose={() => setContinueOpen(false)}
+          onSessionUpdated={loadSession}
+        />
+      )}
     </>
   );
 }

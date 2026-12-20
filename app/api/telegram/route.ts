@@ -60,7 +60,27 @@ export async function POST(req: NextRequest) {
   }
 
   if (text === "/help") {
-    await sendMessage(chatId, "Commands: /start, /me, /help, /language uz|ru|en");
+    await sendMessage(chatId, "Commands: /start, /me, /help, /delete, /notifications, /language uz|ru|en");
+    return NextResponse.json({ ok: true });
+  }
+
+  if (text === "/notifications") {
+    const language = "uz";
+    await sendMessage(chatId, "Optional quiz result messages are currently disabled.", language);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (text === "/delete") {
+    const { data: user } = await supabaseAdmin
+      .from("users")
+      .select("id")
+      .eq("telegram_id", telegramId)
+      .maybeSingle();
+    if (user?.id) {
+      await supabaseAdmin.from("results").delete().eq("user_id", user.id);
+    }
+    await supabaseAdmin.from("users").delete().eq("telegram_id", telegramId);
+    await sendMessage(chatId, "Your account data and quiz results were deleted.", "uz");
     return NextResponse.json({ ok: true });
   }
 

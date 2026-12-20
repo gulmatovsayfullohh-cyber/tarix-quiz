@@ -29,11 +29,11 @@ Status rule: unchecked until direct proof exists.
 - [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data.
 
 ## Phase 3: Registration lite
-- [ ] Add `AUTH_ENABLED` feature flag and guest-only default behavior.
-- [ ] Lazy-load auth only after Continue.
-- [ ] Add privacy consent, `/delete`, profile delete action, and localized privacy page.
-- [ ] Keep external links behind aggregate `/go/<link-id>` counters.
-- [ ] Run and report Go/No-Go gates.
+- [x] Add `AUTH_ENABLED` feature flag and guest-only default behavior. Proof: `.env.example` defaults false; public Navbar/Landing use guest links and auth API rejects when disabled.
+- [x] Lazy-load auth only after Continue. Proof: `ContinueModal` is dynamically imported and rendered only when `NEXT_PUBLIC_AUTH_ENABLED=true`.
+- [ ] Add privacy consent, `/delete`, profile delete action, and localized privacy page. Proof: privacy page and Telegram `/delete` exist; profile delete button and full consent UI remain pending.
+- [x] Keep external links behind aggregate `/go/<link-id>` counters. Proof: `/go/[linkId]` and `external_link_clicks` RPC migration added; no per-user fields.
+- [ ] Run and report Go/No-Go gates. Proof: local build/smoke pass; production Lighthouse/login/20-test gates remain unmeasured. Safest default: `AUTH_ENABLED=false`.
 
 ## Phase 4: Speed
 - [ ] Add `/uz`, `/ru`, `/en` routes and no-public-cookie layout reads.
