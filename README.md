@@ -36,6 +36,23 @@ The service-role key bypasses Row Level Security and must remain server-only. Do
 
 The admin banner names missing environment variables but never prints their values. If the variables are set but Supabase is unavailable, the UI reports the request failure rather than treating an empty database as a configured import.
 
+## Repairing Text Encoding
+
+The repair command defaults to a dry run and scans the local question seed plus SQL/JSON/CSV/TSV files in the seed directories. Review its changed-line report before applying seed repairs:
+
+```bash
+npm run repair:mojibake
+npm run repair:mojibake -- --write
+```
+
+To scan all configured Supabase tables without changing data, use the server-only `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and run:
+
+```bash
+npm run repair:mojibake -- --database
+```
+
+Back up the database and review the table/row/column report before applying database changes with `npm run repair:mojibake -- --database --write`. Never expose the service-role key to client code or a `NEXT_PUBLIC_*` variable. The GitHub Actions mojibake scan runs on pushes and pull requests; run `npm run test:mojibake` locally.
+
 ## How to Add / Access Admin
 
 1. Set `ADMIN_TOKEN` in `.env.local` (locally) and in Vercel Environment Variables (production).

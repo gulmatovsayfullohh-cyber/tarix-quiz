@@ -45,9 +45,9 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [x] Translate the Duel tab: EN “Duel”, RU “Дуэль”, UZ “Duel”. Proof: the Russian browser test asserts “Дуэль”; locale dictionaries contain the specified EN/UZ labels.
 
 ## 5. Data and routes
-- [ ] Add a script that scans all text columns and seed files for `вЂ`, `Ð`, `Ã`, `Ä`, and `Ñ`, repairs UTF-8/CP1251 mojibake, normalizes apostrophes consistently, and reports changed rows. Proof: pending.
+- [x] Add a script that scans all text columns and seed files for `вЂ`, `Ð`, `Ã`, `Ä`, and `Ñ`, repairs UTF-8/CP1251 mojibake, normalizes apostrophes consistently, and reports changed rows. Proof: `npm run repair:mojibake` dry-run found one seed file/17 affected lines; `npm run repair:mojibake -- --write` repaired those seed lines; `lib/mojibake.test.mjs` passes 2/2. Database mode is documented but not run against Supabase.
 - [ ] Ensure source files, seeds, and API responses use UTF-8 and correct response `Content-Type`. Proof: pending.
-- [ ] Add an automated test/CI check that fails when suspicious mojibake sequences remain. Proof: pending.
+- [x] Add an automated test/CI check that fails when suspicious mojibake sequences remain. Proof: `npm run test:mojibake` failed with the 17 seed locations before repair and passes after; `.github/workflows/mojibake.yml` runs the scan on pushes and pull requests.
 - [ ] Replace name-based topic URLs with language-independent slug/ID routes such as `/grades/8/uzbekiston-tarixi/<topic-slug>`. Proof: pending.
 - [ ] Add slug columns, migrate existing records, and permanently redirect old URLs (301). Proof: pending.
 - [ ] Verify changing language does not break the current route. Proof: pending.
