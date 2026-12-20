@@ -23,9 +23,9 @@ Status rule: unchecked until direct proof exists.
 - [x] Re-center the two League cards. Proof: League grid changed to `md:grid-cols-2` with `max-w-4xl`.
 
 ## Phase 2: Safe dead-code cleanup
-- [ ] Build usage map with Knip/depcheck/madge/ESLint/CSS/report.
-- [ ] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately.
-- [ ] Maintain `DELETION_LOG.md` and unresolved human-decision list.
+- [x] Build usage map with Knip, depcheck, madge, ESLint, and bundle-analyzer evidence.
+- [ ] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately. Proof: one verified unused-file batch committed; further deletions deferred pending human decisions.
+- [x] Maintain `DELETION_LOG.md` and unresolved human-decision list.
 - [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data.
 
 ## Phase 3: Registration lite

@@ -4,8 +4,8 @@
 
 | Commit | Removed | Why safe | Verification |
 |---|---|---|---|
-| 0356e0d (pending commit) | `lib/admin-auth.ts` | Knip reported it as an orphan; repo-wide search found no import or reference. The active server/admin implementation is `lib/auth.ts`, which is protected. | Typecheck, build, unit tests, and smoke passed. |
-| 0356e0d (pending commit) | `public/logo.png` | It is an additional duplicate legacy logo file; runtime references use `/brand/logo.svg`, `/brand/og-image.png`, and manifest icon files. Repo-wide search found no reference to `logo.png`, and `/logo.png` cache config was removed. | Asset search plus typecheck/build/tests/smoke passed. |
+| `0755a0e` | `lib/admin-auth.ts` | Knip reported it as an orphan; repo-wide search found no import or reference. The active server/admin implementation is `lib/auth.ts`, which is protected. | Typecheck, build, unit tests, and smoke passed. |
+| `0755a0e` | `public/logo.png` | It is an additional duplicate legacy logo file; runtime references use `/brand/logo.svg`, `/brand/og-image.png`, and manifest icon files. Repo-wide search found no reference to `logo.png`, and `/logo.png` cache config was removed. | Asset search plus typecheck/build/tests/smoke passed. |
 
 ## Not deleted, needs a human decision
 
