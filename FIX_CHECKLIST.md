@@ -39,10 +39,10 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [x] Capture stage screenshots at 1920x1080, 1366x768, and 390x844. Proof: the three `team-stage-*.png` files in `fix-evidence/`.
 
 ## 4. League flow
-- [ ] Add a shared topic picker before Bamboozle, Our site, and With registration; the selected topic must reach the mode. Proof: pending.
-- [ ] Show “We recommend Bamboozle” only once. Proof: pending.
-- [ ] Correct the Ruchnoy subtitle and provide its own EN/RU/UZ description. Proof: pending.
-- [ ] Translate the Duel tab: EN “Duel”, RU “Дуэль”, UZ “Duel”. Proof: pending.
+- [x] Add a shared topic picker before Bamboozle, Our site, and With registration; the selected topic must reach the mode. Proof: `team-duel.spec.ts` selects a topic before free-mode choices; `league-topic-picker.spec.ts` selects a topic before a registration platform and verifies its URL.
+- [x] Show “We recommend Bamboozle” only once. Proof: `team-duel.spec.ts` asserts exactly one recommendation after topic selection; only one rendered reference remains.
+- [x] Correct the Ruchnoy subtitle and provide its own EN/RU/UZ description. Proof: the Russian browser test checks the Ruchnoy-specific subtitle; translation key parity test covers all three locales.
+- [x] Translate the Duel tab: EN “Duel”, RU “Дуэль”, UZ “Duel”. Proof: the Russian browser test asserts “Дуэль”; locale dictionaries contain the specified EN/UZ labels.
 
 ## 5. Data and routes
 - [ ] Add a script that scans all text columns and seed files for `вЂ`, `Ð`, `Ã`, `Ä`, and `Ñ`, repairs UTF-8/CP1251 mojibake, normalizes apostrophes consistently, and reports changed rows. Proof: pending.

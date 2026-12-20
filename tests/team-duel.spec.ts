@@ -46,6 +46,9 @@ test("team projector stage supports physical keys and responsive layouts", async
 
   await page.goto("/league/free");
   await page.getByRole("button", { name: /Test topic/ }).click();
+  await expect(
+    page.getByText("We recommend Bamboozle", { exact: true })
+  ).toHaveCount(1);
   await page.getByRole("button", { name: /Our site itself/ }).click();
   await page.getByLabel("Team name (optional)").nth(0).fill("Historians A");
   await page.getByLabel("Team name (optional)").nth(1).fill("Historians B");

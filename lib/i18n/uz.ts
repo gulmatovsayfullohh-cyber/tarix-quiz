@@ -104,7 +104,7 @@ export const uz = {
     modes: {
       ruchnoyTitle: "Ruchnoy",
       ruchnoyBadge: "O'qituvchi bilan",
-      ruchnoyDesc: "Sinfda og'zaki savol-javob uchun turnir jadvali.",
+      ruchnoyDesc: "O'qituvchi qura tashlaydigan va turnir jadvalini yuritadigan sinf musobaqasi.",
       freeTitle: "Ro'yxatdan o'tishsiz",
       freeBadge: "Tezkor o'yin",
       freeDesc: "Bitta ekranda Bamboozle yoki 2 guruhli tezkor bellashuv o'tkazing.",
@@ -115,6 +115,9 @@ export const uz = {
     openMode: "Ochish",
     backLeagues: "Ligalarga qaytish",
     ruchnoy: {
+      pageTitle: "Ruchnoy ligasi",
+      pageSubtitle: "O'qituvchi sinfda qura tashlaydi, turnir jadvali va natijalar jadvalini yuritadi.",
+      tabDuel: "Duel",
       setupTitle: "Sinf turnirini sozlash",
       studentCountLabel: "Sinfda nechta o'quvchi bor?",
       namesLabel: "O'quvchilar ismlari (ixtiyoriy, har bir qatorda bittadan — bo'sh qolsa 1..N raqam)",

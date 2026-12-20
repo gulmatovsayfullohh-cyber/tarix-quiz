@@ -57,39 +57,37 @@ export default function ProLeaguePage() {
             <span>{t.deviceNote}</span>
           </div>
 
-          {!platform ? (
-            <div className="grid gap-5 sm:grid-cols-3">
-              {[
-                { id: "kahoot" as const, name: "Kahoot", letter: "K" },
-                { id: "blooket" as const, name: "Blooket", letter: "B" },
-                { id: "gimkit" as const, name: "Gimkit", letter: "G" },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPlatform(p.id)}
-                  className="brutal-card brutal-card-interactive p-6 flex flex-col items-center gap-4 text-center"
-                >
-                  <PlatformGenericIcon letter={p.letter} />
-                  <h2 className="text-xl font-black">{p.name}</h2>
-                </button>
-              ))}
-            </div>
-          ) : !topic ? (
+          {!topic ? (
+            <TopicPicker onSelect={setTopic} />
+          ) : !platform ? (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase text-white">
-                  {platform}
-                </span>
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate text-sm font-black">{topic.title}</span>
                 <button
                   type="button"
-                  onClick={() => setPlatform(null)}
+                  onClick={() => setTopic(null)}
                   className="btn-ghost min-h-11 px-4 text-xs"
                 >
-                  {dict.league.backLeagues}
+                  {dict.quizFlow.backTopics}
                 </button>
               </div>
-              <TopicPicker onSelect={(selected) => setTopic(selected)} />
+              <div className="grid gap-5 sm:grid-cols-3">
+                {[
+                  { id: "kahoot" as const, name: "Kahoot", letter: "K" },
+                  { id: "blooket" as const, name: "Blooket", letter: "B" },
+                  { id: "gimkit" as const, name: "Gimkit", letter: "G" },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPlatform(p.id)}
+                    className="brutal-card brutal-card-interactive p-6 flex flex-col items-center gap-4 text-center"
+                  >
+                    <PlatformGenericIcon letter={p.letter} />
+                    <h2 className="text-xl font-black">{p.name}</h2>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="brutal-card max-w-xl mx-auto p-8 text-center space-y-5">

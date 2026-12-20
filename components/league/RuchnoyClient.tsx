@@ -27,6 +27,7 @@ export default function RuchnoyClient() {
   const dict = getDict(lang);
   const uz = lang === "uz";
   const ru = lang === "ru";
+  const t = dict.league.ruchnoy;
 
   const [names, setNames] = useState("");
   const [count, setCount] = useState(12);
@@ -172,14 +173,14 @@ export default function RuchnoyClient() {
   const labels = {
     draw: uz ? "Qura" : ru ? "Жеребьевка" : "Draw",
     bracket: uz ? "Setka" : ru ? "Сетка" : "Bracket",
-    duel: "Duel",
+    duel: t.tabDuel,
     table: uz ? "Jadval" : ru ? "Таблица" : "Table",
   };
 
   return (
     <div className="site-container max-w-6xl">
       <h1 className="mb-5 text-3xl sm:text-4xl font-black">
-        {uz ? "Ruchnoy liga" : ru ? "Ручная лига" : "Ruchnoy League"}
+        {t.pageTitle}
       </h1>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/league" className="btn-ghost min-h-11 px-4 text-sm"><ArrowLeft size={16} />{dict.league.backLeagues}</Link>
@@ -194,9 +195,8 @@ export default function RuchnoyClient() {
       </div>
 
       <aside className="mb-6 rounded-[18px] border-2 border-(--line) bg-(--block) p-5 shadow-[4px_4px_0_var(--line)]">
-        <span className="rounded-full border-2 border-(--line) px-3 py-1 text-xs font-black">2 Groups</span>
-        <h2 className="mt-3 text-xl">{uz ? "Saytimizning o'zida" : ru ? "На нашем сайте" : "On our site"}</h2>
-        <p className="mt-2">{uz ? "Bitta proyektorda 2 guruhga bo'linib bellashing." : ru ? "Разделитесь на 2 группы и соревнуйтесь на одном проекторе." : "Split into 2 groups and compete on one projector."}</p>
+        <h2 className="text-xl">{t.rulesTitle}</h2>
+        <p className="mt-2">{t.pageSubtitle}</p>
       </aside>
 
       <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Ruchnoy steps">

@@ -104,7 +104,7 @@ export const ru = {
     modes: {
       ruchnoyTitle: "Ручной (Ruchnoy)",
       ruchnoyBadge: "С учителем",
-      ruchnoyDesc: "Устный турнир в классе с турнирной сеткой.",
+      ruchnoyDesc: "Учительский турнир с жеребьёвкой участников и турнирной сеткой.",
       freeTitle: "Без регистрации",
       freeBadge: "Быстрая игра",
       freeDesc: "Играйте на одном экране через Bamboozle или нашу дуэль 2 команд.",
@@ -115,6 +115,9 @@ export const ru = {
     openMode: "Открыть",
     backLeagues: "Назад к лигам",
     ruchnoy: {
+      pageTitle: "Ручная лига",
+      pageSubtitle: "Учитель проводит жеребьёвку, ведёт турнирную сетку и таблицу результатов.",
+      tabDuel: "Дуэль",
       setupTitle: "Настройка классного турнира",
       studentCountLabel: "Сколько учеников в классе?",
       namesLabel: "Имена учеников (необязательно, по одному на строке — иначе 1..N)",

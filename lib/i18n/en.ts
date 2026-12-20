@@ -104,7 +104,7 @@ export const en = {
     modes: {
       ruchnoyTitle: "Ruchnoy",
       ruchnoyBadge: "Teacher-led",
-      ruchnoyDesc: "Oral classroom championship with a tournament bracket.",
+      ruchnoyDesc: "Teacher-led classroom tournament with randomized pairings and a bracket.",
       freeTitle: "Without registration",
       freeBadge: "Quick play",
       freeDesc: "Play on one shared screen with Bamboozle or our 2-group split duel.",
@@ -115,6 +115,9 @@ export const en = {
     openMode: "Open",
     backLeagues: "Back to Leagues",
     ruchnoy: {
+      pageTitle: "Ruchnoy League",
+      pageSubtitle: "A teacher-led classroom tournament with randomized pairings, a bracket, and a results table.",
+      tabDuel: "Duel",
       setupTitle: "Classroom Tournament Setup",
       studentCountLabel: "How many students are in the class?",
       namesLabel: "Student names (optional, one per line — otherwise numbers 1..N are used)",
