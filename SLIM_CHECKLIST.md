@@ -1,0 +1,50 @@
+# Top History Slim-Down and Speed Checklist
+
+Status rule: unchecked until direct proof exists.
+
+## Open questions
+- Baseline Lighthouse used local dev server `127.0.0.1:3000` after route capture: `/` 82, `/grades/8` 72, `/quiz` 39, `/league` 71.
+- Baseline full lint was already red with 9 errors and 12 warnings; it remains a gate for later phases.
+- Auth, locale, and database gates depend on production configuration and external Telegram availability.
+
+## Phase 0: Baseline
+- [x] Tag `pre-cleanup` and create branch `cleanup/slim`. Proof: tag and branch verified locally.
+- [x] Record `next build` route table. Proof: 27 app routes; static/dynamic table in baseline report.
+- [ ] Record First Load JS per route. Proof: pending; Turbopack build did not print the webpack-style First Load JS table.
+- [x] Save bundle analyzer client/edge/nodejs reports. Proof: `.next/analyze/*.html`.
+- [x] Record Lighthouse mobile for `/`, `/grades/8`, `/quiz`, `/league`. Proof: `/` 82, `/grades/8` 72, `/quiz` 39, `/league` 71.
+- [x] Record dependency count and tracked source line/file counts. Proof: 23 direct dependencies, 10,068 tracked source lines, 103 tracked code files.
+- [x] Add and pass the smoke test before source changes. Proof: `npm run smoke` passed.
+
+## Phase 1: Remove Ruchnoy completely
+- [ ] Delete `/league/ruchnoy`, card, components, hooks, bracket/draw/duel/table/PDF code and libraries.
+- [ ] Remove i18n keys, tests, navigation/sitemap/README/old checklist references.
+- [ ] Redirect `/league/ruchnoy` to `/league`.
+- [ ] Re-center the two League cards.
+
+## Phase 2: Safe dead-code cleanup
+- [ ] Build usage map with Knip/depcheck/madge/ESLint/CSS/report.
+- [ ] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately.
+- [ ] Maintain `DELETION_LOG.md` and unresolved human-decision list.
+- [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data.
+
+## Phase 3: Registration lite
+- [ ] Add `AUTH_ENABLED` feature flag and guest-only default behavior.
+- [ ] Lazy-load auth only after Continue.
+- [ ] Add privacy consent, `/delete`, profile delete action, and localized privacy page.
+- [ ] Keep external links behind aggregate `/go/<link-id>` counters.
+- [ ] Run and report Go/No-Go gates.
+
+## Phase 4: Speed
+- [ ] Add `/uz`, `/ru`, `/en` routes and no-public-cookie layout reads.
+- [ ] Cache small JSON topic question payload.
+- [ ] Keep public route First Load JS under 150 KB gzipped.
+- [ ] Add performance budget CI.
+- [ ] Run final Lighthouse comparison.
+
+## Phase 5: Final report
+- [ ] Produce before/after metrics.
+- [ ] List deleted items and unresolved items.
+- [ ] List unused database tables/columns only, never delete them.
+- [ ] Report Go/No-Go gate, final auth default, env variables, and open questions.
+- [ ] Re-read this entire request and compare with code.

@@ -16,6 +16,7 @@
     "test:team-duel": "node --experimental-strip-types --test lib/team-duel.test.mjs",
     "test:mojibake": "node scripts/check-mojibake.mjs",
     "repair:mojibake": "node scripts/repair-mojibake.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "test:ruchnoy": "node --test lib/ruchnoy.test.mjs",
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "lighthouse": "lighthouse http://127.0.0.1:3000 --chrome-flags=\"--headless --no-sandbox\" --preset=perf --form-factor=mobile --only-categories=performance --output=json --output-path=.lighthouse/report.json",
