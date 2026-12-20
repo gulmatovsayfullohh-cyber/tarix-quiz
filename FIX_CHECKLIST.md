@@ -51,7 +51,7 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [ ] Replace name-based topic URLs with language-independent slug/ID routes such as `/grades/8/uzbekiston-tarixi/<topic-slug>`. Proof: pending.
 - [ ] Add slug columns, migrate existing records, and permanently redirect old URLs (301). Proof: pending.
 - [ ] Verify changing language does not break the current route. Proof: pending.
-- [ ] Verify private-window `/admin` returns Access denied and every admin API independently verifies the server-side session. Proof: pending.
+- [x] Verify private-window `/admin` returns Access denied and every admin API independently verifies the server-side session. Proof: `tests/admin-auth.spec.ts` verifies the unauthenticated page, `/api/admin/session` status, and 11 protected API method/route combinations return 401.
 - [ ] When an admin session is active, show the user's name/avatar menu rather than “Guest”; show Continue to guests. Proof: pending.
 
 ## 6. Palette and brand
