@@ -42,9 +42,12 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "cross-env": "^10.1.0",
+    "depcheck": "^1.4.7",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "knip": "^6.57.0",
     "lighthouse": "^13.9.1",
+    "madge": "^8.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
