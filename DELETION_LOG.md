@@ -4,7 +4,7 @@
 
 | Commit | Removed | Why safe | Verification |
 |---|---|---|---|
-| Pending commit | `app/[fan]/page.tsx`, `app/[fan]/[mavzu]/page.tsx` | Ambiguous dynamic route conflict with `app/[locale]/page.tsx` caused build failure. The old modules only redirected name-based URLs; deletion avoids route ambiguity. | Build passed after deletion; redirect replacement must be completed in proxy/routes for old names and slugs. |
+| `2751a7d` | `app/[fan]/page.tsx`, `app/[fan]/[mavzu]/page.tsx` | Ambiguous dynamic route conflict with `app/[locale]/page.tsx` caused build failure. The old modules only redirected name-based URLs; deletion avoids route ambiguity. | Build passed after deletion; redirect replacement must be completed in proxy/routes for old names and slugs. |
 | `0755a0e` | `lib/admin-auth.ts` | Knip reported it as an orphan; repo-wide search found no import or reference. The active server/admin implementation is `lib/auth.ts`, which is protected. | Typecheck, build, unit tests, and smoke passed. |
 | `0755a0e` | `public/logo.png` | It is an additional duplicate legacy logo file; runtime references use `/brand/logo.svg`, `/brand/og-image.png`, and manifest icon files. Repo-wide search found no reference to `logo.png`, and `/logo.png` cache config was removed. | Asset search plus typecheck/build/tests/smoke passed. |
 
