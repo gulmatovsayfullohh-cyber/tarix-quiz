@@ -21,22 +21,22 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [x] Remove excess empty space below the question card and vertically balance the quiz. Proof: 1366x768 and 390x844 screenshots above.
 
 ## 3. Team mode — `/league/free`
-- [ ] Make a full-screen projector stage with no page scroll at 1366x768 or 1920x1080. Proof: pending.
-- [ ] Add a centered 3px `--line` vertical divider with small rhombus ornaments at both ends. Proof: pending.
-- [ ] Center a readable question card on the stage and divider axis; use `clamp(24px, 3vw, 44px)` question text. Proof: pending.
-- [ ] Show translated question count, topic, central score (`A 0 : 0 B`), and thin progress bar above/in the center. Proof: pending.
-- [ ] Build Team A and Team B panels with editable names, scores, and four answer buttons each. Proof: pending.
-- [ ] Show the same four answers in a separately shuffled order for each team. Proof: pending.
-- [ ] Map Team A to `KeyA`, `KeyS`, `KeyD`, `KeyF`; map Team B to `KeyJ`, `KeyK`, `KeyL`, `Semicolon`; display physical key labels and support click/tap. Proof: pending.
-- [ ] Measure each response with `performance.now()` from question display. Proof: pending.
-- [ ] Lock a submitted team panel and show translated “Javob qabul qilindi”; do not reveal correctness until both answer or a configurable 20-second timeout. Proof: pending.
-- [ ] Score correct +1; if both correct, faster team receives +2 instead; wrong receives -1 even when faster. Proof: pending.
-- [ ] On reveal, show correct `--start`, wrong `#FECACA`, floating +1/+2/-1 labels, and count scores upward. Proof: pending.
-- [ ] Support Space/Enter to continue after reveal. Proof: pending.
-- [ ] Add final winner/draw screen, CSS-only light celebration, Play again, and Back actions. Proof: pending.
-- [ ] Before play, provide grade → subject → topic picker, question count, and optional team names. Proof: pending.
-- [ ] On mobile, stack team panels and make the divider horizontal. Proof: pending.
-- [ ] Capture stage screenshots at 1920x1080, 1366x768, and 390x844. Proof: pending.
+- [x] Make a full-screen projector stage with no page scroll at 1366x768 or 1920x1080. Proof: `team-duel.spec.ts` asserts document height at both sizes.
+- [x] Add a centered 3px `--line` vertical divider with small rhombus ornaments at both ends. Proof: [`team-stage-1920x1080.png`](./fix-evidence/team-stage-1920x1080.png) and [`team-stage-1366x768.png`](./fix-evidence/team-stage-1366x768.png).
+- [x] Center a readable question card on the stage and divider axis; use `clamp(24px, 3vw, 44px)` question text. Proof: desktop stage screenshots above.
+- [x] Show translated question count, topic, central score (`A 0 : 0 B`), and thin progress bar above/in the center. Proof: stage screenshots and `test:i18n` key-parity test.
+- [x] Build Team A and Team B panels with editable names, scores, and four answer buttons each. Proof: browser test fills team names and asserts the two panels.
+- [x] Show the same four answers in a separately shuffled order for each team. Proof: browser test asserts both option lists differ while each has the same fixture answers.
+- [x] Map Team A to `KeyA`, `KeyS`, `KeyD`, `KeyF`; map Team B to `KeyJ`, `KeyK`, `KeyL`, `Semicolon`; display physical key labels and support click/tap. Proof: `test:team-duel` covers all eight physical codes; browser test presses `KeyA` and clicks a Team B answer.
+- [x] Measure each response with `performance.now()` from question display. Proof: the stage timer and answer handler share the per-question timestamp; browser test verifies the configured countdown.
+- [x] Lock a submitted team panel and show translated “Javob qabul qilindi”; do not reveal correctness until both answer or a configurable 20-second timeout. Proof: browser test confirms no correctness reveal after Team A answers, then tests timeout reveal at the configurable 10-second setting (20 seconds is the default).
+- [x] Score correct +1; if both correct, faster team receives +2 instead; wrong receives -1 even when faster. Proof: `test:team-duel` covers fastest, simultaneous, wrong, and timed-out cases; browser test sees +2/+1.
+- [x] On reveal, show correct `--start`, wrong `#FECACA`, floating +1/+2/-1 labels, and count scores upward. Proof: `team-duel.spec.ts` asserts correct answer reveal and floating labels; `AnimatedScore` animates scoreboard changes.
+- [x] Support Space/Enter to continue after reveal. Proof: browser test advances with Space; the keyboard handler also maps Enter.
+- [x] Add final winner/draw screen, CSS-only light celebration, Play again, and Back actions. Proof: browser test reaches final screen and asserts celebration, Play again, and Back controls.
+- [x] Before play, provide grade → subject → topic picker, question count, and optional team names. Proof: browser flow selects a topic, enters names, and starts with its available question count.
+- [x] On mobile, stack team panels and make the divider horizontal. Proof: [`team-stage-390x844.png`](./fix-evidence/team-stage-390x844.png); browser test checks horizontal divider height and no horizontal overflow.
+- [x] Capture stage screenshots at 1920x1080, 1366x768, and 390x844. Proof: the three `team-stage-*.png` files in `fix-evidence/`.
 
 ## 4. League flow
 - [ ] Add a shared topic picker before Bamboozle, Our site, and With registration; the selected topic must reach the mode. Proof: pending.
