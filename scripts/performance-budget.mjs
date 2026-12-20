@@ -24,7 +24,7 @@ const chunks = jsFiles
   }))
   .sort((a, b) => b.gzipBytes - a.gzipBytes);
 
-const limitBytes = 170 * 1024;
+const limitBytes = 150 * 1024;
 const oversized = chunks.filter((chunk) => chunk.gzipBytes > limitBytes);
 console.log("Largest JavaScript chunks:");
 for (const chunk of chunks.slice(0, 10)) {
@@ -40,7 +40,7 @@ if (fs.existsSync(lighthousePath)) {
 }
 
 if (oversized.length) {
-  console.error(`Performance budget failed: ${oversized.length} JavaScript chunk(s) exceed 170 KB gzipped.`);
+  console.error(`Performance budget failed: ${oversized.length} JavaScript chunk(s) exceed 150 KB gzipped.`);
   process.exit(1);
 }
-console.log("Performance budget passed: no JavaScript chunk exceeds 170 KB gzipped.");
+console.log("Performance budget passed: no JavaScript chunk exceeds 150 KB gzipped.");

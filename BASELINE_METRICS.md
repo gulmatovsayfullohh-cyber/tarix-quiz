@@ -31,3 +31,11 @@ Reports: `.next/analyze/client.html`, `.next/analyze/edge.html`, `.next/analyze/
 - `/grades/8`: 72
 - `/quiz`: 39
 - `/league`: 71
+
+## After-cleanup Lighthouse mobile
+
+- `/`: 66
+- `/quiz`: 39
+- `/league`: 71
+
+The landing route is worse than baseline and fails the local no-worse gate.
