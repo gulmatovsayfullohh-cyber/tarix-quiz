@@ -17,10 +17,10 @@ Status rule: unchecked until direct proof exists.
 - [x] Add and pass the smoke test before source changes. Proof: `npm run smoke` passed.
 
 ## Phase 1: Remove Ruchnoy completely
-- [ ] Delete `/league/ruchnoy`, card, components, hooks, bracket/draw/duel/table/PDF code and libraries.
-- [ ] Remove i18n keys, tests, navigation/sitemap/README/old checklist references.
-- [ ] Redirect `/league/ruchnoy` to `/league`.
-- [ ] Re-center the two League cards.
+- [x] Delete `/league/ruchnoy` implementation, card, component, bracket/draw/duel/table/PDF code and test code. Proof: `RuchnoyClient.tsx`, `ruchnoy.test.mjs`, and `tests/ruchnoy.spec.ts` deleted; only the redirect remains.
+- [x] Remove i18n keys, tests, README/old checklist references, and the league-match mode enum. Proof: repo search has no Ruchnoy code/reference except the redirect and this checklist.
+- [x] Redirect `/league/ruchnoy` to `/league`. Proof: local `curl.exe -I` returned 308 with `Location: /league`.
+- [x] Re-center the two League cards. Proof: League grid changed to `md:grid-cols-2` with `max-w-4xl`.
 
 ## Phase 2: Safe dead-code cleanup
 - [ ] Build usage map with Knip/depcheck/madge/ESLint/CSS/report.

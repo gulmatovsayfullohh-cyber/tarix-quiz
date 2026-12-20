@@ -7,14 +7,6 @@ import Footer from "@/components/Footer";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 
-function RuchnoyGenericIcon() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-      <path d="M4 5h16M7 5v4h10V5M12 9v5M7 14h10M7 14v5M17 14v5" />
-    </svg>
-  );
-}
-
 function SplitScreenGenericIcon() {
   return (
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -39,13 +31,6 @@ export default function LeagueHubPage() {
 
   const modes = [
     {
-      href: "/league/ruchnoy",
-      title: dict.league.modes.ruchnoyTitle,
-      badge: dict.league.modes.ruchnoyBadge,
-      desc: dict.league.modes.ruchnoyDesc,
-      icon: <RuchnoyGenericIcon />,
-    },
-    {
       href: "/league/free",
       title: dict.league.modes.freeTitle,
       badge: dict.league.modes.freeBadge,
@@ -66,7 +51,7 @@ export default function LeagueHubPage() {
       <Navbar />
 
       <main className="section-space flex-1">
-        <div className="site-container max-w-5xl">
+        <div className="site-container max-w-4xl">
           <div className="mb-6">
             <Link href="/" className="btn-ghost min-h-11 px-4 text-xs">
               <ArrowLeft size={14} />
@@ -83,7 +68,7 @@ export default function LeagueHubPage() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {modes.map((m) => (
               <Link
                 key={m.href}

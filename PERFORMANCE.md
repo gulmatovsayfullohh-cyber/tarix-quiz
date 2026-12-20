@@ -15,7 +15,5 @@
 - Note: the dev-server run measured 70/100, 1.8 s LCP and 0.059 CLS. Production trace needs a stable CI/Vercel environment for a reliable final score.
 
 ## Verification
-- Playwright: 360px Ruchnoy draw, bracket, table and no-wheel check passed.
-- Ruchnoy unit tests: 3, 17, 24 and 42 participants passed.
 - Question validation: 3/3 passed.
 - Production build: passed.

@@ -41,7 +41,6 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 ## 4. League flow
 - [x] Add a shared topic picker before Bamboozle, Our site, and With registration; the selected topic must reach the mode. Proof: `team-duel.spec.ts` selects a topic before free-mode choices; `league-topic-picker.spec.ts` selects a topic before a registration platform and verifies its URL.
 - [x] Show “We recommend Bamboozle” only once. Proof: `team-duel.spec.ts` asserts exactly one recommendation after topic selection; only one rendered reference remains.
-- [x] Correct the Ruchnoy subtitle and provide its own EN/RU/UZ description. Proof: the Russian browser test checks the Ruchnoy-specific subtitle; translation key parity test covers all three locales.
 - [x] Translate the Duel tab: EN “Duel”, RU “Дуэль”, UZ “Duel”. Proof: the Russian browser test asserts “Дуэль”; locale dictionaries contain the specified EN/UZ labels.
 
 ## 5. Data and routes
@@ -84,7 +83,6 @@ Status rule: leave an item unchecked until its stated behavior has direct verifi
 - [ ] Add quiz loading skeleton, 0.97 answer press, correct pop, 300ms wrong shake, CSS timer transition, and question transition. Proof: pending.
 - [ ] Add results score/accuracy count-up and sequentially rising cards. Proof: pending.
 - [ ] Add team-stage slide-in, locked-panel animation, floating score labels, score count-up, and CSS-only winner celebration. Proof: pending.
-- [ ] Add Ruchnoy one-by-one pair reveal, participant cell transition, connector stroke-dashoffset animation, and PDF preparation skeleton/message. Proof: pending.
 - [ ] Add Telegram waiting screen with CSS torch flame, three clear steps, five-minute token countdown, and Try again. Proof: pending.
 - [ ] Add admin row skeletons, optimistic add/delete with Saved toast, Save-button spinner, and bulk-import progress. Proof: pending.
 - [ ] For requests over one second, show translated “Yuklanmoqda...” with flame animation and cached data first (stale-while-revalidate). Proof: pending.

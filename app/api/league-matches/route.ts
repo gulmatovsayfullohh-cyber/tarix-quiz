@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/utils/supabase/admin";
 import { isDatabaseConfigured } from "@/lib/db";
 
 const MatchSchema = z.object({
-  mode: z.enum(["ruchnoy", "free_site", "bamboozle", "kahoot", "blooket", "gimkit"]),
+  mode: z.enum(["free_site", "bamboozle", "kahoot", "blooket", "gimkit"]),
   grade: z.number().int().min(5).max(11).default(8),
   subject: z.string().max(120).default(""),
   topic: z.string().max(200).default(""),

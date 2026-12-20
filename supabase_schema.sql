@@ -74,7 +74,7 @@ ALTER TABLE public.results ADD COLUMN IF NOT EXISTS mode text NOT NULL DEFAULT '
 -- 5. League Matches table (for team/league results)
 CREATE TABLE IF NOT EXISTS public.league_matches (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  mode text NOT NULL CHECK (mode IN ('ruchnoy', 'free_site', 'bamboozle', 'kahoot', 'blooket', 'gimkit')),
+  mode text NOT NULL CHECK (mode IN ('free_site', 'bamboozle', 'kahoot', 'blooket', 'gimkit')),
   grade integer NOT NULL DEFAULT 8,
   subject text NOT NULL DEFAULT '',
   topic text NOT NULL DEFAULT '',

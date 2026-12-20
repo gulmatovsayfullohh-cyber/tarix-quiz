@@ -37,7 +37,6 @@
 
 ## Phase 6 - League
 - [x] Remove baraban, Statistics, and reference Admin
-- [x] Ruchnoy memory-only draw/bracket/duel/table workspace
 - [x] Arbitrary participant counts and byes
 - [x] Losers second chance
 - [x] PDF/print table and bracket
@@ -63,8 +62,6 @@
 - Root cause Bug A: shared content was previously stored in local/static data instead of a common Postgres source.
 - Root cause Bug B: previous save flow lacked server-side idempotency and complete field validation.
 - [x] Royal Purple palette, rhombus background and single light theme implemented.
-- [x] Ruchnoy spin wheel and localStorage persistence removed from the active workspace.
-- [x] Ruchnoy arbitrary-count bracket, draw, duel, losers and print table implemented.
 - [x] Statistics route removed.
 - [x] Production build passes after changes.
 - [x] `npm run build` passed after the Phase 1/2 implementation pass.
@@ -72,8 +69,6 @@
 - [x] Bulk import and users admin surfaces compile in the production build.
 - [x] Question validation unit tests pass: 3/3.
 - [x] Playwright 360px test and Chromium config were added.
-- [x] Playwright 360px Ruchnoy test passes with system Chrome.
-- [x] Ruchnoy unit tests pass for 3, 17, 24 and 42 participants.
 - [x] Bundle budget passes: no JavaScript chunk exceeds 170 KB gzipped.
 - [ ] Lighthouse production score is not fully measurable locally due NO_TTI_CPU_IDLE_PERIOD; LCP 2.03 s and CLS 0.059 passed.
 
@@ -85,6 +80,6 @@
 ## Resume exact next steps
 1. Configure an environment-backed Supabase test database and apply both migrations.
 2. Run `npm run migrate` against a real database.
-3. Add Playwright or browser tests for add-question cross-device, Telegram polling, and 360px Ruchnoy flow.
+3. Add Playwright or browser tests for add-question cross-device and Telegram polling.
 4. Configure bundle analyzer and Lighthouse budgets in CI.
 5. Add a real 360px screenshot/accessibility pass and tick the remaining QA box.

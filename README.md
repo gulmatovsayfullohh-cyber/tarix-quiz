@@ -1,6 +1,6 @@
 # Top History — Interactive History Quiz & Classroom League Platform
 
-**Top History** is a fast, mobile-first Next.js 16 platform for school students (Grades 5–11) featuring Solo Quizzes, Classroom Leagues (Ruchnoy, Split-Screen 2-Group Duel, Bamboozle, Kahoot/Blooket/Gimkit), EN/RU/UZ i18n, and a server-verified Admin Panel backed by Supabase Postgres.
+**Top History** is a fast, mobile-first Next.js 16 platform for school students (Grades 5–11) featuring Solo Quizzes, Classroom Leagues (Split-Screen 2-Group Duel, Bamboozle, Kahoot/Blooket/Gimkit), EN/RU/UZ i18n, and a server-verified Admin Panel backed by Supabase Postgres.
 
 ## Environment Variables
 
