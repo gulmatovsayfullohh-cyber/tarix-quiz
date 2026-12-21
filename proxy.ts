@@ -25,12 +25,12 @@ export async function proxy(request: NextRequest) {
     "go",
   ]);
   if (segments.length === 1 && !["uz", "ru", "en"].includes(segments[0]) && !knownAppRoutes.has(segments[0])) {
-    const subject = encodeURIComponent(segments[0]);
+    const subject = encodeURIComponent(decodeURIComponent(segments[0]));
     return NextResponse.redirect(new URL(`/grades/8/${subject}`, request.url), 308);
   }
   if (segments.length === 2 && !knownAppRoutes.has(segments[0]) && !["uz", "ru", "en"].includes(segments[0])) {
-    const subject = encodeURIComponent(segments[0]);
-    const topic = encodeURIComponent(segments[1]);
+    const subject = encodeURIComponent(decodeURIComponent(segments[0]));
+    const topic = encodeURIComponent(decodeURIComponent(segments[1]));
     return NextResponse.redirect(new URL(`/grades/8/${subject}/${topic}`, request.url), 308);
   }
 

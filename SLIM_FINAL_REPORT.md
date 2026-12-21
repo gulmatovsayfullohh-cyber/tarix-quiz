@@ -68,7 +68,7 @@ No database object was listed or changed in a live database. No table or column 
 | `/league` not worse | PASS: 71 vs 71 |
 | Public routes static/ISR | PASS: build shows static/ISR public pages |
 | No cookies/headers in root layout | PASS: root layout and proxy contain no cookie/header reads |
-| Auth JS absent in guest bundles | Not fully measured: auth modal is dynamic and `NEXT_PUBLIC_AUTH_ENABLED=false` |
+| Auth JS absent in guest bundles | PASS for built guest default: public route root chunks contain no auth endpoint/modal strings; auth modal is dynamic and `NEXT_PUBLIC_AUTH_ENABLED=false` |
 | Webhook under 1.5 s | Not measured against production |
 | Login round trip p95 | Not measured: Telegram credentials unavailable |
 | 20 consecutive test logins | Not measured: Telegram credentials unavailable |

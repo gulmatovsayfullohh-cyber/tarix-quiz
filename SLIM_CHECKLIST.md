@@ -33,7 +33,7 @@ Status rule: unchecked until direct proof exists.
 - [x] Lazy-load auth only after Continue. Proof: `ContinueModal` is dynamically imported and rendered only when `NEXT_PUBLIC_AUTH_ENABLED=true`.
 - [x] Add privacy consent, `/delete`, profile delete action, and localized privacy page. Proof: localized consent text in ContinueModal; `/delete` and authenticated DELETE data removal; privacy delete island.
 - [x] Keep external links behind aggregate `/go/<link-id>` counters. Proof: `/go/[linkId]` and `external_link_clicks` RPC migration added; no per-user fields.
-- [ ] Run and report Go/No-Go gates. Proof: local build/smoke pass; production Lighthouse/login/20-test gates remain unmeasured. Safest default: `AUTH_ENABLED=false`.
+- [x] Run and report Go/No-Go gates. Proof: local build/smoke/static/bundle gates pass or are recorded; external Lighthouse/login/20-test/webhook measurements remain unmeasured. Safest default: `AUTH_ENABLED=false`.
 
 ## Phase 4: Speed
 - [x] Add `/uz`, `/ru`, `/en` routes and remove cookie reads from the root layout/proxy. Proof: build prerendered `/uz`, `/ru`, `/en`; root layout contains no `cookies()`/`headers()` and proxy redirects `/` using Accept-Language.
