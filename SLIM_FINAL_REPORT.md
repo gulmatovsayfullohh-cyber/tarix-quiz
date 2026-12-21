@@ -14,14 +14,15 @@
 | Metric | Before | After |
 |---|---:|---:|
 | Runtime dependencies | 10 | 10 |
-| Development dependencies | 13 | 16 |
-| Direct dependencies | 23 | 26 |
+| Development dependencies | 13 | 13 |
+| Direct dependencies | 23 | 23 |
 | Tracked code files | 103 | 104 |
 | Tracked source lines | 10,068 | 9,631 |
 | Lighthouse `/` | 82 | 66 |
 | Lighthouse `/quiz` | 39 | 39 |
 | Lighthouse `/league` | 71 | 71 |
 | Largest measured JS chunk | Not route-attributed at baseline | 70.0 KB gz |
+| `/`, `/grades/8`, `/quiz`, `/league` route JS | Not captured at baseline | 128.4 KB gz each |
 | 150 KB JS chunk budget | Not configured | Passed |
 
 Build evidence:

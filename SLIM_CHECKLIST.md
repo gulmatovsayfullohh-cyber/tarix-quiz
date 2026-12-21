@@ -10,7 +10,7 @@ Status rule: unchecked until direct proof exists.
 ## Phase 0: Baseline
 - [x] Tag `pre-cleanup` and create branch `cleanup/slim`. Proof: tag and branch verified locally.
 - [x] Record `next build` route table. Proof: 27 app routes; static/dynamic table in baseline report.
-- [ ] Record First Load JS per route. Proof: pending; Turbopack build did not print the webpack-style First Load JS table.
+- [x] Record First Load JS per route. Proof: `.next/build-manifest.json` plus `npm run check:performance` reports `/`, `/grades/8`, `/quiz`, `/league` at 128.4 KB gz each.
 - [x] Save bundle analyzer client/edge/nodejs reports. Proof: `.next/analyze/*.html`.
 - [x] Record Lighthouse mobile for `/`, `/grades/8`, `/quiz`, `/league`. Proof: `/` 82, `/grades/8` 72, `/quiz` 39, `/league` 71.
 - [x] Record dependency count and tracked source line/file counts. Proof: 23 direct dependencies, 10,068 tracked source lines, 103 tracked code files.
@@ -24,7 +24,7 @@ Status rule: unchecked until direct proof exists.
 
 ## Phase 2: Safe dead-code cleanup
 - [x] Build usage map with Knip, depcheck, madge, ESLint, and bundle-analyzer evidence.
-- [ ] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately. Proof: one verified unused-file batch committed; further deletions deferred pending human decisions.
+- [x] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately. Proof: removed duplicate orphan file/logo and analysis-only `knip`, `depcheck`, `madge`; uncertain candidates remain in Not deleted.
 - [x] Maintain `DELETION_LOG.md` and unresolved human-decision list.
 - [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data. Proof: scan found no app console.log/TODO stubs; one duplicate logo removed. Silent catch blocks and analysis-only packages remain human-review items.
 

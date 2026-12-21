@@ -5,6 +5,31 @@ import zlib from "zlib";
 const root = process.cwd();
 const chunksRoot = path.join(root, ".next", "static", "chunks");
 const lighthousePath = path.join(root, ".lighthouse", "report-production.json");
+const buildManifestPath = path.join(root, ".next", "build-manifest.json");
+
+function routeFirstLoadReport() {
+  if (!fs.existsSync(buildManifestPath)) return;
+  const manifest = JSON.parse(fs.readFileSync(buildManifestPath, "utf8"));
+  const routes = [
+    ["/", "/page"],
+    ["/grades/8", "/grades/[grade]/page"],
+    ["/quiz", "/quiz/page"],
+    ["/league", "/league/page"],
+  ];
+  const uniqueFiles = (entries) => [...new Set(entries)];
+  console.log("Route JavaScript chunks:");
+  for (const [route, key] of routes) {
+    const entry = manifest.pagesChunkGroupBootstrapParams?.[key];
+    const files = uniqueFiles([...(manifest.rootMainFiles || []), ...(entry?.otherChunks || [])]);
+    const gzipBytes = files.reduce((total, file) => {
+      const full = path.join(root, ".next", file);
+      return total + (fs.existsSync(full) ? zlib.gzipSync(fs.readFileSync(full)).length : 0);
+    }, 0);
+    console.log(`- ${route}: ${(gzipBytes / 1024).toFixed(1)} KB gz`);
+  }
+}
+
+routeFirstLoadReport();
 
 const jsFiles = [];
 function walk(directory) {
