@@ -4,6 +4,7 @@ import { isAdminServer } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 const BulkSchema = z.object({
   grade: z.number().int().min(5).max(11),
@@ -84,5 +85,8 @@ export async function POST(req: NextRequest) {
 
   const { error } = await supabaseAdmin.from("questions").insert(rows);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePath("/grades");
+  revalidatePath("/quiz");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ imported: rows.length, skipped: preview.length - rows.length, preview });
 }

@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PrivacyActions from "@/components/PrivacyActions";
 
 export default function PrivacyPage() {
   return (
@@ -31,6 +32,7 @@ export default function PrivacyPage() {
               </p>
             </section>
           </div>
+          <PrivacyActions />
         </div>
       </main>
       <Footer />

@@ -113,6 +113,9 @@ export default function ContinueModal({
         <p className="mt-2 text-sm text-(--text-muted)">
           {dict.auth.modalDesc}
         </p>
+        <p className="mt-3 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 text-xs font-bold text-(--text)">
+          {dict.auth.consent}
+        </p>
 
         <div className="mt-6 space-y-3">
           <button

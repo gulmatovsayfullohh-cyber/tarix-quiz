@@ -28,6 +28,11 @@ export const ru = {
     telegramSuccess: "Аккаунт Telegram подтверждён! Сессия активна.",
     telegramInvalid: "Неверная или устаревшая ссылка подтверждения Telegram.",
     backHome: "На главную",
+    consent: "Мы храним ваш Telegram ID, имя и результаты викторин. Вы можете удалить их в любое время.",
+    deleteData: "Удалить мои данные",
+    deletingData: "Удаление...",
+    dataDeleted: "Удалено",
+    dataDeleteFailed: "Не удалось удалить",
   },
   sections: {
     soloTitle: "Соло-тест",

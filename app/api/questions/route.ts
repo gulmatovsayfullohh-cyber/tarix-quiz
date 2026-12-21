@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPublicQuestionsByTopic } from "@/lib/db";
+import { unstable_cache } from "next/cache";
+
+const getCachedPublicQuestions = unstable_cache(
+  async (grade: number, subject: string, topic: string, page: number, limit: number) =>
+    getPublicQuestionsByTopic({ grade, subject, topic, page, limit }),
+  ["public-topic-questions"],
+  { tags: ["public-questions"], revalidate: 60 }
+);
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -19,13 +27,13 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const result = await getPublicQuestionsByTopic({
+  const result = await getCachedPublicQuestions(
     grade,
     subject,
     topic,
     page,
-    limit,
-  });
+    limit
+  );
 
   return NextResponse.json(result, {
     headers: {

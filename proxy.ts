@@ -8,7 +8,30 @@ export async function proxy(request: NextRequest) {
       : accept.toLowerCase().startsWith("uz")
         ? "uz"
         : "en";
-    return NextResponse.redirect(new URL(`/${locale}`, request.url));
+    return NextResponse.redirect(new URL(`/${locale}`, request.url), 307);
+  }
+
+  const segments = request.nextUrl.pathname.split("/").filter(Boolean);
+  const knownAppRoutes = new Set([
+    "grades",
+    "league",
+    "admin",
+    "auth",
+    "quiz",
+    "natija",
+    "privacy",
+    "manifest.webmanifest",
+    "api",
+    "go",
+  ]);
+  if (segments.length === 1 && !["uz", "ru", "en"].includes(segments[0]) && !knownAppRoutes.has(segments[0])) {
+    const subject = encodeURIComponent(segments[0]);
+    return NextResponse.redirect(new URL(`/grades/8/${subject}`, request.url), 308);
+  }
+  if (segments.length === 2 && !knownAppRoutes.has(segments[0]) && !["uz", "ru", "en"].includes(segments[0])) {
+    const subject = encodeURIComponent(segments[0]);
+    const topic = encodeURIComponent(segments[1]);
+    return NextResponse.redirect(new URL(`/grades/8/${subject}/${topic}`, request.url), 308);
   }
 
   return NextResponse.next({ request });

@@ -28,6 +28,11 @@ export const en = {
     telegramSuccess: "Telegram account verified! Your session is active.",
     telegramInvalid: "Invalid or expired Telegram verification link.",
     backHome: "Back to home",
+    consent: "We store your Telegram ID, name and quiz results. You can delete them anytime.",
+    deleteData: "Delete my data",
+    deletingData: "Deleting...",
+    dataDeleted: "Deleted",
+    dataDeleteFailed: "Delete failed",
   },
   sections: {
     soloTitle: "Solo Quiz",

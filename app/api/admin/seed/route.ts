@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
 import { isAdminServer } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function POST(req: NextRequest) {
   if (!(await isAdminServer(req))) {
@@ -73,6 +74,10 @@ export async function POST(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  revalidatePath("/grades");
+  revalidatePath("/quiz");
+  revalidateTag("public-questions", "default");
 
   return NextResponse.json({
     success: true,

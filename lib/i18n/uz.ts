@@ -28,6 +28,11 @@ export const uz = {
     telegramSuccess: "Telegram hisobi tasdiqlandi! Sessiya faol.",
     telegramInvalid: "Telegram tasdiqlash havolasi noto'g'ri yoki muddati tugagan.",
     backHome: "Bosh sahifaga",
+    consent: "Telegram ID, ismingiz va viktorina natijalaringiz saqlanadi. Ularni istalgan vaqtda o'chirishingiz mumkin.",
+    deleteData: "Mening ma'lumotlarimni o'chirish",
+    deletingData: "O'chirilmoqda...",
+    dataDeleted: "O'chirildi",
+    dataDeleteFailed: "O'chirib bo'lmadi",
   },
   sections: {
     soloTitle: "Yakka tartibda test",

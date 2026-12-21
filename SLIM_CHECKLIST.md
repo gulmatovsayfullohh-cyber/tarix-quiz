@@ -26,18 +26,18 @@ Status rule: unchecked until direct proof exists.
 - [x] Build usage map with Knip, depcheck, madge, ESLint, and bundle-analyzer evidence.
 - [ ] Delete unused components, hooks/utils, dependencies, CSS, assets/fonts, i18n separately. Proof: one verified unused-file batch committed; further deletions deferred pending human decisions.
 - [x] Maintain `DELETION_LOG.md` and unresolved human-decision list.
-- [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data.
+- [ ] Remove debugging, TODO stubs, duplicate logos, and unused fallback data. Proof: scan found no app console.log/TODO stubs; one duplicate logo removed. Silent catch blocks and analysis-only packages remain human-review items.
 
 ## Phase 3: Registration lite
 - [x] Add `AUTH_ENABLED` feature flag and guest-only default behavior. Proof: `.env.example` defaults false; public Navbar/Landing use guest links and auth API rejects when disabled.
 - [x] Lazy-load auth only after Continue. Proof: `ContinueModal` is dynamically imported and rendered only when `NEXT_PUBLIC_AUTH_ENABLED=true`.
-- [ ] Add privacy consent, `/delete`, profile delete action, and localized privacy page. Proof: privacy page and Telegram `/delete` exist; profile delete button and full consent UI remain pending.
+- [x] Add privacy consent, `/delete`, profile delete action, and localized privacy page. Proof: localized consent text in ContinueModal; `/delete` and authenticated DELETE data removal; privacy delete island.
 - [x] Keep external links behind aggregate `/go/<link-id>` counters. Proof: `/go/[linkId]` and `external_link_clicks` RPC migration added; no per-user fields.
 - [ ] Run and report Go/No-Go gates. Proof: local build/smoke pass; production Lighthouse/login/20-test gates remain unmeasured. Safest default: `AUTH_ENABLED=false`.
 
 ## Phase 4: Speed
 - [x] Add `/uz`, `/ru`, `/en` routes and remove cookie reads from the root layout/proxy. Proof: build prerendered `/uz`, `/ru`, `/en`; root layout contains no `cookies()`/`headers()` and proxy redirects `/` using Accept-Language.
-- [ ] Cache small JSON topic question payload. Proof: existing topic question API has cache headers; dedicated revalidateTag implementation remains pending.
+- [x] Cache small JSON topic question payload. Proof: `/api/questions` wraps `getPublicQuestionsByTopic` in `unstable_cache` with `public-questions` tag, 60-second revalidation, and admin mutations revalidate the tag.
 - [x] Keep public route JavaScript chunk budget under 150 KB gzipped. Proof: `npm run check:performance` passed; largest chunk was 70.0 KB gz.
 - [x] Add performance budget CI. Proof: `.github/workflows/performance.yml` runs build plus the 150 KB budget.
 - [ ] Run final Lighthouse comparison. Proof: `/` 66, `/quiz` 39, `/league` 71; `/` is worse than baseline 82, so gate fails and auth remains disabled.

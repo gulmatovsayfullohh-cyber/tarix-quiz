@@ -75,7 +75,19 @@ export async function POST(req: NextRequest) {
   });
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const session = await getCurrentUserSession(req);
+  if (process.env.AUTH_ENABLED === "true" && session?.type === "telegram" && session.telegramId) {
+    const { data: user } = await supabaseAdmin
+      .from("users")
+      .select("id")
+      .eq("telegram_id", session.telegramId)
+      .maybeSingle();
+    if (user?.id) {
+      await supabaseAdmin.from("results").delete().eq("user_id", user.id);
+    }
+    await supabaseAdmin.from("users").delete().eq("telegram_id", session.telegramId);
+  }
   const res = NextResponse.json({ success: true });
   res.cookies.set(USER_COOKIE_NAME, "", {
     httpOnly: true,

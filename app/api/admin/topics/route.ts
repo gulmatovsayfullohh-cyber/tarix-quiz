@@ -5,6 +5,7 @@ import { isAdminServer } from "@/lib/auth";
 import { getTopicsFromDb, isDatabaseConfigured } from "@/lib/db";
 import { getMissingSupabaseEnv } from "@/lib/supabase-config";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,8 @@ export async function POST(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  revalidatePath("/grades");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true, topic: data });
 }
 
@@ -107,5 +110,7 @@ export async function DELETE(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  revalidatePath("/grades");
+  revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true });
 }
