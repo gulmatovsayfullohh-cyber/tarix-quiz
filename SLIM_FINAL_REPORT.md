@@ -89,8 +89,7 @@ Keep the Telegram code dormant. The gate fails locally on the landing Lighthouse
 - Existing `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME`, Supabase variables, and `ADMIN_TOKEN` remain unchanged.
 
 ## Open questions
-
-- Should the existing legacy `[fan]` and `[fan]/[mavzu]` name URLs receive explicit 301/308 redirects rather than deletion?
+- Legacy one- and two-segment name URLs now receive proxy 308 redirects; slugs should be verified against real historical topic data.
 - Is `/privacy` sufficient for all locale requirements, or must it use the same `/uz`, `/ru`, `/en` prefix model?
 - Was the landing Lighthouse fall caused by the dev-server/environment baseline and should production testing be repeated?
 - Which unused Supabase helpers/assets should be deleted after explicit human approval?
