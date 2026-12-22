@@ -29,7 +29,7 @@ export default function GradesClient() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {GRADES.map((g) => {
+        {GRADES.map((g, index) => {
           const href = isSingleSubjectGrade(g)
             ? `/grades/${g}/${encodeURIComponent(COMBINED_SUBJECT)}`
             : `/grades/${g}`;
@@ -37,7 +37,8 @@ export default function GradesClient() {
             <Link
               key={g}
               href={href}
-              className="brutal-card brutal-card-interactive p-6 flex flex-col items-center justify-center gap-3 text-center"
+              className="brutal-card brutal-card-interactive animate-fade-in p-6 flex flex-col items-center justify-center gap-3 text-center"
+              style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-white">
                 <GraduationCap size={24} />

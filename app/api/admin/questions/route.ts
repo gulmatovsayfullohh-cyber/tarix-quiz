@@ -66,6 +66,13 @@ export async function POST(req: NextRequest) {
   if (!checkRateLimit(`admin-write:${ip}`, 60, 60 * 1000).allowed) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
+  const body = await req.json().catch(() => null);
+  if (body?.action !== "restore" || typeof body.id !== "string") {
+    return NextResponse.json(
+      { error: "Adding questions is disabled. Manage topic links instead." },
+      { status: 403 }
+    );
+  }
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       {
@@ -75,104 +82,17 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
-
-  const body = await req.json().catch(() => null);
-  if (body?.action === "restore" && typeof body.id === "string") {
-    const { data, error } = await supabaseAdmin
-      .from("questions")
-      .update({ deleted_at: null, status: "published", updated_at: new Date().toISOString() })
-      .eq("id", body.id)
-      .select()
-      .single();
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    await supabaseAdmin.from("audit_log").insert({ action: "restored", entity_type: "question", entity_id: body.id });
-    revalidatePath("/grades");
-    revalidateTag("public-questions", "default");
-    return NextResponse.json({ success: true, question: data });
-  }
-  if (body?.action === "duplicate" && typeof body.id === "string") {
-    const { data: source, error: sourceError } = await supabaseAdmin
-      .from("questions")
-      .select("*")
-      .eq("id", body.id)
-      .single();
-    if (sourceError || !source) return NextResponse.json({ error: "Question not found" }, { status: 404 });
-    const { id: _id, created_at: _created, updated_at: _updated, deleted_at: _deleted, ...copy } = source;
-    const { data, error } = await supabaseAdmin
-      .from("questions")
-      .insert({ ...copy, savol: `${copy.savol} (copy)`, status: "draft", deleted_at: null })
-      .select()
-      .single();
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    await supabaseAdmin.from("audit_log").insert({ action: "duplicated", entity_type: "question", entity_id: String(data.id) });
-    return NextResponse.json({ success: true, question: data });
-  }
-  const parsed = QuestionSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Invalid question fields", details: parsed.error.flatten() },
-      { status: 400 }
-    );
-  }
-
-  const { id: _id, idempotencyKey, ...payload } = parsed.data;
-
-  if (idempotencyKey) {
-    const { data: existing } = await supabaseAdmin
-      .from("admin_question_idempotency")
-      .select("question_id")
-      .eq("idempotency_key", idempotencyKey)
-      .maybeSingle();
-    if (existing?.question_id) {
-      const { data: existingQuestion } = await supabaseAdmin
-        .from("questions")
-        .select("*")
-        .eq("id", existing.question_id)
-        .maybeSingle();
-      return NextResponse.json({ success: true, question: existingQuestion, duplicatePrevented: true });
-    }
-  }
-
-  // Ensure topic exists in topics table
-  const { data: topicRow } = await supabaseAdmin
-    .from("topics")
-    .upsert(
-      {
-        grade: payload.sinf,
-        subject: payload.fan,
-        title: payload.mavzu,
-      },
-      { onConflict: "grade,subject,title" }
-    )
-    .select("id")
-    .single();
-
   const { data, error } = await supabaseAdmin
     .from("questions")
-    .insert([{
-      ...payload,
-      topic_id: topicRow?.id || null,
-      language: payload.lang,
-    }])
+    .update({ deleted_at: null, status: "published", updated_at: new Date().toISOString() })
+    .eq("id", body.id)
     .select()
     .single();
-
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  if (idempotencyKey && data?.id) {
-    await supabaseAdmin.from("admin_question_idempotency").insert({
-      idempotency_key: idempotencyKey,
-      question_id: String(data.id),
-    });
-  }
-  await supabaseAdmin.from("audit_log").insert({
-    action: "created",
-    entity_type: "question",
-    entity_id: String(data?.id || ""),
-  });
+  await supabaseAdmin.from("audit_log").insert({ action: "restored", entity_type: "question", entity_id: body.id });
   revalidatePath("/grades");
-  revalidatePath("/quiz");
   revalidateTag("public-questions", "default");
   return NextResponse.json({ success: true, question: data });
 }

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  CloudUpload,
   LogOut,
   Pencil,
   Plus,
@@ -44,7 +43,7 @@ export default function AdminDashboard() {
   const dict = getDict(lang);
   const t = dict.admin;
 
-  const [tab, setTab] = useState<"questions" | "topics">("questions");
+  const [tab, setTab] = useState<"questions" | "topics">("topics");
   const [dbConfigured, setDbConfigured] = useState(true);
   const [missingEnv, setMissingEnv] = useState<string[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -55,7 +54,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
-  const QUESTION_DRAFT_KEY = "top_history_admin_question_draft";
+  const [topicSaving, setTopicSaving] = useState(false);
 
   const [qModal, setQModal] = useState<{ open: boolean; q: Question }>({
     open: false,
@@ -101,27 +100,6 @@ export default function AdminDashboard() {
     loadData();
   }, [loadData]);
 
-  useEffect(() => {
-    if (!qModal.open) return;
-    try {
-      localStorage.setItem(QUESTION_DRAFT_KEY, JSON.stringify(qModal.q));
-    } catch {}
-  }, [qModal.open, qModal.q]);
-
-  useEffect(() => {
-    if (!qModal.open) {
-      try {
-        const raw = localStorage.getItem(QUESTION_DRAFT_KEY);
-        if (raw) {
-          const draft = JSON.parse(raw) as Question;
-          if (draft?.savol || draft?.variantlar?.some((option) => option)) {
-            setQModal({ open: false, q: { ...draft, variantlar: [...(draft.variantlar || ["", "", "", ""])] } });
-          }
-        }
-      } catch {}
-    }
-  }, []);
-
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
       if (gradeFilter !== "ALL" && (q.sinf || 8) !== gradeFilter) return false;
@@ -147,101 +125,112 @@ export default function AdminDashboard() {
   const saveQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
+    if (!qModal.q.id || qModal.q.id.startsWith("local-")) {
+      setError("Adding questions is disabled.");
+      return;
+    }
     setSaving(true);
     setError("");
     const q = qModal.q;
-    const method = q.id && !q.id.startsWith("local-") ? "PUT" : "POST";
-    const idempotencyKey = crypto.randomUUID();
-    const res = await fetch("/api/admin/questions", {
-      method,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...q, idempotencyKey }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error || "Save failed");
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(q),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Save failed");
+        return;
+      }
+      setQModal({ ...qModal, open: false });
+      flashSuccess("Saved!");
+      await loadData();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
       setSaving(false);
-      return;
     }
-    setQModal({
-      open: true,
-      q: {
-        ...qModal.q,
-        savol: "",
-        variantlar: ["", "", "", ""],
-        javob: 0,
-        izoh: "",
-      },
-    });
-    flashSuccess("Saved!");
-    setSaving(false);
-    try { localStorage.removeItem(QUESTION_DRAFT_KEY); } catch {}
-    await loadData();
   };
 
   const deleteQuestion = async (id: string) => {
     if (!confirm("Delete this question?")) return;
-    const res = await fetch("/api/admin/questions", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error || "Delete failed");
-      return;
+    setError("");
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Delete failed");
+        return;
+      }
+      flashSuccess("Deleted!");
+      await loadData();
+    } catch {
+      setError("Network error. Please try again.");
     }
-    flashSuccess("Deleted!");
-    await loadData();
   };
 
   const saveTopic = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (topicSaving) return;
+    setTopicSaving(true);
     setError("");
-    const res = await fetch("/api/admin/topics", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(tModal.topic),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error || "Failed to save topic");
-      return;
+    try {
+      const res = await fetch("/api/admin/topics", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(tModal.topic),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Failed to save topic");
+        return;
+      }
+      setTModal({ open: false, topic: { ...EMPTY_TOPIC } });
+      flashSuccess("Topic & links saved!");
+      await loadData();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setTopicSaving(false);
     }
-    setTModal({ open: false, topic: { ...EMPTY_TOPIC } });
-    flashSuccess("Topic & links saved!");
-    await loadData();
   };
 
   const deleteTopic = async (id: string) => {
     if (!confirm("Delete this topic?")) return;
-    const res = await fetch("/api/admin/topics", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (res.ok) {
+    setError("");
+    try {
+      const res = await fetch("/api/admin/topics", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Delete failed");
+        return;
+      }
       flashSuccess("Topic deleted!");
       await loadData();
+    } catch {
+      setError("Network error. Please try again.");
     }
-  };
-
-  const handleSeed = async () => {
-    setError("");
-    const res = await fetch("/api/admin/seed", { method: "POST" });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error || "Seed failed");
-      return;
-    }
-    flashSuccess(data.message || "Imported!");
-    await loadData();
   };
 
   const handleLogout = async () => {
-    await fetch("/api/admin/session", { method: "DELETE" });
-    router.push("/admin/login");
-    router.refresh();
+    setError("");
+    try {
+      const response = await fetch("/api/admin/session", { method: "DELETE" });
+      if (!response.ok) throw new Error("Logout request failed");
+      router.push("/admin/login");
+      router.refresh();
+    } catch {
+      setError("Could not sign out. Please try again.");
+    }
   };
 
   return (
@@ -258,27 +247,17 @@ export default function AdminDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a href="/admin/bulk" className="btn-ghost min-h-11 px-3.5 text-xs">Bulk import</a>
           <a href="/admin/users" className="btn-ghost min-h-11 px-3.5 text-xs">Users</a>
-          <button type="button" onClick={handleSeed} className="btn-ghost min-h-11 px-3.5 text-xs">
-            <CloudUpload size={15} />
-            <span>{t.syncLocal}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              tab === "questions"
-                ? setQModal({
-                    open: true,
-                    q: { ...EMPTY_Q, variantlar: ["", "", "", ""] },
-                  })
-                : setTModal({ open: true, topic: { ...EMPTY_TOPIC } })
-            }
-            className="btn-primary min-h-11 px-4 text-xs"
-          >
-            <Plus size={15} />
-            <span>{tab === "questions" ? t.addQuestion : t.addTopic}</span>
-          </button>
+          {tab === "topics" && (
+            <button
+              type="button"
+              onClick={() => setTModal({ open: true, topic: { ...EMPTY_TOPIC } })}
+              className="btn-primary min-h-11 px-4 text-xs"
+            >
+              <Plus size={15} />
+              <span>{t.addTopic}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleLogout}
@@ -485,9 +464,7 @@ export default function AdminDashboard() {
             className="brutal-card w-full max-w-xl p-6 space-y-4 my-auto"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black">
-                {qModal.q.id ? t.editQuestion : t.addQuestion}
-              </h2>
+              <h2 className="text-xl font-black">{t.editQuestion}</h2>
               <button
                 type="button"
                 onClick={() => setQModal({ ...qModal, open: false })}
@@ -781,8 +758,8 @@ export default function AdminDashboard() {
               >
                 {t.cancel}
               </button>
-              <button type="submit" className="btn-primary">
-                {t.save}
+              <button type="submit" className="btn-primary" disabled={topicSaving}>
+                {topicSaving ? dict.quizFlow.loadingQuestions : t.save}
               </button>
             </div>
           </form>

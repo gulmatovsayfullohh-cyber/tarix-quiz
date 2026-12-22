@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Globe, Menu, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
@@ -23,7 +23,7 @@ export default function Navbar() {
   const [sessionLabel, setSessionLabel] = useState<string | null>(null);
   const langRef = useRef<HTMLDivElement>(null);
 
-  const loadSession = () => {
+  const loadSession = useCallback(() => {
     if (!AUTH_ENABLED) return;
     fetch("/api/auth/telegram")
       .then((r) => (r.ok ? r.json() : null))
@@ -37,7 +37,7 @@ export default function Navbar() {
         }
       })
       .catch(() => {});
-  };
+  }, [dict.nav.guestBadge, dict.nav.tgBadge]);
 
   useEffect(() => {
     loadSession();
@@ -56,7 +56,7 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, []);
+  }, [loadSession]);
 
   const pickLang = (next: Lang) => {
     setLang(next);
@@ -69,7 +69,7 @@ export default function Navbar() {
         <div className="site-container h-full flex items-center justify-between gap-3">
           {/* Left: Logo */}
           <Link
-            href="/"
+            href={`/${lang}`}
             aria-label="Top History"
             className="flex min-h-11 items-center gap-2.5 shrink-0"
           >
@@ -93,10 +93,10 @@ export default function Navbar() {
             className="hidden md:flex items-center gap-2.5"
             aria-label="Primary navigation"
           >
-            <Link href="/#quiz" className="nav-pill">
+            <Link href={`/${lang}#quiz`} className="nav-pill">
               {dict.nav.quiz}
             </Link>
-            <Link href="/#league" className="nav-pill">
+            <Link href={`/${lang}#league`} className="nav-pill">
               {dict.nav.league}
             </Link>
           </nav>
@@ -116,7 +116,7 @@ export default function Navbar() {
               </button>
 
               {langOpen && (
-                <div className="absolute right-0 top-13 w-44 rounded-2xl border-[3px] border-(--border) bg-(--bg-elevated) p-2 shadow-[4px_4px_0_var(--shadow-color)]">
+                <div className="absolute right-0 top-13 w-44 rounded-2xl border-[3px] border-(--border) bg-(--bg-elevated) p-2 shadow-[4px_4px_0_var(--shadow-color)] animate-fade-in">
                   {[
                     { code: "en" as const, label: "English" },
                     { code: "ru" as const, label: "Русский" },
@@ -169,19 +169,19 @@ export default function Navbar() {
 
         {menuOpen && (
           <nav
-            className="border-b-[3px] border-(--border) bg-(--bg-elevated) p-4 md:hidden"
+            className="border-b-[3px] border-(--border) bg-(--bg-elevated) p-4 md:hidden animate-fade-in"
             aria-label="Mobile navigation"
           >
             <div className="site-container grid gap-2 px-0">
               <Link
-                href="/#quiz"
+                href={`/${lang}#quiz`}
                 onClick={() => setMenuOpen(false)}
                 className="flex min-h-11 items-center rounded-xl border-2 border-(--border) px-4 font-extrabold text-(--text)"
               >
                 {dict.nav.quiz}
               </Link>
               <Link
-                href="/#league"
+                href={`/${lang}#league`}
                 onClick={() => setMenuOpen(false)}
                 className="flex min-h-11 items-center rounded-xl border-2 border-(--border) px-4 font-extrabold text-(--text)"
               >

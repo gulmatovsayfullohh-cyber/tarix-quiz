@@ -13,8 +13,12 @@ export default function PrivacyActions() {
 
   const deleteData = async () => {
     setStatus(dict.auth.deletingData);
-    const response = await fetch("/api/auth/telegram", { method: "DELETE" });
-    setStatus(response.ok ? dict.auth.dataDeleted : dict.auth.dataDeleteFailed);
+    try {
+      const response = await fetch("/api/auth/telegram", { method: "DELETE" });
+      setStatus(response.ok ? dict.auth.dataDeleted : dict.auth.dataDeleteFailed);
+    } catch {
+      setStatus(dict.auth.dataDeleteFailed);
+    }
   };
 
   return (

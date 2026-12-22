@@ -28,14 +28,18 @@ export default function UsersClient() {
 
   const updateRole = async (telegramId: string, role: UserRow["role"]) => {
     setError("");
-    const response = await fetch("/api/admin/users", {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ telegramId, role }),
-    });
-    const data = await response.json();
-    if (!response.ok) setError(data.error || "Update failed");
-    else setUsers((items) => items.map((item) => item.telegram_id === telegramId ? { ...item, role } : item));
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ telegramId, role }),
+      });
+      const data = await response.json();
+      if (!response.ok) setError(data.error || "Update failed");
+      else setUsers((items) => items.map((item) => item.telegram_id === telegramId ? { ...item, role } : item));
+    } catch {
+      setError("Network error. Please try again.");
+    }
   };
 
   return (

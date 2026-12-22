@@ -26,26 +26,39 @@ export default function TopicCountClient({
   const { setContext, startQuiz } = useQuizStore();
 
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] = useState("");
+  const [failedRequest, setFailedRequest] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const requestKey = `${grade}:${subject}:${topic}:${reload}`;
+  const loading = completedRequest !== requestKey;
+  const loadError = failedRequest === requestKey;
 
   useEffect(() => {
     let active = true;
     fetch(
       `/api/questions?grade=${grade}&subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(topic)}&limit=100`
     )
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Question request failed");
+        return res.json();
+      })
       .then((data) => {
         if (!active) return;
         setQuestions(Array.isArray(data?.questions) ? data.questions : []);
-        setLoading(false);
+        setFailedRequest(null);
+        setCompletedRequest(requestKey);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setQuestions([]);
+          setFailedRequest(requestKey);
+          setCompletedRequest(requestKey);
+        }
       });
     return () => {
       active = false;
     };
-  }, [grade, subject, topic]);
+  }, [grade, subject, topic, requestKey]);
 
   const total = questions.length;
   const options = Array.from(
@@ -99,6 +112,19 @@ export default function TopicCountClient({
               />
             ))}
           </div>
+        ) : loadError ? (
+          <div className="flex flex-col items-center gap-3">
+            <p role="alert" className="text-sm font-bold text-(--text-muted)">
+              {dict.quizFlow.loadingFailed}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReload((attempt) => attempt + 1)}
+              className="btn-ghost"
+            >
+              {dict.result.retry}
+            </button>
+          </div>
         ) : total === 0 ? (
           <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 flex items-center justify-center gap-2 text-sm font-bold text-(--text-muted)">
             <AlertCircle size={18} className="text-(--accent)" />
@@ -106,18 +132,19 @@ export default function TopicCountClient({
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-            {options.map((n) => {
+            {options.map((n, index) => {
               const isAll = n === total;
               return (
                 <button
                   key={n}
                   type="button"
                   onClick={() => handleStart(n)}
-                  className={`min-h-24 rounded-2xl border-[3px] border-(--border) p-4 flex flex-col items-center justify-center gap-1 transition-transform hover:-translate-y-0.5 ${
+                  className={`animate-fade-in min-h-24 rounded-2xl border-[3px] border-(--border) p-4 flex flex-col items-center justify-center gap-1 transition-transform hover:-translate-y-0.5 ${
                     isAll
                       ? "bg-(--accent) text-white shadow-[4px_4px_0_var(--shadow-color)]"
                       : "bg-(--bg-muted) text-(--text) shadow-[3px_3px_0_var(--shadow-color)]"
                   }`}
+                  style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
                 >
                   <span className="text-2xl font-black">{n}</span>
                   <span className="text-xs font-extrabold">

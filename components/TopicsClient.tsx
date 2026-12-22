@@ -61,7 +61,8 @@ export default function TopicsClient({
             <Link
               key={`${topic.grade}-${topic.subject}-${topic.title}`}
               href={`/grades/${grade}/${encodeURIComponent(subject)}/${encodeURIComponent(topic.title)}`}
-              className="brutal-card brutal-card-interactive p-4 sm:p-5 flex items-center justify-between gap-4"
+              className="brutal-card brutal-card-interactive animate-fade-in p-4 sm:p-5 flex items-center justify-between gap-4"
+              style={{ animationDelay: `${Math.min(idx, 9) * 30}ms` }}
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-(--border) bg-(--accent) text-sm font-black text-white">

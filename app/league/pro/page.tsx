@@ -10,7 +10,7 @@ import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import type { Topic } from "@/types";
 
-type Platform = "kahoot" | "blooket" | "gimkit";
+type Platform = "kahoot" | "blooket" | "gimkit" | "bamboozle";
 
 function PlatformGenericIcon({ letter }: { letter: string }) {
   return (
@@ -31,7 +31,8 @@ export default function ProLeaguePage() {
   const linkForPlatform = (p: Platform, item: Topic): string => {
     if (p === "kahoot") return item.kahoot_url || "";
     if (p === "blooket") return item.blooket_url || "";
-    return item.gimkit_url || "";
+    if (p === "gimkit") return item.gimkit_url || "";
+    return item.bamboozle_url || "";
   };
 
   return (
@@ -71,17 +72,19 @@ export default function ProLeaguePage() {
                   {dict.quizFlow.backTopics}
                 </button>
               </div>
-              <div className="grid gap-5 sm:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   { id: "kahoot" as const, name: "Kahoot", letter: "K" },
                   { id: "blooket" as const, name: "Blooket", letter: "B" },
                   { id: "gimkit" as const, name: "Gimkit", letter: "G" },
-                ].map((p) => (
+                  { id: "bamboozle" as const, name: "Bamboozle", letter: "B" },
+                ].map((p, index) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setPlatform(p.id)}
-                    className="brutal-card brutal-card-interactive p-6 flex flex-col items-center gap-4 text-center"
+                    className="brutal-card brutal-card-interactive animate-fade-in p-6 flex flex-col items-center gap-4 text-center"
+                    style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
                   >
                     <PlatformGenericIcon letter={p.letter} />
                     <h2 className="text-xl font-black">{p.name}</h2>

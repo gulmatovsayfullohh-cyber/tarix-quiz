@@ -69,11 +69,12 @@ export default function LeagueHubPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {modes.map((m) => (
+            {modes.map((m, index) => (
               <Link
                 key={m.href}
                 href={m.href}
-                className="brutal-card brutal-card-interactive p-6 flex flex-col justify-between gap-6"
+                className="brutal-card brutal-card-interactive animate-fade-in p-6 flex flex-col justify-between gap-6"
+                style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">

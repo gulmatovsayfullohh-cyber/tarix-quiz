@@ -204,7 +204,10 @@ export default function QuizPage() {
           </div>
 
           {/* Question Card */}
-          <div className="brutal-card p-6 sm:p-8 mb-6 animate-fade-in">
+          <div
+            key={q.id}
+            className="brutal-card p-6 sm:p-8 mb-6 animate-fade-in"
+          >
             <h2 className="text-lg sm:text-xl font-black text-(--text) leading-snug mb-6">
               {q.savol}
             </h2>

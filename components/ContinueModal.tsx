@@ -21,6 +21,8 @@ export default function ContinueModal({
   const dict = getDict(lang);
   const [guestNotice, setGuestNotice] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [polling, setPolling] = useState(false);
+  const [requestError, setRequestError] = useState("");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -38,7 +40,14 @@ export default function ContinueModal({
       setGuestNotice(true);
       return;
     }
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) {
+      setRequestError(dict.auth.popupBlocked);
+      return;
+    }
+    popup.opener = null;
     setLoading(true);
+    setRequestError("");
     try {
       const res = await fetch("/api/auth/telegram", {
         method: "POST",
@@ -47,25 +56,40 @@ export default function ContinueModal({
       });
       const data = await res.json();
       if (!res.ok || !data.token || !data.url) throw new Error(data.error || "Login failed");
-      window.open(data.url, "_blank", "noopener,noreferrer");
+      popup.location.href = data.url;
 
       let attempts = 0;
+      setPolling(true);
       pollRef.current = setInterval(async () => {
         attempts += 1;
-        if (attempts > 90) {
+        if (attempts > 150) {
           if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setPolling(false);
+          setRequestError(dict.auth.telegramLoginTimeout);
           return;
         }
-        const statusRes = await fetch(`/api/auth/status?token=${encodeURIComponent(data.token)}`, { cache: "no-store" });
-        const status = await statusRes.json();
-        if (status.status === "confirmed") {
+        try {
+          const statusRes = await fetch(`/api/auth/status?token=${encodeURIComponent(data.token)}`, { cache: "no-store" });
+          if (!statusRes.ok) throw new Error("Status request failed");
+          const status = await statusRes.json();
+          if (status.status !== "confirmed") return;
           if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setPolling(false);
           onSessionUpdated?.();
           onClose();
+        } catch {
+          if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setPolling(false);
+          setRequestError(dict.auth.telegramLoginFailed);
         }
       }, 2000);
     } catch {
+      popup.close();
       setGuestNotice(true);
+      setRequestError(dict.auth.telegramLoginFailed);
     } finally {
       setLoading(false);
     }
@@ -73,17 +97,28 @@ export default function ContinueModal({
 
   const handleGuestContinue = async () => {
     setLoading(true);
+    setRequestError("");
     try {
-      await fetch("/api/auth/telegram", {
+      const response = await fetch("/api/auth/telegram", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ mode: "guest" }),
       });
+      if (!response.ok) throw new Error("Guest session failed");
       onSessionUpdated?.();
       onClose();
+    } catch {
+      setRequestError(dict.auth.guestContinueFailed);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClose = () => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
+    setPolling(false);
+    onClose();
   };
 
   return (
@@ -96,7 +131,7 @@ export default function ContinueModal({
       <div className="brutal-card w-full max-w-md p-6 sm:p-8 relative animate-fade-in">
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label={dict.auth.close}
           className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg-muted) text-(--text)"
         >
@@ -121,6 +156,7 @@ export default function ContinueModal({
           <button
             type="button"
             onClick={handleTelegramClick}
+            disabled={loading || polling}
             className="btn-primary w-full"
           >
             <TelegramIcon size={20} />
@@ -156,6 +192,11 @@ export default function ContinueModal({
                 <span>{dict.auth.continueAsGuest}</span>
               </button>
             </div>
+          )}
+          {requestError && (
+            <p role="alert" className="mt-3 text-sm font-bold text-(--line)">
+              {requestError}
+            </p>
           )}
         </div>
       </div>

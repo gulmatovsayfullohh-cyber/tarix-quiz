@@ -39,11 +39,12 @@ export default function SubjectsClient({ grade }: { grade: number }) {
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        {subjects.map((subject) => (
+        {subjects.map((subject, index) => (
           <Link
             key={subject}
             href={`/grades/${grade}/${encodeURIComponent(subject)}`}
-            className="brutal-card brutal-card-interactive p-6 flex flex-col justify-between gap-5"
+            className="brutal-card brutal-card-interactive animate-fade-in p-6 flex flex-col justify-between gap-5"
+            style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-white">
               {subject.includes("O'zbekiston") ? (
