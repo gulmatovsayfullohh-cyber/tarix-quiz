@@ -42,6 +42,7 @@ const LINK_PLATFORMS: { value: GamePlatform; label: string }[] = [
   { value: "gimkit", label: "Gimkit" },
   { value: "bamboozle", label: "Bamboozle" },
 ];
+const REGISTERED_PLATFORMS: GamePlatform[] = ["kahoot", "blooket", "gimkit"];
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -61,6 +62,7 @@ export default function AdminDashboard() {
   const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
   const [topicSaving, setTopicSaving] = useState(false);
+  const [linkSection, setLinkSection] = useState<"league" | "solo">("league");
 
   const [qModal, setQModal] = useState<{ open: boolean; q: Question }>({
     open: false,
@@ -227,6 +229,7 @@ export default function AdminDashboard() {
       ...links[index],
       platform,
       difficulty: platform === "bamboozle" ? "easy" : links[index].difficulty,
+      variant: platform === "bamboozle" ? links[index].variant : 1,
     };
     setTModal({ ...tModal, topic: { ...tModal.topic, links } });
   };
@@ -238,7 +241,7 @@ export default function AdminDashboard() {
         ...tModal.topic,
         links: [
           ...(tModal.topic.links || []),
-          { platform: "solo", difficulty: "easy", variant: 1, url: "" },
+          { platform: linkSection === "solo" ? "solo" : "kahoot", difficulty: "easy", variant: 1, url: "" },
         ],
       },
     });
@@ -248,7 +251,7 @@ export default function AdminDashboard() {
     const links = tModal.topic.links || [];
     const missingVariants = [1, 2, 3].filter((variant) =>
       !links.some((link) =>
-        link.platform === "bamboozle" && link.difficulty === "easy" && link.variant === variant
+        link.platform === "bamboozle" && link.variant === variant
       )
     );
     setTModal({
@@ -803,32 +806,35 @@ export default function AdminDashboard() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-black">{t.topicLinks}</p>
-                  <p className="text-xs font-bold text-(--text-muted)">{t.linkLevelsHint}</p>
-                </div>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <button type="button" onClick={addBamboozleVariants} className="btn-ghost min-h-10 px-3 text-xs">
-                    <Plus size={14} />
-                    <span>Bamboozle ×3</span>
-                  </button>
-                  <button type="button" onClick={addTopicLink} className="btn-ghost min-h-10 px-3 text-xs">
-                    <Plus size={14} />
-                    <span>{t.addLink}</span>
-                  </button>
+                  <p className="text-xs font-bold text-(--text-muted)">Liga va Solo test URL’larini alohida kiriting.</p>
                 </div>
               </div>
 
-              {(tModal.topic.links || []).map((link, index) => (
-                <div key={`${link.platform}-${link.difficulty}-${link.variant}-${index}`} className={`grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 ${link.platform === "bamboozle" ? "sm:grid-cols-[1fr_88px_2fr_40px]" : "sm:grid-cols-[1fr_1fr_88px_2fr_40px]"}`}>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" aria-pressed={linkSection === "league"} onClick={() => setLinkSection("league")} className={`min-h-11 rounded-xl border-2 border-(--border) px-3 text-sm font-black ${linkSection === "league" ? "bg-(--accent) text-white" : "bg-(--bg) text-(--text)"}`}>Liga URL’lari</button>
+                <button type="button" aria-pressed={linkSection === "solo"} onClick={() => setLinkSection("solo")} className={`min-h-11 rounded-xl border-2 border-(--border) px-3 text-sm font-black ${linkSection === "solo" ? "bg-(--accent) text-white" : "bg-(--bg) text-(--text)"}`}>Solo test URL’i</button>
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-2">
+                {linkSection === "league" && <button type="button" onClick={addBamboozleVariants} className="btn-ghost min-h-10 px-3 text-xs"><Plus size={14} /><span>Bamboozle 1, 2, 3</span></button>}
+                <button type="button" onClick={addTopicLink} className="btn-ghost min-h-10 px-3 text-xs"><Plus size={14} /><span>{t.addLink}</span></button>
+              </div>
+
+              {(tModal.topic.links || []).map((link, index) => ({ link, index })).filter(({ link }) =>
+                linkSection === "solo" ? link.platform === "solo" : link.platform !== "solo"
+              ).map(({ link, index }) => (
+                <div key={`${link.platform}-${link.difficulty}-${link.variant}-${index}`} className={`grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 ${link.platform === "bamboozle" ? "sm:grid-cols-[1fr_88px_2fr_40px]" : link.platform === "solo" ? "sm:grid-cols-[1fr_1fr_2fr_40px]" : "sm:grid-cols-[1fr_1fr_2fr_40px]"}`}>
                   <select
                     aria-label={t.platform}
                     value={link.platform}
                     onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
                     className="modern-input"
+                    disabled={linkSection === "solo"}
                   >
-                    {LINK_PLATFORMS.map(({ value, label }) => (
+                    {LINK_PLATFORMS.filter(({ value }) => linkSection === "solo" ? value === "solo" : REGISTERED_PLATFORMS.includes(value) || value === link.platform).map(({ value, label }) => (
                       <option key={value} value={value}>{label}</option>
                     ))}
                   </select>
@@ -842,7 +848,7 @@ export default function AdminDashboard() {
                     <option value="medium">{t.medium}</option>
                     <option value="hard">{t.hard}</option>
                   </select>}
-                  <select
+                  {link.platform === "bamboozle" && <select
                     aria-label={t.variant}
                     value={link.variant}
                     onChange={(e) => updateTopicLink(index, "variant", Number(e.target.value))}
@@ -851,7 +857,7 @@ export default function AdminDashboard() {
                     {[1, 2, 3].map((variant) => (
                       <option key={variant} value={variant}>{variant}</option>
                     ))}
-                  </select>
+                  </select>}
                   <input
                     type="url"
                     aria-label={t.url}

@@ -33,10 +33,7 @@ export default function TopicLinkPicker({
   const links = (topic.links || []).filter((link) =>
     link.platform === platform && (platform === "bamboozle" || link.difficulty === difficulty)
   );
-  const [selectedVariant, setSelectedVariant] = useState(1);
   const availableVariants = Array.from(new Set(links.map((link) => link.variant))).sort();
-  const activeVariant = availableVariants.includes(selectedVariant) ? selectedVariant : (availableVariants[0] ?? 1);
-  const selectedLinks = platform === "bamboozle" ? links.filter((link) => link.variant === activeVariant) : links;
 
   return (
     <section className="brutal-card mx-auto max-w-2xl space-y-5 p-6 sm:p-8 animate-fade-in">
@@ -77,20 +74,27 @@ export default function TopicLinkPicker({
         </div>
       </div>}
 
-      {platform === "bamboozle" && availableVariants.length > 0 && (
-        <div>
-          <p className="mb-2 text-xs font-black uppercase text-(--text-muted)">{dict.league.linkPicker.variant}</p>
-          <div className="flex gap-2">
+      {platform === "bamboozle" ? (
+        <>
+          {availableVariants.length === 0 && <p className="rounded-xl border-2 border-(--border) bg-(--bg-muted) p-4 text-center text-sm font-bold text-(--text-muted)">{dict.league.pro.noLink}</p>}
+          <div className="grid grid-cols-3 gap-4 pt-2">
             {[1, 2, 3].map((variant) => {
-              const available = availableVariants.includes(variant);
-              return <button key={variant} type="button" disabled={!available} aria-pressed={activeVariant === variant} onClick={() => setSelectedVariant(variant)} className={`rounded-lg border-2 border-(--border) px-3 py-2 text-sm font-black ${available ? "bg-(--accent) text-white" : "bg-(--bg-muted) text-(--text-muted) opacity-50"}`}>{variant}</button>;
+              const link = links.find((item) => item.variant === variant);
+              return link ? (
+                <a key={variant} href={link.url} target="_blank" rel="noopener noreferrer" className="brutal-card brutal-card-interactive flex min-h-28 items-center justify-center bg-(--accent) text-5xl font-black text-white sm:min-h-36 sm:text-6xl" aria-label={`${dict.league.linkPicker.variant} ${variant}`}>
+                  {variant}
+                </a>
+              ) : (
+                <button key={variant} type="button" disabled className="flex min-h-28 items-center justify-center rounded-2xl border-2 border-(--border) bg-(--bg-muted) text-5xl font-black text-(--text-muted) opacity-50 sm:min-h-36 sm:text-6xl" aria-label={`${dict.league.linkPicker.variant} ${variant}`}>
+                  {variant}
+                </button>
+              );
             })}
           </div>
-        </div>
-      )}
-      {selectedLinks.length > 0 ? (
+        </>
+      ) : links.length > 0 ? (
         <div className="grid gap-2 sm:grid-cols-2">
-          {selectedLinks.map((link) => (
+          {links.map((link) => (
             <a
               key={`${link.platform}-${link.difficulty}-${link.variant}`}
               href={link.url}
@@ -99,7 +103,7 @@ export default function TopicLinkPicker({
               className="btn-primary min-h-12 animate-fade-in"
             >
               <span>
-                {selectedLinks.length > 1
+                {links.length > 1
                   ? `${dict.league.linkPicker.variant} ${link.variant}`
                   : openLabel || dict.league.pro.openLink}
               </span>

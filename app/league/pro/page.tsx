@@ -10,14 +10,13 @@ import TopicPicker from "@/components/league/TopicPicker";
 import TopicLinkPicker from "@/components/league/TopicLinkPicker";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
-import type { GamePlatform, Topic } from "@/types";
+import type { Topic } from "@/types";
 
-type Platform = Exclude<GamePlatform, "solo">;
+type Platform = "kahoot" | "blooket" | "gimkit";
 const PLATFORM_IMAGES: Record<Platform, string[]> = {
   kahoot: ["/assets/kahoot-reference.webp", "/assets/kahoot-library-reference.webp"],
   blooket: ["/assets/blooket-reference.webp", "/assets/blooket-phone-reference.webp"],
   gimkit: ["/assets/gimkit-reference.webp", "/assets/gimkit-modes-reference.webp"],
-  bamboozle: ["/assets/bamboozle-reference.webp"],
 };
 
 export default function ProLeaguePage() {
@@ -70,7 +69,6 @@ export default function ProLeaguePage() {
                   { id: "kahoot" as const, name: "Kahoot" },
                   { id: "blooket" as const, name: "Blooket" },
                   { id: "gimkit" as const, name: "Gimkit" },
-                  { id: "bamboozle" as const, name: "Bamboozle" },
                 ].map((p, index) => (
                   <button
                     key={p.id}

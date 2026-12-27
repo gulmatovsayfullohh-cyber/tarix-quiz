@@ -37,9 +37,7 @@ test("free league selects a grade/topic and opens its Bamboozle link", async ({
   await expect(page.locator("select").first()).toBeVisible();
   await page.getByRole("button", { name: /Test topic/ }).click();
 
-  const bamboozleLink = page.getByRole("link", {
-    name: "Open Bamboozle Link",
-  });
+  const bamboozleLink = page.getByRole("link", { name: "Variant 1" });
   await expect(bamboozleLink).toHaveAttribute("href", topic.links[0].url);
   await expect(page.getByText("Our site itself")).toHaveCount(0);
 });
@@ -58,7 +56,7 @@ test("free league explains when a topic has no Bamboozle link", async ({
   ).toBeVisible();
 });
 
-test("registered league offers Bamboozle alongside the other platforms", async ({
+test("registration-free league opens the selected Bamboozle variant", async ({
   page,
 }) => {
   const topicWithVariants = {
@@ -77,20 +75,20 @@ test("registered league offers Bamboozle alongside the other platforms", async (
     route.fulfill({ json: [topicWithVariants] })
   );
 
-  await page.goto("/league/pro");
+  await page.goto("/league/free");
   await page.getByRole("button", { name: /Test topic/ }).click();
-  await page.getByRole("button", { name: /Bamboozle/ }).click();
 
   await expect(page.getByRole("button", { name: "Easy" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Medium" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hard" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "1" })).toHaveAttribute(
-    "aria-pressed",
-    "true"
+  await expect(page.getByRole("link", { name: "Variant 1" })).toHaveAttribute(
+    "href",
+    topicWithVariants.links[0].url
   );
-  await page.getByRole("button", { name: "2" }).click();
-  await expect(page.getByRole("link", { name: "Open Quiz Link" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Variant 2" })).toHaveAttribute(
     "href",
     topicWithVariants.links[1].url
   );
+  await expect(page.getByRole("button", { name: "Variant 3" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Open Quiz Link" })).toHaveCount(0);
 });

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
@@ -84,13 +83,7 @@ export default function TopicCountClient({
           </button>
         </div>
       ) : topicData ? (
-        <>
-          <TopicLinkPicker topic={topicData} platform="solo" />
-          <div className="grid grid-cols-2 gap-3" aria-label="Solo test ko‘rinishlari">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savol ko‘rinishi" width={360} height={720} className="h-64 w-full rounded-2xl border-2 border-(--border) object-contain bg-(--bg-muted)" />
-            <Image src="/assets/solo-reward-reference.webp" alt="Solo test natija va davom etish ko‘rinishi" width={360} height={720} className="h-64 w-full rounded-2xl border-2 border-(--border) object-contain bg-(--bg-muted)" />
-          </div>
-        </>
+        <TopicLinkPicker topic={topicData} platform="solo" />
       ) : (
         <p className="brutal-card p-8 text-center text-sm font-bold text-(--text-muted)">
           {dict.league.pro.noLink}

@@ -19,7 +19,7 @@ const TopicLinkSchema = z.object({
   }, "Must be a valid http(s) URL"),
 }).transform((link) => link.platform === "bamboozle"
   ? { ...link, difficulty: "easy" as const }
-  : link);
+  : { ...link, variant: 1 });
 
 const TopicSchema = z.object({
   grade: z.number().int().min(5).max(11),
