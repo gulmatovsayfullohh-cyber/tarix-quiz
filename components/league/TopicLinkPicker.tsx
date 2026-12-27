@@ -7,6 +7,12 @@ import { useSettingsStore } from "@/lib/settings-store";
 import type { GameDifficulty, GamePlatform, Topic } from "@/types";
 
 const DIFFICULTIES: GameDifficulty[] = ["easy", "medium", "hard"];
+const PLATFORM_NAMES: Partial<Record<GamePlatform, string>> = {
+  kahoot: "Kahoot",
+  blooket: "Blooket",
+  gimkit: "Gimkit",
+  solo: "Solo test",
+};
 
 interface TopicLinkPickerProps {
   topic: Topic;
@@ -51,29 +57,6 @@ export default function TopicLinkPicker({
         )}
       </div>
 
-      {platform !== "bamboozle" && <div>
-        <p className="mb-2 text-xs font-black uppercase text-(--text-muted)">
-          {dict.league.linkPicker.difficulty}
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {DIFFICULTIES.map((level) => (
-            <button
-              key={level}
-              type="button"
-              aria-pressed={difficulty === level}
-              onClick={() => setDifficulty(level)}
-              className={`min-h-11 rounded-xl border-2 border-(--border) px-2 text-sm font-black transition-colors ${
-                difficulty === level
-                  ? "bg-(--accent) text-white"
-                  : "bg-(--bg-muted) text-(--text)"
-              }`}
-            >
-              {dict.league.linkPicker[level]}
-            </button>
-          ))}
-        </div>
-      </div>}
-
       {platform === "bamboozle" ? (
         <>
           {availableVariants.length === 0 && <p className="rounded-xl border-2 border-(--border) bg-(--bg-muted) p-4 text-center text-sm font-bold text-(--text-muted)">{dict.league.pro.noLink}</p>}
@@ -92,29 +75,54 @@ export default function TopicLinkPicker({
             })}
           </div>
         </>
-      ) : links.length > 0 ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {links.map((link) => (
-            <a
-              key={`${link.platform}-${link.difficulty}-${link.variant}`}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary min-h-12 animate-fade-in"
-            >
-              <span>
-                {links.length > 1
-                  ? `${dict.league.linkPicker.variant} ${link.variant}`
-                  : openLabel || dict.league.pro.openLink}
-              </span>
-              <ExternalLink size={16} />
-            </a>
-          ))}
-        </div>
       ) : (
-        <p className="rounded-xl border-2 border-(--border) bg-(--bg-muted) p-4 text-center text-sm font-bold text-(--text-muted)">
-          {dict.league.pro.noLink}
-        </p>
+        <div className="grid gap-4 sm:grid-cols-[1.2fr_0.8fr]">
+          <div className="flex min-h-52 flex-col justify-between rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 sm:p-5">
+            <div>
+              <p className="text-xs font-black uppercase tracking-wide text-(--text-muted)">Platforma</p>
+              <h3 className="mt-2 text-2xl font-black text-(--text)">{PLATFORM_NAMES[platform] || platform}</h3>
+              <p className="mt-1 text-sm font-bold text-(--text-muted)">{dict.league.linkPicker[difficulty]}</p>
+            </div>
+            {links.length > 0 ? links.map((link) => (
+              <a
+                key={`${link.platform}-${link.difficulty}-${link.variant}`}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary mt-5 min-h-12 animate-fade-in"
+              >
+                <span>{openLabel || dict.league.pro.openLink}</span>
+                <ExternalLink size={16} />
+              </a>
+            )) : (
+              <p className="mt-5 rounded-xl border-2 border-(--border) bg-(--bg) p-3 text-center text-sm font-bold text-(--text-muted)">
+                {dict.league.pro.noLink}
+              </p>
+            )}
+          </div>
+          <div className="rounded-2xl border-2 border-(--border) bg-(--bg) p-4 sm:p-5">
+            <p className="mb-3 text-xs font-black uppercase tracking-wide text-(--text-muted)">
+              {dict.league.linkPicker.difficulty}
+            </p>
+            <div className="grid gap-2">
+              {DIFFICULTIES.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  aria-pressed={difficulty === level}
+                  onClick={() => setDifficulty(level)}
+                  className={`min-h-12 rounded-xl border-2 border-(--border) px-3 text-sm font-black transition-colors ${
+                    difficulty === level
+                      ? "bg-(--accent) text-white"
+                      : "bg-(--bg-muted) text-(--text)"
+                  }`}
+                >
+                  {dict.league.linkPicker[level]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

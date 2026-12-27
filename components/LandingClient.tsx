@@ -7,18 +7,10 @@ import { ArrowRight, Trophy, Zap, Gamepad2 } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import {
-  HeroMockupLeftSvg,
-  HeroMockupRightSvg,
+  LeaguesIllustrationSvg,
 } from "./Illustrations";
 import dynamic from "next/dynamic";
 import { AUTH_ENABLED } from "@/lib/feature-flags";
-
-const LEAGUE_PREVIEWS = [
-  { name: "Kahoot", images: ["/assets/kahoot-reference.webp", "/assets/kahoot-library-reference.webp"] },
-  { name: "Blooket", images: ["/assets/blooket-reference.webp", "/assets/blooket-phone-reference.webp"] },
-  { name: "Gimkit", images: ["/assets/gimkit-reference.webp", "/assets/gimkit-modes-reference.webp"] },
-  { name: "Bamboozle · ro‘yxatdan o‘tishsiz", images: ["/assets/bamboozle-reference.webp"] },
-];
 
 const AuthContinueModal = dynamic(() => import("./ContinueModal"), {
   ssr: false,
@@ -35,9 +27,8 @@ export default function LandingClient() {
       <section className="section-space border-b-[3px] border-(--border) bg-(--bg)">
         <div className="site-container">
           <div className="relative mx-auto flex max-w-5xl items-center justify-center">
-            {/* Left Tilted Mockup */}
-            <div className="hidden lg:block -mr-8 z-0 select-none">
-              <HeroMockupLeftSvg />
+            <div className="z-0 -mr-8 hidden select-none lg:block">
+              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} className="h-56 w-44 -rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
 
             {/* Center Hero Card */}
@@ -73,9 +64,8 @@ export default function LandingClient() {
               </div>
             </div>
 
-            {/* Right Tilted Mockup */}
-            <div className="hidden lg:block -ml-8 z-0 select-none">
-              <HeroMockupRightSvg />
+            <div className="z-0 -ml-8 hidden select-none lg:block">
+              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} className="h-56 w-44 rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
           </div>
         </div>
@@ -118,19 +108,8 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 grid grid-cols-2 gap-3 md:order-1">
-            {LEAGUE_PREVIEWS.map((preview) => (
-              <div key={preview.name} className="brutal-card overflow-hidden p-2">
-                <div className={`grid gap-1.5 ${preview.images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-                  {preview.images.map((image) => <Image key={image} src={image} alt={`${preview.name} o‘yini`} width={480} height={280} className="h-28 w-full rounded-xl object-cover sm:h-36" />)}
-                </div>
-                <p className="px-1 pt-2 text-center text-xs font-black sm:text-sm">{preview.name}</p>
-              </div>
-            ))}
-            <figure className="brutal-card col-span-2 overflow-hidden p-2">
-              <Image src="/assets/registan-landing.jpg" alt="Samarqanddagi Registon maydoni" width={1280} height={570} className="h-32 w-full rounded-xl object-cover sm:h-44" />
-              <figcaption className="px-1 pt-2 text-center text-xs font-black sm:text-sm">O‘zbekiston tarixidan — Samarqand Registoni</figcaption>
-            </figure>
+          <div className="order-2 flex min-h-80 items-center justify-center md:order-1">
+            <LeaguesIllustrationSvg />
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">

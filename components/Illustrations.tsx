@@ -71,24 +71,25 @@ export function SoloQuizPhoneSvg() {
 export function LeaguesIllustrationSvg() {
   return (
     <svg
-      viewBox="0 0 280 260"
-      className="w-64 sm:w-72 h-auto mx-auto drop-shadow-[6px_6px_0_var(--shadow-color)]"
-      aria-hidden="true"
+      viewBox="0 0 280 300"
+      className="mx-auto h-auto w-64 sm:w-72 drop-shadow-[6px_6px_0_var(--shadow-color)]"
+      role="img"
+      aria-label="Liga va jamoalar tuzilishi"
     >
-      <rect x="8" y="8" width="264" height="244" rx="28" fill="var(--bg-elevated)" stroke="var(--border)" strokeWidth="6" />
-      {/* Top Champion Box */}
-      <rect x="96" y="28" width="88" height="36" rx="10" fill="var(--block-strong)" stroke="var(--border)" strokeWidth="3.5" />
-      <rect x="116" y="42" width="48" height="8" rx="4" fill="var(--line)" />
-      {/* Connector Lines */}
-      <path d="M140 64v18M76 82h128M76 82v18M140 82v18M204 82v18" stroke="var(--border)" strokeWidth="3.5" strokeLinecap="round" />
-      {/* Middle Row */}
-      <rect x="42" y="100" width="68" height="30" rx="8" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="3" />
-      <rect x="106" y="100" width="68" height="30" rx="8" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="3" />
-      <rect x="170" y="100" width="68" height="30" rx="8" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="3" />
-      {/* Spin Wheel Badge below */}
-      <circle cx="140" cy="190" r="42" fill="var(--block)" stroke="var(--border)" strokeWidth="4" />
-      <path d="M140 148v84M98 190h84" stroke="var(--border)" strokeWidth="3" />
-      <circle cx="140" cy="190" r="12" fill="var(--bg)" stroke="var(--border)" strokeWidth="3.5" />
+      <rect x="8" y="8" width="264" height="284" rx="30" fill="var(--bg-elevated)" stroke="var(--border)" strokeWidth="6" />
+      <path d="M92 78 78 35l43 19 19-32 19 32 43-19-14 43z" fill="var(--block-strong)" stroke="var(--border)" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M92 78h96v17H92z" fill="var(--block-strong)" stroke="var(--border)" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M140 96v36M140 132H72v24M140 132v24M140 132h68v24" fill="none" stroke="var(--border)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="72" cy="184" r="34" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="6" />
+      <circle cx="140" cy="184" r="34" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="6" />
+      <circle cx="208" cy="184" r="34" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth="6" />
+      <circle cx="72" cy="184" r="11" fill="var(--block)" />
+      <circle cx="140" cy="184" r="11" fill="var(--block)" />
+      <circle cx="208" cy="184" r="11" fill="var(--block)" />
+      <path d="M72 218v26M140 218v26M208 218v26" stroke="var(--border)" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="72" cy="260" r="16" fill="var(--block)" stroke="var(--border)" strokeWidth="5" />
+      <circle cx="140" cy="260" r="16" fill="var(--block)" stroke="var(--border)" strokeWidth="5" />
+      <circle cx="208" cy="260" r="16" fill="var(--block)" stroke="var(--border)" strokeWidth="5" />
     </svg>
   );
 }
