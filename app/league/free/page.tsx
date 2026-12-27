@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -32,14 +31,6 @@ export default function FreeLeaguePage() {
             <h1 className="text-3xl font-black">{t.title}</h1>
             <p className="mt-2 text-sm text-(--text-muted)">{t.subtitle}</p>
           </header>
-
-          <Image
-            src="/assets/bamboozle-reference.webp"
-            alt="Bamboozle o‘yinlari"
-            width={768}
-            height={432}
-            className="mx-auto h-48 w-full max-w-3xl rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)"
-          />
 
           {!selectedTopic ? (
             <TopicPicker onSelect={setSelectedTopic} />

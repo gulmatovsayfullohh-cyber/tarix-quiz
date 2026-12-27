@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, Laptop } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,11 +12,9 @@ import { getDict } from "@/lib/i18n";
 import type { Topic } from "@/types";
 
 type Platform = "kahoot" | "blooket" | "gimkit";
-const PLATFORM_IMAGES: Record<Platform, string[]> = {
-  kahoot: ["/assets/kahoot-reference.webp", "/assets/kahoot-library-reference.webp"],
-  blooket: ["/assets/blooket-reference.webp", "/assets/blooket-phone-reference.webp"],
-  gimkit: ["/assets/gimkit-reference.webp", "/assets/gimkit-modes-reference.webp"],
-};
+function PlatformIcon({ letter }: { letter: string }) {
+  return <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-(--border) bg-(--accent) text-xl font-black text-white">{letter}</div>;
+}
 
 export default function ProLeaguePage() {
   const { lang } = useSettingsStore();
@@ -64,24 +61,20 @@ export default function ProLeaguePage() {
                   {dict.quizFlow.backTopics}
                 </button>
               </div>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-5 sm:grid-cols-3">
                 {[
-                  { id: "kahoot" as const, name: "Kahoot" },
-                  { id: "blooket" as const, name: "Blooket" },
-                  { id: "gimkit" as const, name: "Gimkit" },
+                  { id: "kahoot" as const, name: "Kahoot", letter: "K" },
+                  { id: "blooket" as const, name: "Blooket", letter: "B" },
+                  { id: "gimkit" as const, name: "Gimkit", letter: "G" },
                 ].map((p, index) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setPlatform(p.id)}
-                    className="brutal-card brutal-card-interactive animate-fade-in overflow-hidden p-3 flex flex-col items-center gap-3 text-center"
+                    className="brutal-card brutal-card-interactive animate-fade-in p-6 flex flex-col items-center gap-4 text-center"
                     style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
                   >
-                    <div className="flex h-36 w-full gap-2 overflow-hidden rounded-xl">
-                      {PLATFORM_IMAGES[p.id].map((src) => (
-                        <Image key={src} src={src} alt={`${p.name} o‘yini`} width={480} height={240} className="min-w-0 flex-1 rounded-xl border-2 border-(--border) object-cover" />
-                      ))}
-                    </div>
+                    <PlatformIcon letter={p.letter} />
                     <h2 className="text-xl font-black">{p.name}</h2>
                   </button>
                 ))}

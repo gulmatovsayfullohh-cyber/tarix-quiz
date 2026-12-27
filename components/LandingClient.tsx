@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Trophy, Zap, Gamepad2 } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
@@ -9,11 +10,16 @@ import {
   EarnPhoneSvg,
   HeroMockupLeftSvg,
   HeroMockupRightSvg,
-  LeaguesIllustrationSvg,
-  SoloQuizPhoneSvg,
 } from "./Illustrations";
 import dynamic from "next/dynamic";
 import { AUTH_ENABLED } from "@/lib/feature-flags";
+
+const LEAGUE_PREVIEWS = [
+  { name: "Kahoot", images: ["/assets/kahoot-reference.webp", "/assets/kahoot-library-reference.webp"] },
+  { name: "Blooket", images: ["/assets/blooket-reference.webp", "/assets/blooket-phone-reference.webp"] },
+  { name: "Gimkit", images: ["/assets/gimkit-reference.webp", "/assets/gimkit-modes-reference.webp"] },
+  { name: "Bamboozle · ro‘yxatdan o‘tishsiz", images: ["/assets/bamboozle-reference.webp"] },
+];
 
 const AuthContinueModal = dynamic(() => import("./ContinueModal"), {
   ssr: false,
@@ -101,8 +107,9 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div>
-            <SoloQuizPhoneSvg />
+          <div className="flex items-center justify-center gap-3 sm:gap-5">
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} className="h-72 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[26rem]" />
+            <Image src="/assets/solo-reward-reference.webp" alt="Solo test mukofot va davom etish namunasi" width={384} height={768} className="h-72 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[26rem]" />
           </div>
         </div>
       </section>
@@ -113,8 +120,15 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 md:order-1">
-            <LeaguesIllustrationSvg />
+          <div className="order-2 grid grid-cols-2 gap-3 md:order-1">
+            {LEAGUE_PREVIEWS.map((preview) => (
+              <div key={preview.name} className="brutal-card overflow-hidden p-2">
+                <div className={`grid gap-1.5 ${preview.images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {preview.images.map((image) => <Image key={image} src={image} alt={`${preview.name} o‘yini`} width={480} height={280} className="h-28 w-full rounded-xl object-cover sm:h-36" />)}
+                </div>
+                <p className="px-1 pt-2 text-center text-xs font-black sm:text-sm">{preview.name}</p>
+              </div>
+            ))}
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
