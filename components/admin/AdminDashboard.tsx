@@ -827,17 +827,20 @@ export default function AdminDashboard() {
                 linkSection === "solo" ? link.platform === "solo" : link.platform !== "solo"
               ).map(({ link, index }) => (
                 <div key={`${link.platform}-${link.difficulty}-${link.variant}-${index}`} className={`grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 ${link.platform === "bamboozle" ? "sm:grid-cols-[1fr_88px_2fr_40px]" : link.platform === "solo" ? "sm:grid-cols-[1fr_1fr_2fr_40px]" : "sm:grid-cols-[1fr_1fr_2fr_40px]"}`}>
-                  <select
-                    aria-label={t.platform}
-                    value={link.platform}
-                    onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
-                    className="modern-input"
-                    disabled={linkSection === "solo"}
-                  >
-                    {LINK_PLATFORMS.filter(({ value }) => linkSection === "solo" ? value === "solo" : REGISTERED_PLATFORMS.includes(value) || value === link.platform).map(({ value, label }) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
+                  {linkSection === "solo" ? (
+                    <div className="flex min-h-11 items-center rounded-xl border-2 border-(--border) bg-(--bg) px-3 text-sm font-black text-(--text)">Solo test</div>
+                  ) : (
+                    <select
+                      aria-label={t.platform}
+                      value={link.platform}
+                      onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
+                      className="modern-input"
+                    >
+                      {LINK_PLATFORMS.filter(({ value }) => REGISTERED_PLATFORMS.includes(value) || value === link.platform).map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  )}
                   {link.platform !== "bamboozle" && <select
                     aria-label={t.difficulty}
                     value={link.difficulty}

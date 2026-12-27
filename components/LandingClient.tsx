@@ -7,7 +7,6 @@ import { ArrowRight, Trophy, Zap, Gamepad2 } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import {
-  EarnPhoneSvg,
   HeroMockupLeftSvg,
   HeroMockupRightSvg,
 } from "./Illustrations";
@@ -107,9 +106,8 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-3 sm:gap-5">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} className="h-72 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[26rem]" />
-            <Image src="/assets/solo-reward-reference.webp" alt="Solo test mukofot va davom etish namunasi" width={384} height={768} className="h-72 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[26rem]" />
+          <div className="flex items-center justify-center">
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>
@@ -164,8 +162,8 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div>
-            <EarnPhoneSvg pointsLabel={dict.sections.earnedPoints} />
+          <div className="flex justify-center md:justify-end">
+            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>
