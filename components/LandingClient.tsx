@@ -76,8 +76,8 @@ export default function LandingClient() {
         id="quiz"
         className="section-space border-b-[3px] border-(--border) bg-(--bg-muted) scroll-mt-20"
       >
-        <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="space-y-4 text-center md:text-left">
+        <div className="site-container max-w-4xl">
+          <div className="mx-auto max-w-2xl space-y-4 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--accent) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white">
               <Gamepad2 size={14} />
               {dict.nav.quiz}
@@ -88,7 +88,7 @@ export default function LandingClient() {
             <p className="text-base sm:text-lg text-(--text-muted) max-w-md mx-auto md:mx-0">
               {dict.sections.soloDesc}
             </p>
-            <div className="pt-2">
+            <div className="flex justify-center pt-2">
               <Link href="/grades" className="btn-primary">
                 <span>{dict.sections.soloBtn}</span>
                 <ArrowRight size={18} />
@@ -96,9 +96,6 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div className="flex animate-fade-in items-center justify-center">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
-          </div>
         </div>
       </section>
 
@@ -108,11 +105,11 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 flex min-h-80 animate-fade-in items-center justify-center md:order-1">
+          <div className="order-1 flex min-h-64 animate-fade-in items-center justify-center md:order-1 md:min-h-80">
             <LeaguesIllustrationSvg />
           </div>
 
-          <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
+          <div className="order-2 space-y-4 text-center md:order-2 md:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-(--border) bg-(--bg-muted) px-3.5 py-1 text-xs font-black uppercase tracking-wider text-(--text)">
               <Trophy size={14} className="text-(--accent)" />
               {dict.nav.league}
@@ -145,8 +142,9 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div className="flex animate-fade-in justify-center md:justify-end">
-            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
+          <div className="flex items-center justify-center gap-2 sm:gap-4 md:justify-end">
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 120px, (max-width: 1023px) 144px, 224px" className="animate-phone-enter h-60 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-72 lg:h-[28rem]" />
+            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 120px, (max-width: 1023px) 144px, 224px" className="animate-phone-enter h-60 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-72 lg:h-[28rem] [animation-delay:120ms]" />
           </div>
         </div>
       </section>
