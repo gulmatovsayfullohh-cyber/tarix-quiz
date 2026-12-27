@@ -162,16 +162,9 @@ h2 { line-height: 1.15; }
 .animate-fade-in {
   animation: fade-in-up 240ms cubic-bezier(.2,.8,.2,1) both;
 }
-.animate-phone-enter {
-  animation: phone-enter 520ms cubic-bezier(.2,.8,.2,1) both;
-}
 @keyframes fade-in-up {
   from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
-}
-@keyframes phone-enter {
-  from { transform: translateY(14px) scale(.97); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 @keyframes answer-pop {
   0% { transform: scale(.97); opacity: .8; }
