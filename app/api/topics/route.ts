@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const topics = await getTopicsFromDb({ grade, subject });
   return NextResponse.json(topics, {
     headers: {
-      "Cache-Control": "public, s-maxage=10, stale-while-revalidate=30",
+      "Cache-Control": "public, max-age=10, s-maxage=10, stale-while-revalidate=30",
     },
   });
 }

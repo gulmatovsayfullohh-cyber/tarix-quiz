@@ -28,7 +28,7 @@ export default function LandingClient() {
         <div className="site-container">
           <div className="relative mx-auto flex max-w-5xl items-center justify-center">
             <div className="z-0 -mr-8 hidden select-none lg:block">
-              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} className="h-56 w-44 -rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="176px" className="h-56 w-44 -rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
 
             {/* Center Hero Card */}
@@ -65,7 +65,7 @@ export default function LandingClient() {
             </div>
 
             <div className="z-0 -ml-8 hidden select-none lg:block">
-              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} className="h-56 w-44 rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="176px" className="h-56 w-44 rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
           </div>
         </div>
@@ -96,8 +96,8 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div className="flex items-center justify-center">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
+          <div className="flex animate-fade-in items-center justify-center">
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 flex min-h-80 items-center justify-center md:order-1">
+          <div className="order-2 flex min-h-80 animate-fade-in items-center justify-center md:order-1">
             <LeaguesIllustrationSvg />
           </div>
 
@@ -145,8 +145,8 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div className="flex justify-center md:justify-end">
-            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
+          <div className="flex animate-fade-in justify-center md:justify-end">
+            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>

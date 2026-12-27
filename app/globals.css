@@ -177,6 +177,15 @@ h2 { line-height: 1.15; }
   55% { transform: translateX(5px); }
   80% { transform: translateX(-2px); }
 }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 .quiz-opt-btn {
   display: flex;
   width: 100%;

@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useEffect,
   type ReactNode,
 } from "react";
 import type { Lang } from "@/types";
@@ -57,6 +58,10 @@ export function SettingsProvider({
   const [lang, setLangState] = useState<Lang>(initialLang || "en");
   const [initialized, setInitialized] = useState(initialLang !== null);
   const initializedRef = useRef(initialLang !== null);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = useCallback((nextLang: Lang) => {
     persistLang(nextLang);

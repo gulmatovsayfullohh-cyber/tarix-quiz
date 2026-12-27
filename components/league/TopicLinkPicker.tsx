@@ -111,7 +111,7 @@ export default function TopicLinkPicker({
                   type="button"
                   aria-pressed={difficulty === level}
                   onClick={() => setDifficulty(level)}
-                  className={`min-h-12 rounded-xl border-2 border-(--border) px-3 text-sm font-black transition-colors ${
+                  className={`animate-fade-in min-h-12 rounded-xl border-2 border-(--border) px-3 text-sm font-black transition-colors ${
                     difficulty === level
                       ? "bg-(--accent) text-white"
                       : "bg-(--bg-muted) text-(--text)"
