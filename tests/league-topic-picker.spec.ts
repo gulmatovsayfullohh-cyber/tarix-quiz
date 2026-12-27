@@ -8,8 +8,20 @@ test("registration league requires a topic before platform selection", async ({
     grade: 8,
     subject: "History",
     title: "Test topic",
-    questionCount: 3,
-    kahoot_url: "https://example.com/kahoot",
+    links: [
+      {
+        platform: "kahoot",
+        difficulty: "easy",
+        variant: 1,
+        url: "https://example.com/kahoot-easy",
+      },
+      {
+        platform: "kahoot",
+        difficulty: "medium",
+        variant: 1,
+        url: "https://example.com/kahoot-medium",
+      },
+    ],
   };
   await page.route("**/api/topics*", (route) =>
     route.fulfill({ json: [topic] })
@@ -23,5 +35,9 @@ test("registration league requires a topic before platform selection", async ({
   await expect(page.getByRole("heading", { name: "Test topic" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Open Quiz Link/ })
-  ).toHaveAttribute("href", "https://example.com/kahoot");
+  ).toHaveAttribute("href", "https://example.com/kahoot-easy");
+  await page.getByRole("button", { name: "Medium" }).click();
+  await expect(
+    page.getByRole("link", { name: /Open Quiz Link/ })
+  ).toHaveAttribute("href", "https://example.com/kahoot-medium");
 });

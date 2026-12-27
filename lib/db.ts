@@ -1,21 +1,11 @@
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { LOCAL_QUESTIONS } from "@/lib/questionsLocal";
-import { isSameText, normalizeKey } from "@/lib/curriculum";
+import { isSameText } from "@/lib/curriculum";
 import { getMissingSupabaseEnv } from "@/lib/supabase-config";
-import type { PublicQuestion, Question, Topic } from "@/types";
+import type { PublicQuestion, Topic } from "@/types";
 
 export function isDatabaseConfigured(): boolean {
   return getMissingSupabaseEnv().length === 0;
-}
-
-function localQuestionsWithIds(): Question[] {
-  return LOCAL_QUESTIONS.map((q, idx) => ({
-    ...q,
-    id: `local-${idx}`,
-    sinf: q.sinf || 8,
-    lang: q.lang || "uz",
-    isLocal: true,
-  }));
 }
 
 export async function getTopicsFromDb(filters?: {
@@ -26,102 +16,35 @@ export async function getTopicsFromDb(filters?: {
     try {
       let topicQuery = supabaseAdmin
         .from("topics")
-        .select("*")
+        .select("id, grade, subject, title, topic_links(id, platform, difficulty, variant, url)")
         .order("grade", { ascending: true })
         .order("title", { ascending: true });
 
       if (filters?.grade) topicQuery = topicQuery.eq("grade", filters.grade);
 
-      const [
-        { data: topicsData, error: topicsError },
-        { data: qData, error: questionsError },
-      ] =
-        await Promise.all([
-          topicQuery,
-          supabaseAdmin.from("questions").select("sinf, fan, mavzu"),
-        ]);
-
+      const { data: topicsData, error: topicsError } = await topicQuery;
       if (topicsError) throw topicsError;
-      if (questionsError) throw questionsError;
-      if (Array.isArray(topicsData) && Array.isArray(qData)) {
-        const countMap = new Map<string, number>();
-        if (Array.isArray(qData)) {
-          for (const row of qData) {
-            const key = `${row.sinf || 8}::${normalizeKey(row.fan)}::${normalizeKey(row.mavzu)}`;
-            countMap.set(key, (countMap.get(key) || 0) + 1);
-          }
-        }
+      const topics = (topicsData || []).filter(
+        (topic) => !filters?.subject || isSameText(topic.subject, filters.subject)
+      );
 
-        const result: Topic[] = [];
-        const seen = new Set<string>();
-
-        for (const t of topicsData) {
-          if (filters?.subject && !isSameText(t.subject, filters.subject)) continue;
-          const key = `${t.grade}::${normalizeKey(t.subject)}::${normalizeKey(t.title)}`;
-          seen.add(key);
-          result.push({
-            id: t.id,
-            grade: t.grade,
-            subject: t.subject,
-            title: t.title,
-            kahoot_url: t.kahoot_url || "",
-            blooket_url: t.blooket_url || "",
-            gimkit_url: t.gimkit_url || "",
-            bamboozle_url: t.bamboozle_url || "",
-            questionCount: countMap.get(key) || 0,
-          });
-        }
-
-        // Include any topics that exist in questions table but not yet in topics table
-        if (Array.isArray(qData)) {
-          for (const row of qData) {
-            const grade = row.sinf || 8;
-            if (filters?.grade && grade !== filters.grade) continue;
-            if (filters?.subject && !isSameText(row.fan, filters.subject)) continue;
-            const key = `${grade}::${normalizeKey(row.fan)}::${normalizeKey(row.mavzu)}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              result.push({
-                grade,
-                subject: row.fan,
-                title: row.mavzu,
-                questionCount: countMap.get(key) || 0,
-              });
-            }
-          }
-        }
-
-        return result;
-      }
-      return [];
+      return topics.map(({ topic_links, ...topic }) => ({
+        ...topic,
+        links: (topic_links || []).map((link) => ({
+          id: link.id,
+          platform: link.platform,
+          difficulty: link.difficulty,
+          variant: link.variant,
+          url: link.url,
+        })).sort((left, right) => left.variant - right.variant),
+      }));
     } catch (err) {
-      console.warn("Supabase getTopicsFromDb fallback:", err);
+      console.error("Supabase getTopicsFromDb failed:", err);
+      throw err;
     }
   } else {
     return [];
   }
-
-  // Use local data only when a configured database query fails.
-  const local = localQuestionsWithIds();
-  const map = new Map<string, Topic>();
-  for (const q of local) {
-    const grade = q.sinf || 8;
-    if (filters?.grade && grade !== filters.grade) continue;
-    if (filters?.subject && !isSameText(q.fan, filters.subject)) continue;
-    const key = `${grade}::${normalizeKey(q.fan)}::${normalizeKey(q.mavzu)}`;
-    const existing = map.get(key);
-    if (existing) {
-      existing.questionCount = (existing.questionCount || 0) + 1;
-    } else {
-      map.set(key, {
-        grade,
-        subject: q.fan,
-        title: q.mavzu,
-        questionCount: 1,
-      });
-    }
-  }
-  return Array.from(map.values());
 }
 
 export async function getPublicQuestionsByTopic(params: {
@@ -161,30 +84,12 @@ export async function getPublicQuestionsByTopic(params: {
       }));
       return { questions: paged, total: matched.length };
     } catch (err) {
-      console.warn("Supabase getPublicQuestionsByTopic fallback:", err);
+      console.error("Supabase getPublicQuestionsByTopic failed:", err);
+      throw err;
     }
   } else {
     return { questions: [], total: 0 };
   }
-
-  // Use local data only when a configured database query fails.
-  const matched = localQuestionsWithIds().filter(
-    (q) =>
-      (q.sinf || 8) === params.grade &&
-      isSameText(q.fan, params.subject) &&
-      isSameText(q.mavzu, params.topic)
-  );
-  const start = (page - 1) * limit;
-  const paged = matched.slice(start, start + limit).map((q) => ({
-    id: String(q.id),
-    fan: q.fan,
-    mavzu: q.mavzu,
-    savol: q.savol,
-    variantlar: q.variantlar,
-    sinf: q.sinf || params.grade,
-    lang: q.lang || "uz",
-  }));
-  return { questions: paged, total: matched.length };
 }
 
 export async function verifyAnswerOnServer(

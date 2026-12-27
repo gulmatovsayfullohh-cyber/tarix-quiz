@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { GRADES, getSubjectsForGrade, isSingleSubjectGrade } from "@/lib/curriculum";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
@@ -133,9 +134,7 @@ export default function TopicPicker({ onSelect }: TopicPickerProps) {
                 style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
               >
                 <span className="truncate">{t.title}</span>
-                <span className="text-xs font-black shrink-0">
-                  {t.questionCount ?? 0}
-                </span>
+                <ChevronRight size={18} className="shrink-0" />
               </button>
             ))}
           </div>

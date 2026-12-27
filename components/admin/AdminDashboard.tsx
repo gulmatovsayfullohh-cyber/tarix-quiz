@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   AlertTriangle,
   LogOut,
@@ -14,7 +15,7 @@ import {
 import { GRADES, getSubjectsForGrade } from "@/lib/curriculum";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
-import type { Lang, Question, Topic } from "@/types";
+import type { GameDifficulty, GamePlatform, Lang, Question, Topic, TopicLink } from "@/types";
 
 const EMPTY_Q: Question = {
   fan: "O'zbekiston tarixi",
@@ -31,11 +32,16 @@ const EMPTY_TOPIC: Topic = {
   grade: 8,
   subject: "O'zbekiston tarixi",
   title: "",
-  kahoot_url: "",
-  blooket_url: "",
-  gimkit_url: "",
-  bamboozle_url: "",
+  links: [],
 };
+
+const LINK_PLATFORMS: { value: GamePlatform; label: string }[] = [
+  { value: "solo", label: "Solo test" },
+  { value: "kahoot", label: "Kahoot" },
+  { value: "blooket", label: "Blooket" },
+  { value: "gimkit", label: "Gimkit" },
+  { value: "bamboozle", label: "Bamboozle" },
+];
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -71,8 +77,8 @@ export default function AdminDashboard() {
     setTimeout(() => setSuccess(""), 4000);
   };
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (showLoading = false) => {
+    if (showLoading) setLoading(true);
     setError("");
     try {
       const [qRes, tRes] = await Promise.all([
@@ -97,7 +103,8 @@ export default function AdminDashboard() {
   }, [router]);
 
   useEffect(() => {
-    loadData();
+    const request = window.setTimeout(() => void loadData(), 0);
+    return () => window.clearTimeout(request);
   }, [loadData]);
 
   const filteredQuestions = useMemo(() => {
@@ -180,10 +187,14 @@ export default function AdminDashboard() {
     setTopicSaving(true);
     setError("");
     try {
+      const topic = {
+        ...tModal.topic,
+        links: (tModal.topic.links || []).filter((link) => link.url.trim()),
+      };
       const res = await fetch("/api/admin/topics", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(tModal.topic),
+        body: JSON.stringify(topic),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -198,6 +209,73 @@ export default function AdminDashboard() {
     } finally {
       setTopicSaving(false);
     }
+  };
+
+  const updateTopicLink = <K extends keyof TopicLink>(
+    index: number,
+    field: K,
+    value: TopicLink[K]
+  ) => {
+    const links = [...(tModal.topic.links || [])];
+    links[index] = { ...links[index], [field]: value };
+    setTModal({ ...tModal, topic: { ...tModal.topic, links } });
+  };
+
+  const updateTopicPlatform = (index: number, platform: GamePlatform) => {
+    const links = [...(tModal.topic.links || [])];
+    links[index] = {
+      ...links[index],
+      platform,
+      difficulty: platform === "bamboozle" ? "easy" : links[index].difficulty,
+    };
+    setTModal({ ...tModal, topic: { ...tModal.topic, links } });
+  };
+
+  const addTopicLink = () => {
+    setTModal({
+      ...tModal,
+      topic: {
+        ...tModal.topic,
+        links: [
+          ...(tModal.topic.links || []),
+          { platform: "solo", difficulty: "easy", variant: 1, url: "" },
+        ],
+      },
+    });
+  };
+
+  const addBamboozleVariants = () => {
+    const links = tModal.topic.links || [];
+    const missingVariants = [1, 2, 3].filter((variant) =>
+      !links.some((link) =>
+        link.platform === "bamboozle" && link.difficulty === "easy" && link.variant === variant
+      )
+    );
+    setTModal({
+      ...tModal,
+      topic: {
+        ...tModal.topic,
+        links: [
+          ...links,
+          ...missingVariants.map((variant) => ({
+            platform: "bamboozle" as const,
+            difficulty: "easy" as const,
+            variant,
+            url: "",
+          })),
+        ],
+      },
+    });
+  };
+
+  const removeTopicLink = (index: number) => {
+    setTModal({
+      ...tModal,
+      topic: {
+        ...tModal.topic,
+        links: (tModal.topic.links || []).filter((_, linkIndex) => linkIndex !== index),
+      },
+    });
   };
 
   const deleteTopic = async (id: string) => {
@@ -241,13 +319,11 @@ export default function AdminDashboard() {
           <h1 className="text-2xl sm:text-3xl font-black text-(--text)">
             {t.loginTitle}
           </h1>
-          <p className="text-xs font-bold text-(--text-muted)">
-            {questions.length} {dict.quizFlow.questionsWord} • {topics.length} {t.tabTopics}
-          </p>
+          <p className="text-xs font-bold text-(--text-muted)">{topics.length} {t.tabTopics}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a href="/admin/users" className="btn-ghost min-h-11 px-3.5 text-xs">Users</a>
+          <Link href="/admin/users" className="btn-ghost min-h-11 px-3.5 text-xs">Users</Link>
           {tab === "topics" && (
             <button
               type="button"
@@ -305,7 +381,7 @@ export default function AdminDashboard() {
               : "bg-(--bg-elevated) text-(--text)"
           }`}
         >
-          {t.tabQuestions} ({questions.length})
+          {t.tabQuestions}
         </button>
         <button
           type="button"
@@ -316,7 +392,7 @@ export default function AdminDashboard() {
               : "bg-(--bg-elevated) text-(--text)"
           }`}
         >
-          {t.tabTopics} ({topics.length})
+          {t.tabTopics}
         </button>
       </div>
 
@@ -425,17 +501,18 @@ export default function AdminDashboard() {
                 </div>
                 <h3 className="font-black text-sm sm:text-base">{item.title}</h3>
                 <div className="flex flex-wrap gap-2 text-xs font-bold text-(--text-muted)">
-                  <span>Kahoot: {item.kahoot_url ? "✓" : "—"}</span>
-                  <span>Blooket: {item.blooket_url ? "✓" : "—"}</span>
-                  <span>Gimkit: {item.gimkit_url ? "✓" : "—"}</span>
-                  <span>Bamboozle: {item.bamboozle_url ? "✓" : "—"}</span>
+                  {LINK_PLATFORMS.map(({ value, label }) => (
+                    <span key={value}>
+                      {label}: {item.links?.filter((link) => link.platform === value).length || 0}
+                    </span>
+                  ))}
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setTModal({ open: true, topic: { ...item } })}
+                  onClick={() => setTModal({ open: true, topic: { ...item, links: [...(item.links || [])] } })}
                   className="btn-ghost min-h-11 px-3.5 text-xs"
                 >
                   <Pencil size={14} />
@@ -725,30 +802,75 @@ export default function AdminDashboard() {
               />
             </div>
 
-            {(
-              [
-                ["kahoot_url", "Kahoot URL"],
-                ["blooket_url", "Blooket URL"],
-                ["gimkit_url", "Gimkit URL"],
-                ["bamboozle_url", "Bamboozle URL"],
-              ] as const
-            ).map(([field, label]) => (
-              <div key={field}>
-                <label className="block text-xs font-black mb-1">{label}</label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={tModal.topic[field] || ""}
-                  onChange={(e) =>
-                    setTModal({
-                      ...tModal,
-                      topic: { ...tModal.topic, [field]: e.target.value },
-                    })
-                  }
-                  className="modern-input"
-                />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-black">{t.topicLinks}</p>
+                  <p className="text-xs font-bold text-(--text-muted)">{t.linkLevelsHint}</p>
+                </div>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button type="button" onClick={addBamboozleVariants} className="btn-ghost min-h-10 px-3 text-xs">
+                    <Plus size={14} />
+                    <span>Bamboozle ×3</span>
+                  </button>
+                  <button type="button" onClick={addTopicLink} className="btn-ghost min-h-10 px-3 text-xs">
+                    <Plus size={14} />
+                    <span>{t.addLink}</span>
+                  </button>
+                </div>
               </div>
-            ))}
+
+              {(tModal.topic.links || []).map((link, index) => (
+                <div key={`${link.platform}-${link.difficulty}-${link.variant}-${index}`} className={`grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 ${link.platform === "bamboozle" ? "sm:grid-cols-[1fr_88px_2fr_40px]" : "sm:grid-cols-[1fr_1fr_88px_2fr_40px]"}`}>
+                  <select
+                    aria-label={t.platform}
+                    value={link.platform}
+                    onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
+                    className="modern-input"
+                  >
+                    {LINK_PLATFORMS.map(({ value, label }) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                  {link.platform !== "bamboozle" && <select
+                    aria-label={t.difficulty}
+                    value={link.difficulty}
+                    onChange={(e) => updateTopicLink(index, "difficulty", e.target.value as GameDifficulty)}
+                    className="modern-input"
+                  >
+                    <option value="easy">{t.easy}</option>
+                    <option value="medium">{t.medium}</option>
+                    <option value="hard">{t.hard}</option>
+                  </select>}
+                  <select
+                    aria-label={t.variant}
+                    value={link.variant}
+                    onChange={(e) => updateTopicLink(index, "variant", Number(e.target.value))}
+                    className="modern-input"
+                  >
+                    {[1, 2, 3].map((variant) => (
+                      <option key={variant} value={variant}>{variant}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="url"
+                    aria-label={t.url}
+                    placeholder="https://..."
+                    value={link.url}
+                    onChange={(e) => updateTopicLink(index, "url", e.target.value)}
+                    className="modern-input"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeTopicLink(index)}
+                    aria-label={t.delete}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-(--border) bg-(--bg) text-(--danger)"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
 
             <div className="flex justify-end gap-2 pt-2">
               <button

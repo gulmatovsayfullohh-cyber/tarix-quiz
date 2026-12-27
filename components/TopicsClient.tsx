@@ -72,9 +72,6 @@ export default function TopicsClient({
                   <h2 className="font-extrabold text-sm sm:text-base text-(--text) truncate">
                     {topic.title}
                   </h2>
-                  <p className="text-xs font-bold text-(--text-muted)">
-                    {topic.questionCount ?? 0} {dict.quizFlow.questionsWord}
-                  </p>
                 </div>
               </div>
 

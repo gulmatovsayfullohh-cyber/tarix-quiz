@@ -13,13 +13,15 @@ export async function GET(
   const [, platform, topicId] = match;
   if (!isDatabaseConfigured()) return NextResponse.redirect(new URL("/league", request.url), 307);
 
-  const column = `${platform}_url`;
   const { data, error } = await supabaseAdmin
-    .from("topics")
-    .select(column)
-    .eq("id", topicId)
+    .from("topic_links")
+    .select("url")
+    .eq("topic_id", topicId)
+    .eq("platform", platform)
+    .eq("difficulty", "medium")
+    .eq("variant", 1)
     .maybeSingle();
-  const url = (data as Record<string, string> | null)?.[column];
+  const url = data?.url;
   if (error || typeof url !== "string" || !/^https?:\/\//u.test(url)) {
     return NextResponse.redirect(new URL("/league", request.url), 307);
   }

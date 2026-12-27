@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopicPicker from "@/components/league/TopicPicker";
+import TopicLinkPicker from "@/components/league/TopicLinkPicker";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import type { Topic } from "@/types";
@@ -17,7 +18,7 @@ export default function FreeLeaguePage() {
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
 
   return (
-    <div className="flex min-h-screen flex-col bg-(--bg) text-(--line)">
+    <div className="league-page-shell flex min-h-screen flex-col bg-(--bg) text-(--line)">
       <Navbar />
       <main className="section-space flex-1">
         <div className="site-container max-w-5xl space-y-6">
@@ -34,34 +35,13 @@ export default function FreeLeaguePage() {
           {!selectedTopic ? (
             <TopicPicker onSelect={setSelectedTopic} />
           ) : (
-            <section className="brutal-card animate-fade-in mx-auto max-w-xl space-y-5 p-8 text-center">
-              <h2 className="text-xl font-black">{selectedTopic.title}</h2>
-              <p className="text-sm font-bold text-(--text-muted)">
-                {selectedTopic.grade} {dict.quizFlow.gradeLabel} · {selectedTopic.subject}
-              </p>
-              {selectedTopic.bamboozle_url ? (
-                <a
-                  href={selectedTopic.bamboozle_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                >
-                  <span>{t.openTopicLink}</span>
-                  <ExternalLink size={16} />
-                </a>
-              ) : (
-                <p className="text-sm font-bold text-(--text-muted)">
-                  {t.noLink}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => setSelectedTopic(null)}
-                className="btn-ghost text-xs"
-              >
-                {t.selectTopicFirst}
-              </button>
-            </section>
+            <TopicLinkPicker
+              topic={selectedTopic}
+              platform="bamboozle"
+              onBack={() => setSelectedTopic(null)}
+              backLabel={t.selectTopicFirst}
+              openLabel={t.openTopicLink}
+            />
           )}
         </div>
       </main>

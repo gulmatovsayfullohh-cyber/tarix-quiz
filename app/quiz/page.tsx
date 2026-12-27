@@ -194,9 +194,7 @@ export default function QuizPage() {
               <span className="truncate max-w-[70%]">
                 {grade} • {fan} • {mavzu}
               </span>
-              <span>
-                {index + 1} / {total}
-              </span>
+              <span>{index + 1}</span>
             </div>
             <div className="progress-track">
               <div className="progress-fill" style={{ width: `${progress}%` }} />

@@ -60,6 +60,7 @@ h2 { line-height: 1.15; }
 @media (min-width: 1280px) { .site-container { padding-inline: 32px; } }
 .section-space { padding-block: 48px; }
 @media (min-width: 768px) { .section-space { padding-block: 72px; } }
+.league-page-shell { background-image: none; }
 
 .brutal-card, .comic-panel, .glass, .liquid-border {
   border: 2px solid var(--border);

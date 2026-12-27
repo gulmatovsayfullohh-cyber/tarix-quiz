@@ -5,8 +5,14 @@ const topic = {
   grade: 8,
   subject: "History",
   title: "Test topic",
-  questionCount: 3,
-  bamboozle_url: "https://www.bamboozle.com/game/123",
+  links: [
+    {
+      platform: "bamboozle",
+      difficulty: "easy",
+      variant: 1,
+      url: "https://www.bamboozle.com/game/123",
+    },
+  ],
 };
 
 test.beforeEach(async ({ context }) => {
@@ -34,7 +40,7 @@ test("free league selects a grade/topic and opens its Bamboozle link", async ({
   const bamboozleLink = page.getByRole("link", {
     name: "Open Bamboozle Link",
   });
-  await expect(bamboozleLink).toHaveAttribute("href", topic.bamboozle_url);
+  await expect(bamboozleLink).toHaveAttribute("href", topic.links[0].url);
   await expect(page.getByText("Our site itself")).toHaveCount(0);
 });
 
@@ -42,7 +48,7 @@ test("free league explains when a topic has no Bamboozle link", async ({
   page,
 }) => {
   await page.route("**/api/topics*", (route) =>
-    route.fulfill({ json: [{ ...topic, bamboozle_url: "" }] })
+    route.fulfill({ json: [{ ...topic, links: [] }] })
   );
 
   await page.goto("/league/free");
@@ -55,15 +61,36 @@ test("free league explains when a topic has no Bamboozle link", async ({
 test("registered league offers Bamboozle alongside the other platforms", async ({
   page,
 }) => {
+  const topicWithVariants = {
+    ...topic,
+    links: [
+      ...topic.links,
+      {
+        platform: "bamboozle",
+        difficulty: "easy",
+        variant: 2,
+        url: "https://www.bamboozle.com/game/456",
+      },
+    ],
+  };
   await page.route("**/api/topics*", (route) =>
-    route.fulfill({ json: [topic] })
+    route.fulfill({ json: [topicWithVariants] })
   );
 
   await page.goto("/league/pro");
   await page.getByRole("button", { name: /Test topic/ }).click();
   await page.getByRole("button", { name: /Bamboozle/ }).click();
 
-  await expect(
-    page.getByRole("link", { name: "Open Quiz Link" })
-  ).toHaveAttribute("href", topic.bamboozle_url);
+  await expect(page.getByRole("button", { name: "Easy" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Medium" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Hard" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "1" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await page.getByRole("button", { name: "2" }).click();
+  await expect(page.getByRole("link", { name: "Open Quiz Link" })).toHaveAttribute(
+    "href",
+    topicWithVariants.links[1].url
+  );
 });

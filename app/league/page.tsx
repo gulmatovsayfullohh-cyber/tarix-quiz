@@ -47,7 +47,7 @@ export default function LeagueHubPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-(--bg) text-(--text)">
+    <div className="league-page-shell min-h-screen flex flex-col bg-(--bg) text-(--text)">
       <Navbar />
 
       <main className="section-space flex-1">

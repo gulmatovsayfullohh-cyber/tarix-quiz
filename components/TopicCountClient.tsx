@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Gamepad2, AlertCircle } from "lucide-react";
-import { useQuizStore } from "@/lib/quiz-store";
+import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
-import type { PublicQuestion } from "@/types";
-
-const COUNT_OPTIONS = [5, 10, 15, 20, 30];
+import type { Topic } from "@/types";
+import TopicLinkPicker from "@/components/league/TopicLinkPicker";
 
 export default function TopicCountClient({
   grade,
@@ -20,12 +18,9 @@ export default function TopicCountClient({
   subject: string;
   topic: string;
 }) {
-  const router = useRouter();
   const { lang } = useSettingsStore();
   const dict = getDict(lang);
-  const { setContext, startQuiz } = useQuizStore();
-
-  const [questions, setQuestions] = useState<PublicQuestion[]>([]);
+  const [topicData, setTopicData] = useState<Topic | null>(null);
   const [completedRequest, setCompletedRequest] = useState("");
   const [failedRequest, setFailedRequest] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -35,22 +30,23 @@ export default function TopicCountClient({
 
   useEffect(() => {
     let active = true;
-    fetch(
-      `/api/questions?grade=${grade}&subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(topic)}&limit=100`
-    )
-      .then((res) => {
-        if (!res.ok) throw new Error("Question request failed");
-        return res.json();
+    fetch(`/api/topics?grade=${grade}&subject=${encodeURIComponent(subject)}`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Topic request failed");
+        return response.json();
       })
-      .then((data) => {
+      .then((topics: Topic[]) => {
         if (!active) return;
-        setQuestions(Array.isArray(data?.questions) ? data.questions : []);
+        const selected = Array.isArray(topics)
+          ? topics.find((item) => item.title.trim().toLocaleLowerCase() === topic.trim().toLocaleLowerCase()) || null
+          : null;
+        setTopicData(selected);
         setFailedRequest(null);
         setCompletedRequest(requestKey);
       })
       .catch(() => {
         if (active) {
-          setQuestions([]);
+          setTopicData(null);
           setFailedRequest(requestKey);
           setCompletedRequest(requestKey);
         }
@@ -60,102 +56,46 @@ export default function TopicCountClient({
     };
   }, [grade, subject, topic, requestKey]);
 
-  const total = questions.length;
-  const options = Array.from(
-    new Set([...COUNT_OPTIONS.filter((n) => n < total), total])
-  ).filter((n) => n > 0);
-
-  const handleStart = (count: number) => {
-    if (count <= 0 || total === 0) return;
-    setContext(grade, subject, topic);
-    startQuiz(questions, count);
-    router.push("/quiz");
-  };
-
   return (
-    <div className="site-container max-w-2xl">
-      <div className="mb-6">
-        <Link
-          href={`/grades/${grade}/${encodeURIComponent(subject)}`}
-          className="btn-ghost min-h-11 px-4 text-xs"
-        >
-          <ArrowLeft size={14} />
-          <span>{dict.quizFlow.backTopics}</span>
-        </Link>
-      </div>
+    <div className="site-container max-w-2xl space-y-6">
+      <Link
+        href={`/grades/${grade}/${encodeURIComponent(subject)}`}
+        className="btn-ghost min-h-11 px-4 text-xs"
+      >
+        <ArrowLeft size={14} />
+        <span>{dict.quizFlow.backTopics}</span>
+      </Link>
 
-      <div className="brutal-card p-6 sm:p-10 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-(--border) bg-(--accent) text-white">
-          <Gamepad2 size={28} />
+      {loading ? (
+        <div className="brutal-card animate-pulse p-10 text-center font-extrabold">
+          {dict.quizFlow.loadingQuestions}
         </div>
-
-        <div>
-          <span className="inline-block rounded-full border-2 border-(--border) bg-(--bg-muted) px-3.5 py-1 text-xs font-black">
-            {grade} • {subject}
-          </span>
-          <h1 className="mt-3 text-xl sm:text-2xl font-black text-(--text)">
-            {topic}
-          </h1>
-          <p className="mt-2 text-sm text-(--text-muted)">
-            {loading
-              ? dict.quizFlow.loadingQuestions
-              : `${dict.quizFlow.howManyDesc} ${total}`}
+      ) : loadError ? (
+        <div className="brutal-card space-y-4 p-8 text-center">
+          <p className="text-sm font-bold text-(--text-muted)">
+            {dict.quizFlow.loadingFailed}
           </p>
+          <button
+            type="button"
+            onClick={() => setReload((attempt) => attempt + 1)}
+            className="btn-primary"
+          >
+            {dict.result.retry}
+          </button>
         </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-            {[1, 2, 3].map((s) => (
-              <div
-                key={s}
-                className="h-24 rounded-2xl border-2 border-(--border) bg-(--bg-muted) animate-pulse"
-              />
-            ))}
+      ) : topicData ? (
+        <>
+          <TopicLinkPicker topic={topicData} platform="solo" />
+          <div className="grid grid-cols-2 gap-3" aria-label="Solo test ko‘rinishlari">
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savol ko‘rinishi" width={360} height={720} className="h-64 w-full rounded-2xl border-2 border-(--border) object-contain bg-(--bg-muted)" />
+            <Image src="/assets/solo-reward-reference.webp" alt="Solo test natija va davom etish ko‘rinishi" width={360} height={720} className="h-64 w-full rounded-2xl border-2 border-(--border) object-contain bg-(--bg-muted)" />
           </div>
-        ) : loadError ? (
-          <div className="flex flex-col items-center gap-3">
-            <p role="alert" className="text-sm font-bold text-(--text-muted)">
-              {dict.quizFlow.loadingFailed}
-            </p>
-            <button
-              type="button"
-              onClick={() => setReload((attempt) => attempt + 1)}
-              className="btn-ghost"
-            >
-              {dict.result.retry}
-            </button>
-          </div>
-        ) : total === 0 ? (
-          <div className="rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 flex items-center justify-center gap-2 text-sm font-bold text-(--text-muted)">
-            <AlertCircle size={18} className="text-(--accent)" />
-            <span>{dict.quizFlow.noQuestionsInTopic}</span>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-            {options.map((n, index) => {
-              const isAll = n === total;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => handleStart(n)}
-                  className={`animate-fade-in min-h-24 rounded-2xl border-[3px] border-(--border) p-4 flex flex-col items-center justify-center gap-1 transition-transform hover:-translate-y-0.5 ${
-                    isAll
-                      ? "bg-(--accent) text-white shadow-[4px_4px_0_var(--shadow-color)]"
-                      : "bg-(--bg-muted) text-(--text) shadow-[3px_3px_0_var(--shadow-color)]"
-                  }`}
-                  style={{ animationDelay: `${Math.min(index, 9) * 30}ms` }}
-                >
-                  <span className="text-2xl font-black">{n}</span>
-                  <span className="text-xs font-extrabold">
-                    {isAll ? dict.quizFlow.allQuestions : dict.quizFlow.questionsWord}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <p className="brutal-card p-8 text-center text-sm font-bold text-(--text-muted)">
+          {dict.league.pro.noLink}
+        </p>
+      )}
     </div>
   );
 }

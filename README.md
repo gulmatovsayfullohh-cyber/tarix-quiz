@@ -1,6 +1,6 @@
 # Top History — Interactive History Quiz & Classroom League Platform
 
-**Top History** is a fast, mobile-first Next.js 16 platform for school students (Grades 5–11) featuring Solo Quizzes, Classroom Leagues (Split-Screen 2-Group Duel, Bamboozle, Kahoot/Blooket/Gimkit), EN/RU/UZ i18n, and a server-verified Admin Panel backed by Supabase Postgres.
+**Top History** is a fast, mobile-first Next.js 16 platform for school students (Grades 5–11) featuring admin-managed Solo Test links, Classroom Leagues (Bamboozle, Kahoot, Blooket, and Gimkit), EN/RU/UZ i18n, and a server-verified Admin Panel backed by Supabase Postgres.
 
 ## Environment Variables
 
@@ -32,9 +32,9 @@ The service-role key bypasses Row Level Security and must remain server-only. Do
 1. In Supabase, open **SQL Editor** and run the files in `supabase/migrations` in filename order.
 2. In Vercel, add all three Supabase variables above. Select the environments where the site will run and save.
 3. Redeploy the project so the server and browser bundles receive the new environment settings.
-4. Open `/admin`, sign in, and press **Import base questions** once. The import is safe to repeat and skips existing questions.
+4. Open `/admin`, sign in, create or edit a topic, and add its Solo Test or platform URLs by difficulty. Each difficulty supports up to three URL variants.
 
-The admin banner names missing environment variables but never prints their values. If the variables are set but Supabase is unavailable, the UI reports the request failure rather than treating an empty database as a configured import.
+The latest migration moves existing platform URLs into `topic_links` as medium-difficulty links and deletes all rows from `questions`. Solo tests and league games then open the links configured for the selected topic and difficulty. The admin banner names missing environment variables but never prints their values.
 
 ## Repairing Text Encoding
 

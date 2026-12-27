@@ -21,7 +21,6 @@ function TelegramAuthInner() {
     const firstName = searchParams.get("first_name") || "Student";
 
     if (!tgId) {
-      setStatus("error");
       return;
     }
 
@@ -39,14 +38,16 @@ function TelegramAuthInner() {
       .catch(() => setStatus("error"));
   }, [searchParams]);
 
+  const statusValue = !searchParams.get("tg_id") ? "error" : status;
+
   return (
     <div className="brutal-card max-w-md w-full p-8 text-center space-y-5">
-      {status === "loading" && (
+      {statusValue === "loading" && (
         <p className="text-base font-bold text-(--text-muted)">
           {dict.admin.checking}
         </p>
       )}
-      {status === "ok" && (
+      {statusValue === "ok" && (
         <>
           <CheckCircle2 size={44} className="mx-auto text-(--success)" />
           <p className="text-lg font-black text-(--text)">
@@ -54,7 +55,7 @@ function TelegramAuthInner() {
           </p>
         </>
       )}
-      {status === "error" && (
+      {statusValue === "error" && (
         <>
           <AlertCircle size={44} className="mx-auto text-(--danger)" />
           <p className="text-base font-bold text-(--text)">
