@@ -143,8 +143,8 @@ export default function LandingClient() {
           </div>
 
           <div className="flex items-center justify-center gap-2 sm:gap-4 md:justify-end">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 120px, (max-width: 1023px) 144px, 224px" className="animate-phone-enter h-60 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-72 lg:h-[28rem]" />
-            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 120px, (max-width: 1023px) 144px, 224px" className="animate-phone-enter h-60 w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-72 lg:h-[28rem] [animation-delay:120ms]" />
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) calc(50vw - 24px), (max-width: 767px) 248px, (max-width: 1023px) 21vw, 248px" className="animate-phone-enter h-[min(25rem,calc(100vw-48px))] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[min(31rem,calc(100vw-48px))] md:h-[min(31rem,42vw)]" />
+            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) calc(50vw - 24px), (max-width: 767px) 248px, (max-width: 1023px) 21vw, 248px" className="animate-phone-enter h-[min(25rem,calc(100vw-48px))] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[min(31rem,calc(100vw-48px))] md:h-[min(31rem,42vw)] [animation-delay:120ms]" />
           </div>
         </div>
       </section>
