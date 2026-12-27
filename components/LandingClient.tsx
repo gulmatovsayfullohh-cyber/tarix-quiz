@@ -127,6 +127,10 @@ export default function LandingClient() {
                 <p className="px-1 pt-2 text-center text-xs font-black sm:text-sm">{preview.name}</p>
               </div>
             ))}
+            <figure className="brutal-card col-span-2 overflow-hidden p-2">
+              <Image src="/assets/registan-landing.jpg" alt="Samarqanddagi Registon maydoni" width={1280} height={570} className="h-32 w-full rounded-xl object-cover sm:h-44" />
+              <figcaption className="px-1 pt-2 text-center text-xs font-black sm:text-sm">O‘zbekiston tarixidan — Samarqand Registoni</figcaption>
+            </figure>
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
