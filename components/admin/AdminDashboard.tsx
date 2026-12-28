@@ -239,7 +239,7 @@ export default function AdminDashboard() {
         ...tModal.topic,
         links: [
           ...(tModal.topic.links || []),
-          { platform: linkSection === "solo" ? "solo" : "kahoot", variant: 1, url: "" },
+          { flow: linkSection, platform: "kahoot", variant: 1, url: "" },
         ],
       },
     });
@@ -259,12 +259,29 @@ export default function AdminDashboard() {
         links: [
           ...links,
           ...missingVariants.map((variant) => ({
+            flow: "league" as const,
             platform: "bamboozle" as const,
             variant,
             url: "",
           })),
         ],
       },
+    });
+  };
+
+  const addSoloPlatformVariants = () => {
+    const links = tModal.topic.links || [];
+    const platforms: GamePlatform[] = ["kahoot", "gimkit", "blooket"];
+    const additions = platforms.flatMap((platform) =>
+      [1, 2]
+        .filter((variant) => !links.some((link) =>
+          link.flow === "solo" && link.platform === platform && link.variant === variant
+        ))
+        .map((variant) => ({ flow: "solo" as const, platform, variant, url: "" }))
+    );
+    setTModal({
+      ...tModal,
+      topic: { ...tModal.topic, links: [...links, ...additions] },
     });
   };
 
@@ -816,28 +833,28 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex flex-wrap justify-end gap-2">
+                {linkSection === "solo" && <button type="button" onClick={addSoloPlatformVariants} className="btn-ghost min-h-10 px-3 text-xs"><Plus size={14} /><span>Kahoot, Gimkit, Blooket 1, 2</span></button>}
                 {linkSection === "league" && <button type="button" onClick={addBamboozleVariants} className="btn-ghost min-h-10 px-3 text-xs"><Plus size={14} /><span>Bamboozle 1, 2</span></button>}
                 <button type="button" onClick={addTopicLink} className="btn-ghost min-h-10 px-3 text-xs"><Plus size={14} /><span>{t.addLink}</span></button>
               </div>
 
               {(tModal.topic.links || []).map((link, index) => ({ link, index })).filter(({ link }) =>
-                linkSection === "solo" ? link.platform === "solo" : link.platform !== "solo"
+                (link.flow || (link.platform === "solo" ? "solo" : "league")) === linkSection && link.platform !== "solo"
               ).map(({ link, index }) => (
-                <div key={`${link.platform}-${link.variant}-${index}`} className="grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 sm:grid-cols-[1fr_88px_2fr_40px]">
-                  {linkSection === "solo" ? (
-                    <div className="flex min-h-11 items-center rounded-xl border-2 border-(--border) bg-(--bg) px-3 text-sm font-black text-(--text)">Solo test</div>
-                  ) : (
-                    <select
-                      aria-label={t.platform}
-                      value={link.platform}
-                      onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
-                      className="modern-input"
-                    >
-                      {LINK_PLATFORMS.filter(({ value }) => REGISTERED_PLATFORMS.includes(value) || value === link.platform).map(({ value, label }) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  )}
+                <div key={`${link.flow}-${link.platform}-${link.variant}-${index}`} className="grid gap-2 rounded-xl border-2 border-(--border) bg-(--bg-muted) p-3 sm:grid-cols-[1fr_88px_2fr_40px]">
+                  <select
+                    aria-label={t.platform}
+                    value={link.platform}
+                    onChange={(e) => updateTopicPlatform(index, e.target.value as GamePlatform)}
+                    className="modern-input"
+                  >
+                    {(linkSection === "solo"
+                      ? LINK_PLATFORMS.filter(({ value }) => REGISTERED_PLATFORMS.includes(value))
+                      : LINK_PLATFORMS.filter(({ value }) => value !== "solo")
+                    ).map(({ value, label }) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
                   <select
                     aria-label={t.variant}
                     value={link.variant}

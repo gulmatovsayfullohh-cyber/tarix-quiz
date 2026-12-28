@@ -16,6 +16,7 @@ export async function GET(
   const { data, error } = await supabaseAdmin
     .from("topic_links")
     .select("url")
+    .eq("flow", "league")
     .eq("topic_id", topicId)
     .eq("platform", platform)
     .eq("variant", 1)

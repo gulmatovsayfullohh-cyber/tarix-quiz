@@ -10,6 +10,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 export const dynamic = "force-dynamic";
 
 const TopicLinkSchema = z.object({
+  flow: z.enum(["solo", "league"]).default("league"),
   platform: z.enum(["solo", "kahoot", "blooket", "gimkit", "bamboozle"]),
   variant: z.number().int().min(1).max(2),
   url: z.string().trim().url().max(1000).refine((value) => {
@@ -22,15 +23,15 @@ const TopicSchema = z.object({
   grade: z.number().int().min(5).max(11),
   subject: z.string().trim().min(1).max(120),
   title: z.string().trim().min(1).max(200),
-  links: z.array(TopicLinkSchema).max(10).optional().default([]).superRefine((links, context) => {
+  links: z.array(TopicLinkSchema).max(16).optional().default([]).superRefine((links, context) => {
     const slots = new Set<string>();
     links.forEach((link, index) => {
-      const key = `${link.platform}:${link.variant}`;
+      const key = `${link.flow}:${link.platform}:${link.variant}`;
       if (slots.has(key)) {
         context.addIssue({
           code: "custom",
           path: [index, "variant"],
-          message: "This platform and variant already has a URL",
+          message: "This platform and variant already has a URL in this section",
         });
       }
       slots.add(key);
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
           topic_id: data.id,
           updated_at: new Date().toISOString(),
         })),
-        { onConflict: "topic_id,platform,variant" }
+        { onConflict: "topic_id,flow,platform,variant" }
       )
       .select("id");
 

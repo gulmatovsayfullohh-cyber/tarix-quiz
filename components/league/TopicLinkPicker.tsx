@@ -36,6 +36,7 @@ export default function TopicLinkPicker({
     ? ["kahoot", "gimkit", "blooket"]
     : [platform];
   const selectedLink = (topic.links || []).find((link) =>
+    link.flow === (platform === "solo" ? "solo" : "league") &&
     link.platform === selectedPlatform && link.variant === variant
   );
 

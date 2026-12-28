@@ -1,8 +1,10 @@
 export type Lang = "en" | "ru" | "uz";
 export type GamePlatform = "solo" | "kahoot" | "blooket" | "gimkit" | "bamboozle";
+export type TopicLinkFlow = "solo" | "league";
 
 export interface TopicLink {
   id?: string;
+  flow: TopicLinkFlow;
   platform: GamePlatform;
   variant: number;
   url: string;

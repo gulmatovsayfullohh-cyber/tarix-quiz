@@ -16,7 +16,7 @@ export async function getTopicsFromDb(filters?: {
     try {
       let topicQuery = supabaseAdmin
         .from("topics")
-        .select("id, grade, subject, title, topic_links(id, platform, variant, url)")
+        .select("id, grade, subject, title, topic_links(id, flow, platform, variant, url)")
         .order("grade", { ascending: true })
         .order("title", { ascending: true });
 
@@ -32,6 +32,7 @@ export async function getTopicsFromDb(filters?: {
         ...topic,
         links: (topic_links || []).map((link) => ({
           id: link.id,
+          flow: link.flow,
           platform: link.platform,
           variant: link.variant,
           url: link.url,
