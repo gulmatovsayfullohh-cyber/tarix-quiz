@@ -103,7 +103,7 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div className="flex animate-fade-in items-center justify-center md:translate-x-5 lg:translate-x-8">
+          <div className="flex animate-fade-in items-center justify-center md:justify-end">
             <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" quality={100} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
