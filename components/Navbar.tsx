@@ -3,25 +3,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Globe, Menu, X } from "lucide-react";
+import { ChevronDown, Gamepad2, Globe, Menu, Trophy, X } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
 import type { Lang } from "@/types";
 import { AUTH_ENABLED } from "@/lib/feature-flags";
-import dynamic from "next/dynamic";
-
-const AuthContinueModal = dynamic(() => import("./ContinueModal"), {
-  ssr: false,
-});
 
 export default function Navbar() {
   const { lang, setLang } = useSettingsStore();
   const dict = getDict(lang);
   const [langOpen, setLangOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [continueOpen, setContinueOpen] = useState(false);
+  const [continueMenuOpen, setContinueMenuOpen] = useState(false);
   const [sessionLabel, setSessionLabel] = useState<string | null>(null);
   const langRef = useRef<HTMLDivElement>(null);
+  const continueRef = useRef<HTMLDivElement>(null);
 
   const loadSession = useCallback(() => {
     if (!AUTH_ENABLED) return;
@@ -43,10 +39,12 @@ export default function Navbar() {
     loadSession();
     const handleClickOutside = (e: MouseEvent) => {
       if (!langRef.current?.contains(e.target as Node)) setLangOpen(false);
+      if (!continueRef.current?.contains(e.target as Node)) setContinueMenuOpen(false);
     };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLangOpen(false);
+        setContinueMenuOpen(false);
         setMenuOpen(false);
       }
     };
@@ -138,22 +136,38 @@ export default function Navbar() {
               )}
             </div>
 
-            {AUTH_ENABLED ? (
+            <div ref={continueRef} className="relative">
               <button
                 type="button"
-                onClick={() => setContinueOpen(true)}
-                className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
+                onClick={() => setContinueMenuOpen((open) => !open)}
+                aria-expanded={continueMenuOpen}
+                aria-controls="continue-destinations"
+                className="btn-primary min-h-11 gap-1.5 px-4 sm:px-5 text-sm"
               >
-                {sessionLabel ? sessionLabel : dict.nav.continueBtn}
+                <span>{sessionLabel || dict.nav.continueBtn}</span>
+                <ChevronDown size={16} className={`transition-transform ${continueMenuOpen ? "rotate-180" : ""}`} />
               </button>
-            ) : (
-              <Link
-                href="/grades"
-                className="btn-primary min-h-11 px-4 sm:px-5 text-sm"
-              >
-                {dict.nav.continueBtn}
-              </Link>
-            )}
+              {continueMenuOpen && (
+                <div id="continue-destinations" className="absolute right-0 top-[calc(100%+10px)] z-50 w-48 rounded-2xl border-[3px] border-(--border) bg-(--bg-elevated) p-2 shadow-[4px_4px_0_var(--shadow-color)] animate-fade-in">
+                  <Link
+                    href="/grades"
+                    onClick={() => setContinueMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold text-(--text) hover:bg-(--bg-muted)"
+                  >
+                    <Gamepad2 size={17} className="text-(--accent)" />
+                    {dict.nav.soloTest}
+                  </Link>
+                  <Link
+                    href="/league"
+                    onClick={() => setContinueMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold text-(--text) hover:bg-(--bg-muted)"
+                  >
+                    <Trophy size={17} className="text-(--accent)" />
+                    {dict.nav.leagueOption}
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -192,13 +206,6 @@ export default function Navbar() {
         )}
       </header>
 
-      {AUTH_ENABLED && (
-        <AuthContinueModal
-          open={continueOpen}
-          onClose={() => setContinueOpen(false)}
-          onSessionUpdated={loadSession}
-        />
-      )}
     </>
   );
 }

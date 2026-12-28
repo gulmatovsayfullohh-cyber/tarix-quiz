@@ -3,6 +3,8 @@ export const en = {
   nav: {
     quiz: "Quiz",
     league: "League",
+    soloTest: "Solo test",
+    leagueOption: "League",
     continueBtn: "Continue",
     admin: "Admin panel",
     guestBadge: "Guest",

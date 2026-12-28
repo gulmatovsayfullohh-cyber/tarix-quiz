@@ -3,6 +3,8 @@ export const uz = {
   nav: {
     quiz: "Test",
     league: "Liga",
+    soloTest: "Solo test",
+    leagueOption: "Liga",
     continueBtn: "Davom etish",
     admin: "Admin panel",
     guestBadge: "Mehmon",

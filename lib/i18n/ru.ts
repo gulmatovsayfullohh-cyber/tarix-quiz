@@ -3,6 +3,8 @@ export const ru = {
   nav: {
     quiz: "Тест",
     league: "Лига",
+    soloTest: "Соло-тест",
+    leagueOption: "Лига",
     continueBtn: "Продолжить",
     admin: "Админ панель",
     guestBadge: "Гость",
