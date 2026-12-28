@@ -31,13 +31,17 @@ export default function TopicLinkPicker({
 }: TopicLinkPickerProps) {
   const { lang } = useSettingsStore();
   const dict = getDict(lang);
+  const [selectedPlatform, setSelectedPlatform] = useState(platform);
   const [difficulty, setDifficulty] = useState<GameDifficulty>(() =>
     DIFFICULTIES.find((level) =>
       topic.links?.some((link) => link.platform === platform && link.difficulty === level)
     ) || "easy"
   );
+  const selectablePlatforms: GamePlatform[] = platform === "solo"
+    ? ["solo", "kahoot", "gimkit", "blooket"]
+    : [platform];
   const links = (topic.links || []).filter((link) =>
-    link.platform === platform && (platform === "bamboozle" || link.difficulty === difficulty)
+    link.platform === selectedPlatform && (selectedPlatform === "bamboozle" || link.difficulty === difficulty)
   );
   const availableVariants = Array.from(new Set(links.map((link) => link.variant))).sort();
 
@@ -57,7 +61,30 @@ export default function TopicLinkPicker({
         )}
       </div>
 
-      {platform === "bamboozle" ? (
+      {platform === "solo" && (
+        <div>
+          <p className="mb-2 text-xs font-black uppercase tracking-wide text-(--text-muted)">Platforma</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {selectablePlatforms.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={selectedPlatform === option}
+                onClick={() => setSelectedPlatform(option)}
+                className={`min-h-11 rounded-xl border-2 border-(--border) px-3 text-sm font-black transition-colors ${
+                  selectedPlatform === option
+                    ? "bg-(--accent) text-white"
+                    : "bg-(--bg-muted) text-(--text)"
+                }`}
+              >
+                {PLATFORM_NAMES[option] || option}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {selectedPlatform === "bamboozle" ? (
         <>
           {availableVariants.length === 0 && <p className="rounded-xl border-2 border-(--border) bg-(--bg-muted) p-4 text-center text-sm font-bold text-(--text-muted)">{dict.league.pro.noLink}</p>}
           <div className="grid grid-cols-3 gap-4 pt-2">
@@ -80,7 +107,7 @@ export default function TopicLinkPicker({
           <div className="flex min-h-52 flex-col justify-between rounded-2xl border-2 border-(--border) bg-(--bg-muted) p-4 sm:p-5">
             <div>
               <p className="text-xs font-black uppercase tracking-wide text-(--text-muted)">Platforma</p>
-              <h3 className="mt-2 text-2xl font-black text-(--text)">{PLATFORM_NAMES[platform] || platform}</h3>
+              <h3 className="mt-2 text-2xl font-black text-(--text)">{PLATFORM_NAMES[selectedPlatform] || selectedPlatform}</h3>
               <p className="mt-1 text-sm font-bold text-(--text-muted)">{dict.league.linkPicker[difficulty]}</p>
             </div>
             {links.length > 0 ? links.map((link) => (
