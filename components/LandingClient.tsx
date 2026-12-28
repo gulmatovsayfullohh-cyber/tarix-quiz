@@ -104,7 +104,7 @@ export default function LandingClient() {
           </div>
 
           <div className="flex animate-fade-in items-center justify-center">
-            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
+            <Image src="/assets/solo-question-reference.webp" alt="Solo test savoliga javob berish namunasi" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" quality={100} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>
@@ -116,7 +116,7 @@ export default function LandingClient() {
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
           <div className="order-2 hidden animate-fade-in items-center justify-center md:order-1 md:flex">
-            <Image src="/assets/league-crown.webp" alt="Liga va jamoalar tuzilishi" width={480} height={600} sizes="(max-width: 1023px) 240px, 300px" className="h-72 w-60 rounded-3xl border-2 border-(--border) object-cover shadow-(--brutal-shadow) lg:h-[25rem] lg:w-80" />
+            <Image src="/assets/league-crown.webp" alt="Liga va jamoalar tuzilishi" width={480} height={600} sizes="(max-width: 1023px) 240px, 300px" quality={100} className="h-72 w-60 rounded-3xl border-2 border-(--border) object-cover shadow-(--brutal-shadow) lg:h-[25rem] lg:w-80" />
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
@@ -153,7 +153,7 @@ export default function LandingClient() {
           </div>
 
           <div className="flex animate-fade-in justify-center md:justify-end">
-            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
+            <Image src="/assets/solo-reward-reference.webp" alt="To‘g‘ri javob uchun bir dollar mukofot, do‘kon va davom etish" width={384} height={768} sizes="(max-width: 639px) 200px, 248px" quality={100} className="h-[25rem] w-auto rounded-3xl border-2 border-(--border) object-contain shadow-(--brutal-shadow) sm:h-[31rem]" />
           </div>
         </div>
       </section>
