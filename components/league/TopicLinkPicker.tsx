@@ -31,14 +31,15 @@ export default function TopicLinkPicker({
 }: TopicLinkPickerProps) {
   const { lang } = useSettingsStore();
   const dict = getDict(lang);
-  const [selectedPlatform, setSelectedPlatform] = useState(platform);
+  const initialPlatform: GamePlatform = platform === "solo" ? "kahoot" : platform;
+  const [selectedPlatform, setSelectedPlatform] = useState(initialPlatform);
   const [difficulty, setDifficulty] = useState<GameDifficulty>(() =>
     DIFFICULTIES.find((level) =>
-      topic.links?.some((link) => link.platform === platform && link.difficulty === level)
+      topic.links?.some((link) => link.platform === initialPlatform && link.difficulty === level)
     ) || "easy"
   );
   const selectablePlatforms: GamePlatform[] = platform === "solo"
-    ? ["solo", "kahoot", "gimkit", "blooket"]
+    ? ["kahoot", "gimkit", "blooket"]
     : [platform];
   const links = (topic.links || []).filter((link) =>
     link.platform === selectedPlatform && (selectedPlatform === "bamboozle" || link.difficulty === difficulty)
