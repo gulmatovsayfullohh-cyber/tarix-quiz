@@ -25,11 +25,11 @@ export default function LandingClient() {
         <div className="site-container">
           <div className="relative mx-auto flex max-w-5xl items-center justify-center">
             <div className="relative z-0 -mr-16 hidden h-72 w-56 shrink-0 -translate-y-3 select-none lg:block">
-              <div className="absolute left-0 top-5 z-0 h-28 w-48 -rotate-6 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
-                <Image src="/assets/gimkit-reference.webp" alt="Gimkit o‘yin kutish xonasi" width={480} height={280} sizes="192px" className="h-full w-full object-cover" />
+              <div className="absolute left-0 top-5 z-0 h-32 w-56 -rotate-6 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
+                <Image src="/assets/gimkit-reference.webp" alt="Gimkit o‘yin kutish xonasi" width={480} height={280} sizes="224px" quality={100} className="h-full w-full object-cover" />
               </div>
-              <div className="absolute left-7 top-32 z-10 h-28 w-48 -rotate-3 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
-                <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="192px" className="h-full w-full object-cover" />
+              <div className="absolute left-7 top-28 z-10 h-28 w-48 -rotate-3 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
+                <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="192px" quality={100} className="h-full w-full object-cover" />
               </div>
             </div>
 
@@ -67,11 +67,11 @@ export default function LandingClient() {
             </div>
 
             <div className="relative z-0 -ml-16 hidden h-72 w-56 shrink-0 -translate-y-3 select-none lg:block">
-              <div className="absolute right-0 top-5 z-0 h-28 w-48 rotate-6 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
-                <Image src="/assets/blooket-reference.webp" alt="Blooket savol o‘yinlari ro‘yxati" width={480} height={280} sizes="192px" className="h-full w-full object-cover" />
+              <div className="absolute right-0 top-5 z-0 h-32 w-56 rotate-6 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
+                <Image src="/assets/blooket-reference.webp" alt="Blooket savol o‘yinlari ro‘yxati" width={480} height={280} sizes="224px" quality={100} className="h-full w-full object-cover" />
               </div>
-              <div className="absolute right-7 top-32 z-10 h-28 w-48 rotate-3 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
-                <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="192px" className="h-full w-full object-cover" />
+              <div className="absolute right-7 top-28 z-10 h-28 w-48 rotate-3 overflow-hidden rounded-2xl border-4 border-(--border) bg-(--bg) shadow-[5px_5px_0_var(--shadow-color)]">
+                <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="192px" quality={100} className="h-full w-full object-cover" />
               </div>
             </div>
           </div>
