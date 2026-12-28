@@ -24,8 +24,9 @@ export default function LandingClient() {
       <section className="section-space border-b-[3px] border-(--border) bg-(--bg)">
         <div className="site-container">
           <div className="relative mx-auto flex max-w-5xl items-center justify-center">
-            <div className="z-0 -mr-8 hidden select-none lg:block">
-              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="176px" className="h-56 w-44 -rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+            <div className="z-0 -mr-5 hidden w-36 shrink-0 select-none flex-col gap-3 lg:flex">
+              <Image src="/assets/gimkit-reference.webp" alt="Gimkit o‘yin kutish xonasi" width={480} height={280} sizes="144px" className="h-24 w-full -rotate-6 rounded-2xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="144px" className="h-44 w-full -rotate-6 rounded-2xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
 
             {/* Center Hero Card */}
@@ -61,8 +62,9 @@ export default function LandingClient() {
               </div>
             </div>
 
-            <div className="z-0 -ml-8 hidden select-none lg:block">
-              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="176px" className="h-56 w-44 rotate-6 rounded-3xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+            <div className="z-0 -ml-5 hidden w-36 shrink-0 select-none flex-col gap-3 lg:flex">
+              <Image src="/assets/blooket-reference.webp" alt="Blooket savol o‘yinlari ro‘yxati" width={480} height={280} sizes="144px" className="h-24 w-full rotate-6 rounded-2xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
+              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="144px" className="h-44 w-full rotate-6 rounded-2xl border-4 border-(--border) object-cover shadow-[5px_5px_0_var(--shadow-color)]" />
             </div>
           </div>
         </div>
@@ -105,16 +107,8 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 hidden w-full max-w-xl animate-fade-in flex-col items-center gap-3 md:order-1 md:flex">
-            <Image src="/assets/league-crown.webp" alt="Liga va jamoalar tuzilishi" width={480} height={600} sizes="96px" className="h-24 w-20 rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
-            <div className="grid w-full max-w-sm grid-cols-2 gap-2">
-              <Image src="/assets/gimkit-reference.webp" alt="Gimkit o‘yin kutish xonasi" width={480} height={280} sizes="(max-width: 1023px) 140px, 180px" className="h-20 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
-              <Image src="/assets/blooket-reference.webp" alt="Blooket savol o‘yinlari ro‘yxati" width={480} height={280} sizes="(max-width: 1023px) 140px, 180px" className="h-20 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
-            </div>
-            <div className="grid w-full grid-cols-2 gap-3">
-              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="(max-width: 1023px) 190px, 250px" className="h-36 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
-              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="(max-width: 1023px) 190px, 250px" className="h-36 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
-            </div>
+          <div className="order-2 hidden animate-fade-in items-center justify-center md:order-1 md:flex">
+            <Image src="/assets/league-crown.webp" alt="Liga va jamoalar tuzilishi" width={480} height={600} sizes="(max-width: 1023px) 240px, 300px" className="h-72 w-60 rounded-3xl border-2 border-(--border) object-cover shadow-(--brutal-shadow) lg:h-[25rem] lg:w-80" />
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
