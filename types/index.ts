@@ -1,11 +1,9 @@
 export type Lang = "en" | "ru" | "uz";
 export type GamePlatform = "solo" | "kahoot" | "blooket" | "gimkit" | "bamboozle";
-export type GameDifficulty = "easy" | "medium" | "hard";
 
 export interface TopicLink {
   id?: string;
   platform: GamePlatform;
-  difficulty: GameDifficulty;
   variant: number;
   url: string;
 }

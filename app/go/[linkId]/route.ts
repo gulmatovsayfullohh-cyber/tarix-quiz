@@ -18,7 +18,6 @@ export async function GET(
     .select("url")
     .eq("topic_id", topicId)
     .eq("platform", platform)
-    .eq("difficulty", "medium")
     .eq("variant", 1)
     .maybeSingle();
   const url = data?.url;

@@ -11,29 +11,26 @@ export const dynamic = "force-dynamic";
 
 const TopicLinkSchema = z.object({
   platform: z.enum(["solo", "kahoot", "blooket", "gimkit", "bamboozle"]),
-  difficulty: z.enum(["easy", "medium", "hard"]),
-  variant: z.number().int().min(1).max(3),
+  variant: z.number().int().min(1).max(2),
   url: z.string().trim().url().max(1000).refine((value) => {
     const protocol = new URL(value).protocol;
     return protocol === "http:" || protocol === "https:";
   }, "Must be a valid http(s) URL"),
-}).transform((link) => link.platform === "bamboozle"
-  ? { ...link, difficulty: "easy" as const }
-  : { ...link, variant: 1 });
+});
 
 const TopicSchema = z.object({
   grade: z.number().int().min(5).max(11),
   subject: z.string().trim().min(1).max(120),
   title: z.string().trim().min(1).max(200),
-  links: z.array(TopicLinkSchema).max(45).optional().default([]).superRefine((links, context) => {
+  links: z.array(TopicLinkSchema).max(10).optional().default([]).superRefine((links, context) => {
     const slots = new Set<string>();
     links.forEach((link, index) => {
-      const key = `${link.platform}:${link.difficulty}:${link.variant}`;
+      const key = `${link.platform}:${link.variant}`;
       if (slots.has(key)) {
         context.addIssue({
           code: "custom",
           path: [index, "variant"],
-          message: "This platform, difficulty, and variant already has a URL",
+          message: "This platform and variant already has a URL",
         });
       }
       slots.add(key);
@@ -119,10 +116,11 @@ export async function POST(req: NextRequest) {
       .upsert(
         links.map((link) => ({
           ...link,
+          difficulty: "easy",
           topic_id: data.id,
           updated_at: new Date().toISOString(),
         })),
-        { onConflict: "topic_id,platform,difficulty,variant" }
+        { onConflict: "topic_id,platform,variant" }
       )
       .select("id");
 
