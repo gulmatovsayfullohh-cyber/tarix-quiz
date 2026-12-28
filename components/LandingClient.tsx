@@ -6,9 +6,6 @@ import Image from "next/image";
 import { ArrowRight, Trophy, Zap, Gamepad2 } from "lucide-react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { getDict } from "@/lib/i18n";
-import {
-  LeaguesIllustrationSvg,
-} from "./Illustrations";
 import dynamic from "next/dynamic";
 import { AUTH_ENABLED } from "@/lib/feature-flags";
 
@@ -108,8 +105,16 @@ export default function LandingClient() {
         className="section-space border-b-[3px] border-(--border) bg-(--bg) scroll-mt-20"
       >
         <div className="site-container grid items-center gap-10 md:grid-cols-2">
-          <div className="order-2 flex min-h-80 animate-fade-in items-center justify-center md:order-1">
-            <LeaguesIllustrationSvg />
+          <div className="order-2 hidden w-full max-w-xl animate-fade-in flex-col items-center gap-3 md:order-1 md:flex">
+            <Image src="/assets/league-crown.webp" alt="Liga va jamoalar tuzilishi" width={480} height={600} sizes="96px" className="h-24 w-20 rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
+            <div className="grid w-full max-w-sm grid-cols-2 gap-2">
+              <Image src="/assets/gimkit-reference.webp" alt="Gimkit o‘yin kutish xonasi" width={480} height={280} sizes="(max-width: 1023px) 140px, 180px" className="h-20 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
+              <Image src="/assets/blooket-reference.webp" alt="Blooket savol o‘yinlari ro‘yxati" width={480} height={280} sizes="(max-width: 1023px) 140px, 180px" className="h-20 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
+            </div>
+            <div className="grid w-full grid-cols-2 gap-3">
+              <Image src="/assets/kahoot-reference.webp" alt="Kahoot o‘yinidan namuna" width={480} height={280} sizes="(max-width: 1023px) 190px, 250px" className="h-36 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
+              <Image src="/assets/gimkit-modes-reference.webp" alt="Gimkit o‘yin rejimlaridan namuna" width={480} height={280} sizes="(max-width: 1023px) 190px, 250px" className="h-36 w-full rounded-2xl border-2 border-(--border) object-cover shadow-(--brutal-shadow)" />
+            </div>
           </div>
 
           <div className="order-1 md:order-2 space-y-4 text-center md:text-left">
